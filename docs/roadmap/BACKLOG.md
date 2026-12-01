@@ -243,3 +243,7 @@ Socle : tableaux natifs, édition FR/EN, validation des spans et limites, sauveg
 ## Livraison vérifiée v0.44.0-alpha
 
 E2E propriétaire BON ; CI #305 SUCCESS (144 Node, 37 Python) au SHA `7761d4df2c9cb0de9574e30187d7ca412c712fa5` ; snapshot Neon `snap-square-bird-bfru25c7` avant fusion ; PR #204 main `e6648f9a1563518ab4eb0bf15c07ac5cadf249a8` ; Vercel `dpl_5oDKKn39kbJA363RHnJEXXMqsFzU` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF. Prochain chantier #74 ; #73 reste ouvert pour limites résiduelles.
+
+## Candidate v0.45.0-alpha — BS-033a #74 / PR #205
+
+Alignement, retrait première ligne et interligne du bloc racine actif, reset, garde de transaction, validation serveur et exports DOCX/PDF/Markdown. Aucune migration. Tests de domaine, ProseMirror, export, HTTP E2E et recette propriétaire requise. #74 reste ouvert pour couleurs/surlignage, exposants/indices, styles académiques, notes, citations et sommaire détaillé. ClamAV OFF.

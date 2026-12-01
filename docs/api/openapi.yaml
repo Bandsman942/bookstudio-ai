@@ -917,3 +917,8 @@ paths:
         '401': {description: Session absente/expirée}
         '404': {description: Livre ou chapitre inaccessible, archivé, supprimé ou historique}
         '503': {description: Révision absente ou service indisponible}
+
+# v0.45.0-alpha : PATCH chapitre accepte les attributs de paragraphe/titre racine
+# textAlign = left|center|right|justify|null ; firstLineIndent = 0|12|24|36|null (pt) ;
+# lineSpacing = 1|1.5|2|null. Toute valeur invalide ou dans un bloc imbriqué
+# est refusée par DOCUMENT_TYPOGRAPHY_INVALID (400), révision intacte.
