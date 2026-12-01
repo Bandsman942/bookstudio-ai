@@ -1,5 +1,7 @@
 # Backlog initial BookStudio AI
 
+> **Priorités actualisées au 1er décembre 2026 :** voir [Roadmap v1.1](ROADMAP-v1.1.md) et [issue de pilotage #201](https://github.com/Bandsman942/bookstudio-ai/issues/201). Cette feuille de route ordonne les lots restants ; le cahier des charges v1 demeure la référence. Les entrées ci-dessous conservent leur historique. Production de référence : v0.42.0-alpha ; candidate #200 non livrée.
+
 | ID | Priorité | Fonction | Validation |
 |---|---|---|---|
 | BS-001 | P0 | Bootstrap repository, CI | Typecheck et build verts |
