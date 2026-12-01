@@ -6,6 +6,26 @@ export const MAX_NOTE_TEXT=2000;
 export type EditorialNote={kind:'note'|'citation';body:string};
 export type NumberedEditorialNote=EditorialNote&{number:number};
 type NoteNode={type?:string;attrs?:unknown;content?:NoteNode[];[key:string]:unknown};
+/** Path from the document root to the inline container. Keep this contract
+ * shared by server validation and the editor; code blocks and arbitrary
+ * nested nodes are not valid annotation locations. */
+export function editorialNoteLocation(path:readonly string[]):boolean{
+ if(path[0]!=='doc')return false;
+ if(path.length===2)return path[1]==='paragraph'||path[1]==='heading';
+ if(path.at(-1)!=='paragraph')return false;
+ if(path.length===5&&path[1]==='table'&&path[2]==='tableRow'&&
+    (path[3]==='tableCell'||path[3]==='tableHeader'))return true;
+ let parent='doc';
+ for(const type of path.slice(1,-1)){
+  if(type==='listItem'){
+   if(parent!=='bulletList'&&parent!=='orderedList')return false;
+  }else if(type==='bulletList'||type==='orderedList'||type==='blockquote'){
+   if(parent!=='doc'&&parent!=='blockquote'&&parent!=='listItem')return false;
+  }else return false;
+  parent=type;
+ }
+ return parent==='blockquote'||parent==='listItem';
+}
 export function editorialNote(attrs:unknown):EditorialNote{
  if(!attrs||typeof attrs!=='object'||Array.isArray(attrs))throw new Error('DOCUMENT_NOTE_INVALID');
  const a=attrs as Record<string,unknown>;
