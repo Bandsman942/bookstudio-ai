@@ -281,3 +281,6 @@ v0.49 production vérifiée (PR #217, CI #347, E2E BON, snapshot Neon snap-cool-
 
 ## v0.50 livrée, v0.51 candidate (#223)
 v0.50 production vérifiée (PR #221, CI #352, E2E BON, snapshot Neon snap-old-field-bfz4jkqg, main fe0455a1, READY, health/version 200). #220 livrée. #73/#74 restent ouverts. BS-033g : tailles et familles dans cellules et en-têtes, géométrie des lignes PDF, exports et tests de conservation. Pas de migration, aucune activation IA/ClamAV. Recette avant publication.
+
+## v0.51 livrée, v0.52 candidate (#226)
+v0.51 production vérifiée (PR #224, CI #357, E2E BON, snapshot Neon snap-nameless-smoke-bfucg6uv, main 1fce107a, READY, health/version 200). #223 livrée ; #73/#74 restent ouverts. BS-033h : répétition des en-têtes PDF, préflight de pagination et conservation des groupes fusionnés. Pas de modification des données ni de migration. Recette avant publication.

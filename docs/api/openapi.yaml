@@ -968,3 +968,9 @@ paths:
 # Valeurs et attributs autorisés inchangés ; chemins invalides ou code -> 400
 # DOCUMENT_SCIENTIFIC_MARK_INVALID. Pas de nouvelle route, migration ou permission.
 # PDF et aperçu : EXPORT_TABLE_LAYOUT_UNSUPPORTED si groupe/largeur impossible.
+
+# v0.52 #226 : aucun changement de contrat PATCH ou de schéma.
+# Aperçu et export PDF répètent uniquement le premier rang intégralement header
+# sans rowspan, si le tableau contient un corps. EXPORT_TABLE_LAYOUT_UNSUPPORTED
+# si la hauteur en-tête + groupe indivisible dépasse la capacité de page.
+# Les données JSON et la numérotation des notes restent inchangées.

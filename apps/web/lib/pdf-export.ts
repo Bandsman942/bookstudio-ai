@@ -145,6 +145,35 @@ function tableCellLines(doc:PDFKit.PDFDocument,cell:Node,width:number,header:boo
   if(lines.length>1000)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
   return lines.length?lines:[[]];
 }
+type PaginationAnchor={row:number;rowSpan:number;header:boolean};
+type TablePageStep={start:number;end:number;newPage:boolean;repeatHeader:boolean};
+/** Pure preflight: never divide a connected rowspan group or emit a lonely header.
+ * A repeated header is a render-only projection of row zero. */
+export function tablePaginationPlan(heights:readonly number[],anchors:readonly PaginationAnchor[],capacity:number,initialAvailable:number):TablePageStep[]{
+ const first=anchors.filter(a=>a.row===0);
+ const repeat=heights.length>1&&first.length>0&&first.every(a=>a.header&&a.rowSpan===1);
+ const groups:{start:number;end:number;height:number}[]=[];
+ for(let start=0;start<heights.length;){
+  // Keep the original header and the first complete body group together.
+  let end=repeat&&start===0?2:start+1;
+  for(let row=start;row<end;row++)for(const a of anchors)if(a.row===row)end=Math.max(end,row+a.rowSpan);
+  groups.push({start,end,height:heights.slice(start,end).reduce((x,y)=>x+y,0)});
+  start=end;
+ }
+ let available=Math.min(capacity,initialAvailable);
+ const plan:TablePageStep[]=[];
+ for(const group of groups){
+  const repeatedHeight=repeat&&group.start>0?heights[0]:0;
+  // Preflight all groups, even if the current page happens to have room.
+  if(group.height+repeatedHeight>capacity)throw Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
+  const newPage=group.height>available;
+  const repeatHeader=newPage&&repeatedHeight>0;
+  if(newPage)available=capacity;
+  available-=group.height+(repeatHeader?repeatedHeight:0);
+  plan.push({start:group.start,end:group.end,newPage,repeatHeader});
+ }
+ return plan;
+}
 function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
   const grid=planTableGrid(node),left=doc.page.margins.left;
   const widths=tableColumnWidths(grid,doc.page.width-left-doc.page.margins.right);
@@ -163,15 +192,10 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
     const actual=height.slice(a.row,a.row+a.rowSpan).reduce((x,y)=>x+y,0);
     if(actual<required)height[a.row+a.rowSpan-1]+=required-actual;
   }
-  const pageCapacity=doc.page.height-doc.page.margins.top-doc.page.margins.bottom;
-  // Never clip a rowspan-connected group across page boundaries.
-  for(let start=0;start<grid.rows;){
-    let end=start+1;
-    for(let row=start;row<end;row++)for(const {a} of cells)
-      if(a.row===row)end=Math.max(end,a.row+a.rowSpan);
+  const pageCapacity=doc.page.height-doc.page.margins.top-doc.page.margins.bottom-10;
+  const plan=tablePaginationPlan(height,grid.anchors,pageCapacity,doc.page.height-doc.page.margins.bottom-5-doc.y);
+  function drawRows(start:number,end:number){
     const groupHeight=height.slice(start,end).reduce((x,y)=>x+y,0);
-    if(groupHeight>pageCapacity-10)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
-    if(doc.y+groupHeight>doc.page.height-doc.page.margins.bottom-5)doc.addPage();
     const top=doc.y;
     const y=[top];for(let row=start;row<end;row++)y.push(y.at(-1)!+height[row]);
     for(const {a,width,lines,metrics} of cells.filter(c=>c.a.row>=start&&c.a.row<end)){
@@ -188,7 +212,11 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
       doc.restore();
     }
     doc.x=left;doc.y=top+groupHeight;
-    start=end;
+  }
+  for(const step of plan){
+    if(step.newPage)doc.addPage();
+    if(step.repeatHeader)drawRows(0,1);
+    drawRows(step.start,step.end);
   }
   doc.y+=10;
 }

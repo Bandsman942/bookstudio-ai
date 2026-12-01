@@ -1,0 +1,6 @@
+# Recette propriétaire v0.52.0-alpha — pagination des tableaux (#226)
+1. Créer un tableau avec un rang d'en-tête entier, 70 lignes de données et une note dans l'en-tête. Exporter et ouvrir l'aperçu PDF : vérifier l'en-tête à chaque page de continuation, aucun rang de données manquant/dupliqué, repère de note identique et corps de note unique.
+2. Mélanger tailles, polices, indices/exposants, colspans et fusions verticales dans le corps. Vérifier hauteur, bordures et groupes solidaires. Placer le tableau près du bas d'une page : l'en-tête et le premier groupe doivent rester ensemble.
+3. Tester en-tête mixte, fusion verticale d'en-tête, tableau à rang unique : pas de répétition automatique. Un groupe trop haut avec son en-tête doit produire EXPORT_TABLE_LAYOUT_UNSUPPORTED, jamais un PDF tronqué. Tester Word et Markdown : aucune duplication de données, Word utilise w:tblHeader.
+4. Vérifier sauvegarde, rechargement, snapshot et ACL, dénombrement des pages dans l'aperçu A4, desktop/mobile. La recette visuelle reste requise.
+Gate : CI intégrale au SHA final, E2E propriétaire BON, snapshot Neon, fusion main, production uniquement Preview OFF, health/version et journal. IA/ClamAV OFF.

@@ -1986,6 +1986,15 @@ assert.equal((await fetch(base+pbChapter+'/preview?revision=1')).status,401);
 assert.deepEqual((await request(pbChapter,{cookie:author})).data.chapter.content,pbDoc);
 const pbBad=await request(pbChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'blockquote',content:[{type:'pageBreak'}]}]}}});
 assert.equal(pbBad.status,400);assert.equal(pbBad.data.error,'DOCUMENT_PAGE_BREAK_INVALID');
+// #226: repeated header is a PDF projection, never a revision mutation.
+const repeatCell=(text,type='tableCell')=>({type,content:[{type:'paragraph',content:[{type:'text',text}]}]});
+const repeatDoc={type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[repeatCell('HeaderUnique','tableHeader')]},...Array.from({length:70},(_,i)=>({type:'tableRow',content:[repeatCell('Row '+i)]}))]}]};
+assert.equal((await request(pbChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:repeatDoc}})).status,200);
+const repeatPreview=await fetch(base+pbChapter+'/preview?revision=2',{headers:{Cookie:author}});
+assert.equal(repeatPreview.status,200);assert.ok(Number(repeatPreview.headers.get('x-bookstudio-pages'))>=3);
+assert.equal(Buffer.from(await repeatPreview.arrayBuffer()).subarray(0,5).toString('ascii'),'%PDF-');
+assert.deepEqual((await request(pbChapter,{cookie:author})).data.chapter.content,repeatDoc);
+assert.equal((await fetch(base+pbChapter+'/preview?revision=2',{headers:{Cookie:outsider}})).status,404);
 const ntBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Notes QA',bookType:'SCIENCE',language:'fr'}});
 assert.equal(ntBook.status,201);
 const ntBase='/api/v1/books/'+ntBook.data.book.id,ntChapter=ntBase+'/chapters/'+ntBook.data.book.chapterId;

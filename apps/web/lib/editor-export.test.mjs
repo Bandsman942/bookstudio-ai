@@ -306,3 +306,50 @@ test('page break is native in Word, explicit in Markdown and counted by PDF rend
 test('font family projects to native Word runs, Markdown and embedded PDF fonts',async()=>{const content={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Plex',marks:[{type:'editorialFontFamily',attrs:{family:'plex'}}]},{type:'text',text:' Noto',marks:[{type:'editorialFontFamily',attrs:{family:'noto'}},{type:'bold'},{type:'editorialFontSize',attrs:{pt:22}}]}]}]};const chapters=[{title:'Polices',content}],before=JSON.stringify(content);const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);assert.match(xml,/w:ascii="IBM Plex Sans"/);assert.match(xml,/w:ascii="Noto Sans"/);assert.match(xml,/w:sz w:val="44"/);const md=renderMarkdown('Livre',chapters);assert.ok(md.includes('font-family:IBM Plex Sans')&&md.includes('font-family:Noto Sans'));const pdf=Buffer.from(await renderReadingPdf('Livre',chapters)).toString('latin1');assert.match(pdf,/IBM[Pp]lex[Ss]ans/);assert.match(pdf,/NotoSans-Bold/);assert.equal(JSON.stringify(content),before);});
 
 test('table line geometry expands for large mixed scripts and rejects oversized row groups',async()=>{const {tableLineMetrics}=await import('./pdf-export.ts');const small=tableLineMetrics([{size:9,shift:0}]),big=tableLineMetrics([{size:36,shift:0},{size:27,shift:-9},{size:27,shift:8.64}]);assert.ok(big.height>small.height);for(const f of [{size:36,shift:0},{size:27,shift:-9},{size:27,shift:8.64}]){const top=big.offset+f.shift+(big.baseline-f.size)*.8;assert.ok(top>=0);assert.ok(top+f.size*1.5<=big.height);}const p=text=>({type:'paragraph',content:[{type:'text',text,marks:[{type:'editorialFontSize',attrs:{pt:36}},{type:'editorialFontFamily',attrs:{family:'noto'}}]}]});const content={type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[{type:'tableHeader',content:[p('Alpha')]},{type:'tableHeader',content:[p('Beta')]}]},{type:'tableRow',content:[{type:'tableCell',content:[p('Gamma')]},{type:'tableCell',content:[p('Delta')]}]}]}]};const chapters=[{title:'Table',content}],before=JSON.stringify(content);const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);assert.match(xml,/<w:tbl>[\s\S]*w:ascii="Noto Sans"[\s\S]*w:sz w:val="72"/);assert.ok(renderMarkdown('Livre',chapters).includes('font-size:36pt;font-family:Noto Sans'));const pdf=Buffer.from(await renderReadingPdf('Livre',chapters)).toString('latin1');assert.match(pdf,/NotoSans/);assert.equal(JSON.stringify(content),before);const overflow=structuredClone(content);overflow.content[0].content[0].content[0].content=[p('Alpha '.repeat(600))];await assert.rejects(()=>renderReadingPdf('Livre',[{title:'Overflow',content:overflow}]),/EXPORT_TABLE_LAYOUT_UNSUPPORTED/);});
+
+test('table pagination plan repeats only a complete first header and keeps rowspan groups together',async()=>{
+ const {tablePaginationPlan}=await import('./pdf-export.ts');
+ const anchors=[{row:0,rowSpan:1,header:true},{row:1,rowSpan:2,header:false},{row:2,rowSpan:1,header:false},{row:3,rowSpan:1,header:false},{row:4,rowSpan:1,header:false}];
+ assert.deepEqual(tablePaginationPlan([20,30,30,35,25],anchors,100,40),[
+  {start:0,end:3,newPage:true,repeatHeader:false},
+  {start:3,end:4,newPage:true,repeatHeader:true},
+  {start:4,end:5,newPage:false,repeatHeader:false}
+ ]);
+ const mixed=[...anchors,{row:0,rowSpan:1,header:false}];
+ assert.deepEqual(tablePaginationPlan([20,30,30,35,25],mixed,100,40),[
+  {start:0,end:1,newPage:false,repeatHeader:false},
+  {start:1,end:3,newPage:true,repeatHeader:false},
+  {start:3,end:4,newPage:false,repeatHeader:false},
+  {start:4,end:5,newPage:true,repeatHeader:false}
+ ]);
+ const spanning=[{row:0,rowSpan:2,header:true},{row:1,rowSpan:1,header:false},{row:2,rowSpan:1,header:false}];
+ assert.deepEqual(tablePaginationPlan([40,30,40],spanning,100,50),[
+  {start:0,end:2,newPage:true,repeatHeader:false},{start:2,end:3,newPage:true,repeatHeader:false}
+ ]);
+ assert.throws(()=>tablePaginationPlan([20,81],anchors.slice(0,1).concat({row:1,rowSpan:1,header:false}),100,100),/EXPORT_TABLE_LAYOUT_UNSUPPORTED/);
+ assert.throws(()=>tablePaginationPlan([20,30,81],[{row:0,rowSpan:1,header:true},{row:1,rowSpan:1,header:false},{row:2,rowSpan:1,header:false}],100,100),/EXPORT_TABLE_LAYOUT_UNSUPPORTED/);
+ assert.deepEqual(tablePaginationPlan([100],[{row:0,rowSpan:1,header:true}],100,100),[{start:0,end:1,newPage:false,repeatHeader:false}]);
+});
+test('real PDF renders repeated header on each continuation page without duplicating body rows or authored notes',async()=>{
+ const {default:PDFDocument}=await import('pdfkit');
+ const header=tableCell('HeaderUnique',{},'tableHeader');
+ header.content[0].content.push({type:'editorialNote',attrs:{kind:'note',body:'UniqueAnnotation'}});
+ const rows=[{type:'tableRow',content:[header]},...Array.from({length:70},(_,i)=>({type:'tableRow',content:[tableCell('Row'+String(i).padStart(3,'0'))]}))];
+ const content={type:'doc',content:[{type:'table',content:rows}]},before=JSON.stringify(content),chapters=[{title:'Table',content}];
+ const original=PDFDocument.prototype.text,calls=[];
+ PDFDocument.prototype.text=function(value,...args){calls.push({value:String(value),page:this.page});return original.call(this,value,...args);};
+ try{
+  const pdf=await renderReadingPdf('Livre',chapters,{chapterPreview:true});
+  assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+ }finally{PDFDocument.prototype.text=original;}
+ const headers=calls.filter(c=>c.value==='HeaderUnique'),body=calls.filter(c=>/^Row\d{3}$/.test(c.value));
+ assert.equal(body.length,70);assert.deepEqual(body.map(c=>c.value),Array.from({length:70},(_,i)=>'Row'+String(i).padStart(3,'0')));
+ assert.ok(headers.length>=3);
+ assert.equal(new Set(headers.map(c=>c.page)).size,headers.length);
+ for(const page of new Set(body.map(c=>c.page)))assert.ok(headers.some(c=>c.page===page));
+ assert.equal(calls.filter(c=>c.value.includes('UniqueAnnotation')).length,1);
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.equal((xml.match(/HeaderUnique/g)||[]).length,1);assert.match(xml,/<w:tblHeader\/>/);
+ const md=renderMarkdown('Livre',chapters);assert.equal((md.match(/HeaderUnique/g)||[]).length,1);
+ assert.equal(JSON.stringify(content),before);
+});
