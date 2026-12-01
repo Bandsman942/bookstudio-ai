@@ -1,0 +1,38 @@
+# Roadmap BookStudio AI v1.1 — 1er décembre 2026
+
+Feuille de route validée par le propriétaire le 1er décembre 2026. Référence : `docs/CAHIER_DES_CHARGES_v1.md` §19. Le cahier des charges v1 reste la référence métier.
+
+## Baseline estimative (production v0.42.0-alpha)
+| Lot | Poids | Accompli | Restant |
+|---|---:|---:|---:|
+| 0 Fondations | 15% | 85% | 15% |
+| 1 MVP | 35% | 75% | 25% |
+| 2 IA/bibliographie | 22% | 5% | 95% |
+| 3 Collaboration | 12% | 25% | 75% |
+| 4 Publication | 10% | 10% | 90% |
+| 5 Commercialisation | 6% | 5% | 95% |
+| Total pondéré | 100% | 44,4% | 55,6% |
+P0 pondéré : 78%. Estimations, non certification ni effort horaire. Une candidate non déployée ne compte pas comme livrée.
+
+## Ordre de réalisation
+- [ ] 1. P0 — débloquer CI et E2E de v0.43 #199 / #200, sans modifier les garde-fous.
+- [ ] 2. P0 — éditeur professionnel #6 #73 #74 : tableaux avancés, images/légendes, notes, styles/équations, fidélité aux exports.
+- [ ] 3. P0 — import DOCX/PDF et OCR #7 #8, exports #10, corpus de longs manuscrits.
+- [ ] 4. P0 — sécurité, charge et résilience #4 #11 #61 #104 #126 #131 #133 ; ClamAV en parallèle dès serveur disponible, ouverture publique bloquée jusque validation réelle.
+- [ ] 5. P1 — passerelle IA, consentement, suggestions ancrées #12 #16, analyse profonde et RAG #13. Aucune mutation automatique.
+- [ ] 6. P1 — sources, CSL, DOI et collisions #14 #15 ; en parallèle après socle de données/permissions.
+- [ ] 7. P1 — plan, notes, inspirations, bible narrative/scientifique, glossaire (CDC §8).
+- [ ] 8. P1 — collaboration, suivi des modifications #17 #75 ; Yjs seulement après ADR et preuve de sûreté.
+- [ ] 9. P2 — gabarits, couverture, EPUB 3, PDF impression, prévol #18.
+- [ ] 10. P2 — SSO, facturation, quotas, support et API DTSC #19 #20 #21.
+
+## Jalons cibles (non calendaires, indicatifs)
+v0.43–0.49 consolidation ~50% ; v0.50 MVP ~58% ; v0.60 IA/bibliographie ~75% ; v0.70 collaboration/création ~85% ; v0.80 publication ~95% ; v0.90-beta recette/commercialisation ~98% ; v1.0 stable 100%. Recalculer à chaque livraison sur les preuves, pas sur le numéro de version.
+
+## Porte de livraison
+Issue → branche → PR et documentation complète → CI verte au SHA final → E2E propriétaire BON → snapshot Neon avant fusion → main → Vercel production uniquement, Preview OFF → sondes et journal. Ne jamais activer l'IA externe ou ClamAV sans prérequis et validation. Aucun déploiement public prématuré.
+
+Production de référence : v0.42.0-alpha. La PR #200 reste candidate ; échec CI #290 sans job, cause non confirmée.
+
+## Méthode de suivi
+Avancement global = somme des poids de lots multipliés par leurs taux d'accomplissement. Réviser les taux sur critères de recette, preuves d'intégration et limites documentées ; ne pas confondre progrès de code et disponibilité en production. Les jalons sont des objectifs d'ensemble et peuvent inclure des travaux transversaux anticipés. Une nouvelle estimation justifiée est requise à chaque version significative.
