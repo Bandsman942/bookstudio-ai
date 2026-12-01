@@ -2,7 +2,7 @@ import {Extension,Node} from '@tiptap/core';
 import {Plugin, type EditorState} from '@tiptap/pm/state';
 import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import type {Node as PMNode} from '@tiptap/pm/model';
-import {assertValidDocument,editorialNote,MAX_EDITORIAL_NOTES,type EditorialNote} from '@bookstudio/domain';
+import {assertValidDocument,editorialNote,editorialNoteLocation,MAX_EDITORIAL_NOTES,type EditorialNote} from '@bookstudio/domain';
 
 export function listEditorNotes(doc:PMNode){
  const notes:{pos:number;number:number;kind:EditorialNote['kind'];body:string}[]=[];
@@ -14,7 +14,7 @@ export function listEditorNotes(doc:PMNode){
 }
 export function canInsertEditorialNote(state:EditorState){
  const {$from,empty}=state.selection;
- return empty&&$from.depth===1&&$from.parent.type.name==='paragraph'&&listEditorNotes(state.doc).length<MAX_EDITORIAL_NOTES;
+ return empty&&editorialNoteLocation(Array.from({length:$from.depth+1},(_,i)=>$from.node(i).type.name))&&listEditorNotes(state.doc).length<MAX_EDITORIAL_NOTES;
 }
 export function noteTransaction(state:EditorState,position:number|null,attrs:EditorialNote|null){
  const tr=state.tr;
