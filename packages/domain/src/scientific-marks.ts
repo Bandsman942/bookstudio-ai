@@ -8,9 +8,11 @@ type MarkLike={type?:string;attrs?:Record<string,unknown>};
 export function scientificStyle(marks:readonly MarkLike[]|undefined){
  let color:string|null=null,highlight:{hex:string;word:string}|null=null,script:'superscript'|'subscript'|null=null;
  const seen=new Set<string>();
+ const hasCode=(marks??[]).some(mark=>mark.type==='code');
  for(const mark of marks??[]){
   const type=mark.type;
   if(!type||!SCIENTIFIC_MARKS.includes(type as ScientificMarkName))continue;
+  if(hasCode)throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
   if(seen.has(type))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
   seen.add(type);
   const attrs=mark.attrs;

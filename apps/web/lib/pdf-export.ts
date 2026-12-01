@@ -57,7 +57,7 @@ type TableFragment={text:string;font:string;href:string|null;underline:boolean;s
 const tableSegmenter=new Intl.Segmenter('und',{granularity:'grapheme'});
 function formatLines(doc:PDFKit.PDFDocument,spans:TextSegment[],firstWidth:number,width:number,
   baseSize:number,baseFont:FontStyle,baseColor:string,cache:Map<string,string>):TableFragment[][]{
-  const lines:TableFragment[][]=[];let line:TableFragment[]=[],used=0;
+  const lines:TableFragment[][]=[];let line:TableFragment[]=[],used=0,count=0;
   const flush=()=>{lines.push(line);line=[];used=0;};
   for(const span of spans){
     const flags=new Set((span.marks??[]).map(m=>m.type));
@@ -72,6 +72,7 @@ function formatLines(doc:PDFKit.PDFDocument,spans:TextSegment[],firstWidth:numbe
     for(const run of unicodeRuns(doc,span.text,style,cache as Map<string,any>)){
       doc.font(run.font).fontSize(size);
       for(const {segment} of tableSegmenter.segment(run.text)){
+        if(++count>100000)throw new Error('EXPORT_TOO_LARGE');
         if(segment==='\n'||segment==='\r'||segment==='\r\n'){flush();continue;}
         const text=segment==='\t'?'    ':segment;
         const w=doc.widthOfString(text);
