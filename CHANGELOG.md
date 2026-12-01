@@ -4,7 +4,12 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.48.0] — candidate privée, non déployée
+## [0.49.0] — candidate privée, non déployée
+- BS-033e #216 : sélecteur de taille des caractères 8–36 pt (15 valeurs), état mixte, retour au style, sur texte sélectionné dans un seul paragraphe ou titre racine. Contrat de marque numérique fermé, aucune CSS arbitraire.
+- Conservation du texte, marques existantes, révisions et snapshots. DOCX tailles natives en demi-points, Markdown HTML échappé, PDF tailles et espace vertical ajustés à chaque ligne. Contrôles domaine/ProseMirror/export/HTTP E2E et ruban.
+- Limites : pas de famille de police, pas de taille en cellule/liste/citation/code ou sélection traversant les notes/blocs ; rendu PDF de lecture, pas de promesse de fidélité paginée à Word. Aucune migration ni dépendance.
+
+## [0.48.0] — alpha privée livrée le 1er décembre 2026 (PR #213, CI #340)
 - #214 : ruban professionnel Accueil/Insertion en icônes SVG locales ; groupes compacts, alignements directs, sélecteurs utiles, état Undo/Redo, noms FR/EN, focus et cibles tactiles. Recette visuelle obligatoire.
 - BS-033d #212 : notes et citations ancrées dans titres principaux, paragraphes de listes, blocs de citation et cellules d'un tableau racine ; garde d'emplacement partagée éditeur/serveur.
 - Numérotation inchangée par occurrence et projections Word/PDF/Markdown ; tests de fusion/scission de cellules, validation, exports, historique, ACL et snapshots. Aucun changement de route, migration ou secret.
