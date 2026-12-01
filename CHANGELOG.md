@@ -4,6 +4,11 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
+## [0.44.0] — candidate privée, non déployée
+- BS-032 #73 : insertion de tableaux natifs, commandes lignes/colonnes, fusion/scission, en-têtes et navigation Tab/Maj+Tab ; suppression confirmée. Schéma JSON compatible avec l'autosauvegarde et révisions immuables.
+- Validation géométrique stricte, limites par tableau et chapitre, refus de structures imbriquées ou irrégulières. Exports Word natifs avec spans, Markdown HTML échappé et PDF paginé ; refus explicite si un groupe de cellules ne peut tenir sur une page.
+- Tests domaine, commandes ProseMirror et E2E HTTP sauvegarde/snapshot/restauration/exports/ACL. Limites : paragraphes et marques dans les cellules, pas de redimensionnement manuel ni import Word de tableaux dans ce lot ; validation visuelle requise. Rollback vers v0.43 incompatible avec les nouvelles tables enregistrées.
+
 ## [0.43.0] — alpha privée livrée le 1er décembre 2026 (PR #200, CI #292)
 ### BS-008f/BS-009c #199 — conservation des parties dans les versions et exports
 - Sécurité : filtrage des révisions à l'export par manuscrit historique, contrôle de chapitre, séquence et empreinte, refus de manifeste invalide ; test de non-substitution réussi.

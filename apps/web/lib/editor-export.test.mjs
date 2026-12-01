@@ -140,3 +140,31 @@ test('Noto bundled symbol subset fontkit coverage of U+2192 is discoverable',asy
  assert.ok(Object.values(checked).some(v=>v.advertised),
    'Fontkit must find U+2192 in a bundled font subset: '+JSON.stringify(checked));
 });
+
+const tableCell=(text,attrs={},type='tableCell')=>({type,attrs,content:[{type:'paragraph',content:[{type:'text',text,marks:[{type:'bold'}]}]}]});
+const tableDoc={type:'doc',content:[{type:'table',content:[
+ {type:'tableRow',content:[tableCell('Tête & étude',{colspan:2},'tableHeader')]},
+ {type:'tableRow',content:[tableCell('A < B',{rowspan:2}),tableCell('β')]},
+ {type:'tableRow',content:[tableCell('Fin')]}
+]}]};
+test('table export keeps native Word grid, spans, all cell text and HTML Markdown structure',()=>{
+ const chapters=[{title:'Tableaux',content:tableDoc}];
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.match(xml,/<w:tbl>/);assert.match(xml,/<w:gridSpan w:val="2"\/>/);
+ assert.match(xml,/<w:vMerge w:val="restart"\/>/);assert.match(xml,/<w:vMerge\/>/);
+ for(const t of ['Tête &amp; étude','A &lt; B','β','Fin'])assert.ok(xml.includes(t));
+ const md=renderMarkdown('Livre',chapters);
+ assert.match(md,/<th colspan="2">/);assert.match(md,/<td rowspan="2">/);
+ assert.ok(md.includes('<strong>A &lt; B</strong>'));assert.ok(md.includes('Fin'));
+});
+test('PDF table grid with merged cells and Unicode exports, oversized connected groups fail explicitly',async()=>{
+ const bytes=await renderReadingPdf('Livre',[{title:'Tableaux',content:tableDoc}]);
+ assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');
+ const long={type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[tableCell('Texte '.repeat(5000))]}]}]};
+ await assert.rejects(()=>renderReadingPdf('Livre',[{title:'Limite',content:long}]),/EXPORT_TABLE_LAYOUT_UNSUPPORTED/);
+});
+test('PDF paginates a long table without requiring a whole table on one page',async()=>{
+ const content={type:'doc',content:[{type:'table',content:Array.from({length:70},(_,i)=>({type:'tableRow',content:[tableCell('Ligne '+i),tableCell('Valeur '+i)]}))}]};
+ const bytes=await renderReadingPdf('Livre',[{title:'Tableaux',content}]);
+ assert.ok((Buffer.from(bytes).toString('latin1').match(/\/Type \/Page\b/g)||[]).length>=3);
+});

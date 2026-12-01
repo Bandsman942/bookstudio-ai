@@ -45,6 +45,7 @@ export function explainActionError(issue:Issue):string{
  if(operation==='chapter-reorder'&&code==='BOOK_PART_NOT_CONTIGUOUS')return locale==='fr'?
    'Le chapitre ne peut pas traverser cette limite : une partie doit conserver tous ses chapitres côte à côte. Réorganisez d’abord leur rattachement dans « Parties de l’ouvrage ». Aucun texte ou ordre n’a été modifié.':
    'This chapter cannot cross the boundary: chapters in one part must stay adjacent. Change its assignment under “Book parts” first. No text or order was changed.';
+ if(code==='EXPORT_TABLE_LAYOUT_UNSUPPORTED')return locale==='fr'?'Un tableau ou un groupe de cellules fusionnées ne tient pas sur la page PDF. Réduisez son contenu, ajustez les largeurs ou scindez le tableau ; aucune donnée n’a été exportée partiellement.':'A table or merged cell group cannot fit on a PDF page. Reduce its content, adjust widths or split the table; no partial data was exported.';
  if(code==='EXPORT_UNSUPPORTED_GLYPHS'){
    const at=Number.isInteger(issue.chapterNumber)&&Number(issue.chapterNumber)>0?
      (locale==='fr'?' au chapitre '+issue.chapterNumber:' in chapter '+issue.chapterNumber):'';

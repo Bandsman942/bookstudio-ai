@@ -6,6 +6,10 @@ info:
     API autonome, aucune connexion directe à DTSC Platform. v0.43.0-alpha
     conserve les parties et leurs affectations dans les manifests de snapshots
     v2, les restaure en nouvelle édition et les exporte sans lire l'état actuel.
+    v0.44 accepte les tableaux racine dans le PATCH chapitre : limites et fusions
+    contrôlées, erreurs DOCUMENT_TABLE_INVALID ou DOCUMENT_TABLE_TOO_LARGE (400).
+    Export PDF : EXPORT_TABLE_LAYOUT_UNSUPPORTED (422) si grille non paginable ;
+    aucun export partiel. DOCX natif, Markdown HTML échappé.
 servers:
   - url: /api/v1
 paths:

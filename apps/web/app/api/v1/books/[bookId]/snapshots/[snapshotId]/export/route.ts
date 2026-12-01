@@ -70,6 +70,7 @@ export async function GET(req:Request,{params}:Ctx) {
       codepoints:error.codepoints.slice(0,80),chapterNumber:error.chapterNumber??null
     });
     if(error instanceof Error && ['SNAPSHOT_INVALID','SNAPSHOT_DUPLICATE_CHAPTER'].includes(error.message))return errorResponse('SNAPSHOT_CORRUPT',409);
+    if(error instanceof Error && error.message==='EXPORT_TABLE_LAYOUT_UNSUPPORTED')return errorResponse(error.message,422);
     if(error instanceof Error && error.message==='EXPORT_TOO_LARGE')return errorResponse('EXPORT_TOO_LARGE',413);
     return errorResponse('EXPORT_FAILED',503);
   }
