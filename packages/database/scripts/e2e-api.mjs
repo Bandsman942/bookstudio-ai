@@ -1938,7 +1938,7 @@ assert.deepEqual((await request(tyBase+'/chapters/'+tyNew.data.chapters[0].id,{c
 const scBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Science QA',bookType:'SCIENCE',language:'fr'}});
 assert.equal(scBook.status,201);
 const scBase='/api/v1/books/'+scBook.data.book.id,scChapter=scBase+'/chapters/'+scBook.data.book.chapterId;
-const scDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO'},{type:'text',text:'2',marks:[{type:'subscript'},{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}}]},{type:'text',text:' α ≤ β ',marks:[{type:'editorialFontSize',attrs:{pt:22}}]},{type:'text',text:'3',marks:[{type:'superscript'}]}]}]};
+const scDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO'},{type:'text',text:'2',marks:[{type:'subscript'},{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}}]},{type:'text',text:' α ≤ β ',marks:[{type:'editorialFontSize',attrs:{pt:22}},{type:'editorialFontFamily',attrs:{family:'noto'}}]},{type:'text',text:'3',marks:[{type:'superscript'}]}]}]};
 assert.equal((await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:scDoc}})).status,200);
 assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
 const scBad=structuredClone(scDoc);scBad.content[0].content[1].marks.push({type:'superscript'});
@@ -1946,6 +1946,8 @@ const scInvalid=await request(scChapter,{method:'PATCH',cookie:author,body:{base
 assert.equal(scInvalid.status,400);assert.equal(scInvalid.data.error,'DOCUMENT_SCIENTIFIC_MARK_INVALID');
 const scSizeBad=structuredClone(scDoc);scSizeBad.content[0].content[2].marks[0].attrs.pt=999;
 const scSizeInvalid=await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:scSizeBad}});
+const scFamilyBad=structuredClone(scDoc);scFamilyBad.content[0].content[2].marks[1].attrs.family='arbitrary';
+const scFamilyInvalid=await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:scFamilyBad}});assert.equal(scFamilyInvalid.status,400);assert.equal(scFamilyInvalid.data.error,'DOCUMENT_SCIENTIFIC_MARK_INVALID');
 assert.equal(scSizeInvalid.status,400);assert.equal(scSizeInvalid.data.error,'DOCUMENT_SCIENTIFIC_MARK_INVALID');
 assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
 assert.equal((await request(scChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:scDoc}})).status,404);
@@ -1953,7 +1955,7 @@ const scSnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body
 assert.equal(scSnap.status,201);
 const scExport=scBase+'/snapshots/'+scSnap.data.snapshot.id+'/export';
 const scMd=await fetch(base+scExport+'?format=md',{headers:{Cookie:author}});assert.equal(scMd.status,200);
-const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt'));
+const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt')&&scFrozen.includes('font-family:Noto Sans'));
 for(const format of ['docx','pdf']){
  const file=await fetch(base+scExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
  const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');

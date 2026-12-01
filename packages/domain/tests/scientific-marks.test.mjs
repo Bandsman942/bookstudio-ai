@@ -5,7 +5,7 @@ const doc=(marks,parent='paragraph')=>({type:'doc',content:[{type:parent,content
 test('bounded scientific marks preserve text and coexist with legacy marks',()=>{
  const marks=[{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}},{type:'subscript'},{type:'bold'}];
  assertValidDocument(doc(marks));assert.equal(plainText(doc(marks)),'CO2 α');
- assert.deepEqual(scientificStyle(marks),{color:'174C91',highlight:{hex:'FFF1A6',word:'yellow'},script:'subscript',fontSize:null});
+ assert.deepEqual(scientificStyle(marks),{color:'174C91',highlight:{hex:'FFF1A6',word:'yellow'},script:'subscript',fontSize:null,fontFamily:null});
 });
 test('malicious colors, duplicate marks and conflicting scripts are rejected',()=>{
  for(const marks of [[{type:'editorialColor',attrs:{color:'red;position:fixed'}}],[{type:'editorialColor',attrs:{color:'__proto__'}}],[{type:'editorialHighlight',attrs:{color:'yellow',extra:1}}],[{type:'subscript'},{type:'superscript'}],[{type:'subscript'},{type:'subscript'}],[{type:'superscript',attrs:{x:1}}]])assert.throws(()=>assertValidDocument(doc(marks)),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
@@ -26,3 +26,5 @@ test('font size accepts a finite numeric palette in root text only',()=>{
  assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'blockquote',content:[doc([mark(20)]).content[0]]}]}),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
  assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[{type:'tableCell',content:[doc([mark(20)]).content[0]]}]}]}]}),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
 });
+
+test('font families are finite and coexist with size, color and script',()=>{const mark=family=>({type:'editorialFontFamily',attrs:{family}});for(const family of ['plex','noto']){const v=doc([mark(family),{type:'editorialFontSize',attrs:{pt:22}},{type:'bold'}]);assertValidDocument(v);assert.equal(plainText(v),'CO2 α');assert.equal(scientificStyle(v.content[0].content[0].marks).fontFamily,family);}for(const family of ['Arial','__proto__','noto;position:fixed',null,12])assert.throws(()=>assertValidDocument(doc([mark(family)])),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);assert.throws(()=>assertValidDocument(doc([mark('noto'),mark('plex')])),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);assert.throws(()=>assertValidDocument(doc([mark('noto'),{type:'code'}])),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'blockquote',content:doc([mark('noto')]).content}]}),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);});

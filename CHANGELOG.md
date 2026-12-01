@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.49.0] — candidate privée, non déployée
+## [0.50.0] — candidate privée, non déployée
+- BS-033f #220 : familles IBM Plex Sans et Noto Sans, sélection textuelle root, état Mixte et retour à la police du style, sans retirer taille ni autres marques. Polices locales OFL, marque fermée, Word w:rFonts, Markdown HTML et PDF avec polices embarquées et fallback Unicode vérifié. Pas de police personnalisée, sélection multibloc ou garantie de rendu Word sans police installée. Aucun changement API, migration ou dépendance.
+
+## [0.49.0] — alpha privée livrée le 1er décembre 2026 (PR #217, CI #347)
 - #218 : navigation gauche à icônes et listes prioritaires, panneau éditorial compact, onglet Affichage, concentration et panneaux, aperçu PDF A4 de la révision enregistrée avec nombre réel de pages, saut de page root natif Word/PDF et marqueur Markdown. Recette visuelle nécessaire ; édition continue, lecteur PDF natif sur mobile avec téléchargement de secours.
 - BS-033e #216 : sélecteur de taille des caractères 8–36 pt (15 valeurs), état mixte, retour au style, sur texte sélectionné dans un seul paragraphe ou titre racine. Contrat de marque numérique fermé, aucune CSS arbitraire.
 - Conservation du texte, marques existantes, révisions et snapshots. DOCX tailles natives en demi-points, Markdown HTML échappé, PDF tailles et espace vertical ajustés à chaque ligne. Contrôles domaine/ProseMirror/export/HTTP E2E et ruban.

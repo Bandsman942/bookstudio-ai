@@ -8,6 +8,7 @@ import {useAppPreferences} from './AppPreferences';
 import AppIcon, {type AppIconName} from './AppIcon';
 import TableTools from './TableTools';
 import FontSizeTools from './FontSizeTools';
+import FontFamilyTools from './FontFamilyTools';
 import {canInsertPageBreak,pageBreakTransaction} from '@/lib/page-break-extension';
 import EditorialNoteTools from './EditorialNoteTools';
 import ParagraphLayoutTools from './ParagraphLayoutTools';
@@ -158,7 +159,7 @@ export default function EditorRibbon({editor,canEdit,view}:Props){
         </label>
         <small>{t('editor.toolbar.styles')}</small>
       </div>
-      <div className="ribbon-group">{editor&&<FontSizeTools editor={editor}/>}<div className="ribbon-tools ribbon-font-tools">
+      <div className="ribbon-group">{editor&&<div className="ribbon-font-selects"><FontFamilyTools editor={editor}/><FontSizeTools editor={editor}/></div>}<div className="ribbon-tools ribbon-font-tools">
         {item('bold',t('editor.toolbar.bold'),'bold',active.bold,'Ctrl/Cmd+B')}
         {item('italic',t('editor.toolbar.italic'),'italic',active.italic,'Ctrl/Cmd+I')}
         {item('underline',t('editor.toolbar.underline'),'underline',active.underline,'Ctrl/Cmd+U')}

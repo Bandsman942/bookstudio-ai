@@ -1,6 +1,6 @@
 import {Extension,Mark} from '@tiptap/core';
 import {Plugin,TextSelection,type EditorState} from '@tiptap/pm/state';
-import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS,isEditorialFontSize} from '@bookstudio/domain';
+import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS,isEditorialFontSize,isEditorialFontFamily,type EditorialFontFamily} from '@bookstudio/domain';
 
 function paletteMark(name:'editorialColor'|'editorialHighlight',attribute:string,palette:Record<string,unknown>){
  return Mark.create({
@@ -55,10 +55,36 @@ export function fontSizeTransaction(state:EditorState,pt:number|null){
  assertValidDocument(tr.doc.toJSON());
  return tr;
 }
+function fontFamilyMark(){
+ return Mark.create({
+  name:'editorialFontFamily',excludes:'editorialFontFamily code',
+  addAttributes(){return {family:{default:null,
+   parseHTML:el=>{const v=el.getAttribute('data-editorial-font-family');return isEditorialFontFamily(v)?v:null;},
+   renderHTML:attrs=>isEditorialFontFamily(attrs.family)?{'data-editorial-font-family':attrs.family}:{}
+  }}},
+  parseHTML(){return [{tag:'span[data-editorial-font-family]',getAttrs:(el:HTMLElement)=>isEditorialFontFamily(el.getAttribute('data-editorial-font-family'))?null:false}]},
+  renderHTML({HTMLAttributes}){return ['span',HTMLAttributes,0]},
+ });
+}
+export function selectedFontFamily(state:EditorState):{allowed:boolean;family:EditorialFontFamily|null;mixed:boolean}{
+ if(!selectedFontSize(state).allowed)return {allowed:false,family:null,mixed:false};
+ const families=new Set<EditorialFontFamily|null>();
+ state.doc.nodesBetween(state.selection.from,state.selection.to,node=>{
+  if(node.isText){const v=node.marks.find(m=>m.type.name==='editorialFontFamily')?.attrs.family;families.add(isEditorialFontFamily(v)?v:null);}
+ });
+ return {allowed:true,family:families.size===1?([...families][0]??null):null,mixed:families.size>1};
+}
+export function fontFamilyTransaction(state:EditorState,family:EditorialFontFamily|null){
+ if(!selectedFontFamily(state).allowed||(family!==null&&!isEditorialFontFamily(family)))throw Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+ const mark=state.schema.marks.editorialFontFamily;
+ const tr=state.tr.removeMark(state.selection.from,state.selection.to,mark);
+ if(family!==null)tr.addMark(state.selection.from,state.selection.to,mark.create({family}));
+ assertValidDocument(tr.doc.toJSON());return tr;
+}
 export function scientificMarkExtensions(onInvalid:()=>void){
  return [paletteMark('editorialColor','data-editorial-color',TEXT_COLORS),
   paletteMark('editorialHighlight','data-editorial-highlight',HIGHLIGHT_COLORS),
-  scriptMark('superscript','sup','subscript'),scriptMark('subscript','sub','superscript'),fontSizeMark(),
+  scriptMark('superscript','sup','subscript'),scriptMark('subscript','sub','superscript'),fontSizeMark(),fontFamilyMark(),
   Extension.create({name:'scientificMarkGuard',addProseMirrorPlugins(){return [new Plugin({
     filterTransaction(tr){
       if(!tr.docChanged)return true;

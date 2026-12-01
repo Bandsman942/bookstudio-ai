@@ -4,7 +4,7 @@ import {getSchema} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {EditorState,TextSelection} from '@tiptap/pm/state';
 import {assertValidDocument,SCIENTIFIC_SYMBOLS} from '@bookstudio/domain';
-import {scientificMarkExtensions,selectedFontSize,fontSizeTransaction} from './scientific-mark-extensions.ts';
+import {scientificMarkExtensions,selectedFontSize,fontSizeTransaction,selectedFontFamily,fontFamilyTransaction} from './scientific-mark-extensions.ts';
 const schema=getSchema([StarterKit,...scientificMarkExtensions(()=>{})]);
 test('scientific marks in ProseMirror preserve content and exclude opposite scripts',()=>{
  const doc=schema.nodeFromJSON({type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO2'}]}]});
@@ -52,3 +52,5 @@ test('font size refuses nested or code selection without changing text',()=>{
   assert.equal(state.doc.textContent,'Alpha');
  }
 });
+
+test('font family transaction preserves text, size and independent reset',()=>{const doc=schema.nodeFromJSON({type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Alpha',marks:[{type:'editorialFontSize',attrs:{pt:22}}]},{type:'text',text:' Beta'}]}]});let state=EditorState.create({schema,doc,selection:TextSelection.create(doc,1,6)});state=state.apply(fontFamilyTransaction(state,'noto'));assert.equal(selectedFontFamily(state).family,'noto');assert.equal(selectedFontSize(state).size,22);state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,1,11)));assert.equal(selectedFontFamily(state).mixed,true);state=state.apply(fontFamilyTransaction(state,null));assert.equal(state.doc.textContent,'Alpha Beta');assert.equal(state.doc.firstChild.firstChild.marks[0].attrs.pt,22);assertValidDocument(state.doc.toJSON());});

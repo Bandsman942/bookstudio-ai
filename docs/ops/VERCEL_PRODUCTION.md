@@ -212,3 +212,6 @@ Aucune migration, dépendance, variable, route, secret ou fonte nouvelle. Valida
 
 ## #218 — aperçu chapitre et saut de page
 Nouvelle route GET privée PDF A4 avec révision explicite, aucun stockage de fichier, cache no-store, URL blob révocable côté navigateur ; le PDF utilise le moteur existant et son plafond de taille. Ne jamais exposer l'aperçu publiquement. Surveiller latence/erreurs 409,413,422,503 et consommation CPU. Limite 200 sauts root par chapitre, ancien code incompatible avec pageBreak : interdire l'édition des chapitres concernés en rollback. Preview Vercel OFF ; aucune migration ni nouvelle dépendance. Recette navigateur requise, notamment lecteur PDF mobile.
+
+## Candidate v0.50 — familles de polices
+Aucune migration, variable, nouvelle dépendance ou route. CSS Fontsource locale, fichiers WOFF Noto supplémentaires provenant de la dépendance existante et tracés par le glob existant. Fallback Unicode par famille/style/grapheme ; surveiller EXPORT_FONT_UNAVAILABLE, EXPORT_UNSUPPORTED_GLYPHS et latence PDF. Ancien code v0.49 ne reconnaît pas editorialFontFamily : interdire l'édition concernée en rollback. CI au SHA final, recette BON, snapshot Neon, main-only, Preview OFF, contrôles health/version. ClamAV et IA externe OFF.

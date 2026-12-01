@@ -5,7 +5,7 @@ import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} fro
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
 
 type Node = {type?:string;noteNumber?:number;text?:string;attrs?:{level?:number};
-  marks?:Array<{type?:string;attrs?:{href?:string;color?:string;pt?:number}}> ;content?:Node[]};
+  marks?:Array<{type?:string;attrs?:{href?:string;color?:string;pt?:number;family?:string}}> ;content?:Node[]};
 function plain(node:Node):string {
   if(node.type==='text')return node.text??'';
   if(node.type==='hardBreak')return '\n';
@@ -23,7 +23,7 @@ function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
 },fontCache:Map<string,string>){
   const layout=paragraphLayout(node.attrs);
   const spans=segments(node).filter(span=>span.text.length>0);
-  if(spans.some(span=>{const s=scientificStyle(span.marks);return s.color||s.highlight||s.script||s.fontSize!==null;})){
+  if(spans.some(span=>{const s=scientificStyle(span.marks);return s.color||s.highlight||s.script||s.fontSize!==null||s.fontFamily!==null;})){
     writeScientificLine(doc,spans,layout,opts,fontCache);return;
   }
   if(opts.prefix)spans.unshift({text:opts.prefix,marks:[]});
@@ -71,7 +71,7 @@ function formatLines(doc:PDFKit.PDFDocument,spans:TextSegment[],firstWidth:numbe
     const nominal=science.fontSize??baseSize;
     const size=science.script?nominal*.75:nominal;
     const shift=science.script==='superscript'?-nominal*.25:science.script==='subscript'?nominal*.24:0;
-    for(const run of unicodeRuns(doc,span.text,style,cache as Map<string,any>)){
+    for(const run of unicodeRuns(doc,span.text,style,cache as Map<string,any>,science.fontFamily)){
       doc.font(run.font).fontSize(size);
       for(const {segment} of tableSegmenter.segment(run.text)){
         if(++count>100000)throw new Error('EXPORT_TOO_LARGE');
