@@ -189,3 +189,7 @@ E2E propriétaire BON ; CI #314 SUCCESS (150 Node, 37 Python) au SHA `a1f65a5470
 ## Candidate v0.46.0-alpha — marques scientifiques
 
 Pas de migration ni nouveau secret. Les marques JSON éditoriales sont bornées et validées ; erreur DOCUMENT_SCIENTIFIC_MARK_INVALID (400). PDF refuse les blocs surdimensionnés et groupes de cellules non paginables sans export partiel. Ancien lecteur incompatible avec les nouvelles marques ; interdire écriture sur version ancienne, conserver les révisions et rétablir un lecteur compatible. CI finale, E2E propriétaire, sauvegarde Neon, main-only, Preview OFF, contrôle health/version/runtime et journal requis. ClamAV OFF.
+
+## Couverture mathématique PDF
+
+La CI #325 a révélé un glyphe absent des sous-ensembles WOFF. Le fallback Noto Sans Math complet (SIL OFL 1.1) est préparé **au build/test/dev uniquement**, depuis `google/fonts` au commit `dbd1ab6e65dc59bcda3ca8de9fd372f58f98e0af`, blob Git `7e505c9bad286732f4d6daf0165e6b6cbbe57079` (1 015 396 octets). Le script vérifie taille et empreinte Git avant toute écriture atomique ; cache vérifié et aucun téléchargement au runtime. Le fichier TTF et sa licence sont inclus dans le tracing Next pour les API d'export. Les 15 symboles du ruban sont vérifiés par FontKit dans les quatre styles ; refus explicite des autres glyphes non couverts, sans remplacement silencieux. Le build nécessite l'accès à raw.githubusercontent.com en absence de cache valide ; aucune donnée de manuscrit n'est transmise.

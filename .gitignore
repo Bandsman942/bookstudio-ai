@@ -15,3 +15,7 @@ test-results/
 *.log
 *.zip
 *.tsbuildinfo
+
+# Verified upstream math font, prepared before build/tests
+apps/web/assets/fonts/NotoSansMath-Regular.ttf
+apps/web/assets/fonts/*.tmp

@@ -204,3 +204,20 @@ test('PDF scientific runs and cell marks render with Unicode and pagination',asy
  const output=await renderReadingPdf('Livre',[{title:'Science',content:multi}]);
  assert.ok(Buffer.from(output).length>1000);
 });
+
+test('every offered scientific symbol is supported by a real embedded font in all text styles',async()=>{
+ const {default:PDFDocument}=await import('pdfkit');
+ const {registerUnicodeFonts,unicodeRuns}=await import('./pdf-unicode-fonts.ts');
+ const {SCIENTIFIC_SYMBOLS}=await import('@bookstudio/domain');
+ const doc=new PDFDocument({autoFirstPage:false});
+ try{
+  registerUnicodeFonts(doc);
+  for(const style of ['regular','bold','italic','boldItalic'])for(const symbol of SCIENTIFIC_SYMBOLS){
+   const runs=unicodeRuns(doc,symbol,style,new Map());
+   assert.equal(runs.map(r=>r.text).join(''),symbol);
+  }
+ }finally{doc.destroy();}
+ const content={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:SCIENTIFIC_SYMBOLS.join(' '),marks:[{type:'editorialColor',attrs:{color:'blue'}}]}]}]};
+ const pdf=await renderReadingPdf('Symboles',[{title:'Palette complète',content}]);
+ assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+});

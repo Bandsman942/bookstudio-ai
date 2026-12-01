@@ -21,7 +21,7 @@
     "ui:check": "node tools/check-context-menus.mjs",
     "perf:check": "node tools/check-performance.mjs",
     "prefs:check": "node tools/check-preferences.mjs",
-    "test:export": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editor-export.test.mjs",
+    "test:export": "pnpm fonts:prepare && pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editor-export.test.mjs",
     "editor:check": "node tools/check-editor-ribbon.mjs",
     "storage:check": "node --experimental-strip-types --test apps/web/lib/supabase-storage.test.mjs",
     "manuscript-ui:check": "node tools/check-manuscript-ui.mjs",
@@ -56,6 +56,7 @@
     "book-outline:check": "node --experimental-strip-types --test apps/web/lib/saved-book-outline.test.mjs",
     "table:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editorial-table-extension.test.mjs",
     "typography:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/paragraph-layout-extension.test.mjs",
-    "science:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/scientific-mark-extensions.test.mjs"
+    "science:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/scientific-mark-extensions.test.mjs",
+    "fonts:prepare": "node tools/prepare-pdf-fonts.mjs"
   }
 }
