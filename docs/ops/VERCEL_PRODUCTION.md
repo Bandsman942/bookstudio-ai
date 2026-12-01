@@ -197,3 +197,7 @@ La CI #325 a révélé un glyphe absent des sous-ensembles WOFF. Le fallback Not
 ## Production vérifiée v0.46.0-alpha
 
 E2E propriétaire BON ; CI #326 SUCCESS (157 Node, 37 Python) au SHA `0f393549d4c8a25526fd7acba0c8db720b26a246` ; snapshot Neon `snap-fragrant-moon-bfxqb9g3` avant fusion ; PR #207 main `ab3ad18464f7474e7fb6e8512cfd4c3d697a7289` ; Vercel `dpl_ZNaU2foro388rBTapDNXiSBvD7nL` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF.
+
+## Candidate v0.47.0-alpha — notes éditoriales
+
+Pas de migration ni secret. Nœud JSON editorialNote inline, attrs kind note/citation et body de 1 à 2000 caractères sans contrôles ; 200 par chapitre, uniquement dans paragraphe racine. Erreurs 400 DOCUMENT_NOTE_INVALID/DOCUMENT_NOTE_LIMIT. Le numéro est dérivé, non persisté. Les anciens clients ne reconnaissent pas le nœud : bloquer toute écriture en rollback et conserver les révisions ; ne pas réenregistrer avec ancien lecteur. Word notes natives ; PDF/Markdown fin de chapitre. Préserver les ACL sur aperçu des révisions et éditions. CI SHA final et E2E propriétaire BON avant snapshot Neon, fusion et Vercel main-only, verrou/Preview OFF, health/version et journal. ClamAV OFF.

@@ -927,3 +927,9 @@ paths:
 # editorialHighlight (yellow/green/cyan/pink), superscript/subscript sans attrs.
 # Rejet 400 DOCUMENT_SCIENTIFIC_MARK_INVALID pour palettes hors liste, doublons,
 # scripts incompatibles, code ou nœuds non éligibles. Révision précédente intacte.
+
+# v0.47.0-alpha : PATCH chapitre accepte editorialNote inline, uniquement dans un
+# paragraphe de premier niveau. attrs: {kind: note|citation, body: texte simple
+# non vide <= 2000 caractères sans contrôles}. 200 notes max par chapitre.
+# DOCUMENT_NOTE_INVALID/DOCUMENT_NOTE_LIMIT (400) ; aucun numéro persisté.
+# GET révision / chapitre d'édition : notes [{number,kind,body}] sous ACL existantes.

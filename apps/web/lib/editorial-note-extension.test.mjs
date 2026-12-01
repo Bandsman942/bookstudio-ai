@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {getSchema} from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import {EditorState,TextSelection} from '@tiptap/pm/state';
+import {editorialNoteExtensions,listEditorNotes,canInsertEditorialNote,noteTransaction} from './editorial-note-extension.ts';
+const schema=getSchema([StarterKit,...editorialNoteExtensions(()=>{})]);
+const body={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Alpha Beta'}]}]};
+test('inline note insertion, edit, removal and renumbering leave manuscript prose intact',()=>{
+ const doc=schema.nodeFromJSON(body);
+ let state=EditorState.create({schema,doc,selection:TextSelection.create(doc,6)});
+ assert.ok(canInsertEditorialNote(state));
+ state=state.apply(noteTransaction(state,null,{kind:'note',body:'First'}));
+ assert.equal(state.doc.textContent,'Alpha Beta');
+ let notes=listEditorNotes(state.doc);assert.equal(notes.length,1);
+ state=state.apply(noteTransaction(state,notes[0].pos,{kind:'citation',body:'Edited'}));
+ assert.equal(listEditorNotes(state.doc)[0].body,'Edited');
+ state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,1)));
+ state=state.apply(noteTransaction(state,null,{kind:'note',body:'Before'}));
+ notes=listEditorNotes(state.doc);assert.deepEqual(notes.map(n=>[n.number,n.body]),[[1,'Before'],[2,'Edited']]);
+ state=state.apply(noteTransaction(state,notes[0].pos,null));
+ assert.deepEqual(listEditorNotes(state.doc).map(n=>[n.number,n.body]),[[1,'Edited']]);
+ assert.equal(state.doc.textContent,'Alpha Beta');
+});
+test('insertion cannot overwrite selected prose or use an unsupported nested paragraph',()=>{
+ const doc=schema.nodeFromJSON(body);
+ const state=EditorState.create({schema,doc,selection:TextSelection.create(doc,1,5)});
+ assert.equal(canInsertEditorialNote(state),false);
+ assert.throws(()=>noteTransaction(state,null,{kind:'note',body:'No'}),/DOCUMENT_NOTE_INVALID/);
+ assert.equal(state.doc.textContent,'Alpha Beta');
+ const nested=schema.nodeFromJSON({type:'doc',content:[{type:'blockquote',content:[body.content[0]]}]});
+ const st=EditorState.create({schema,doc:nested,selection:TextSelection.create(nested,3)});
+ assert.equal(canInsertEditorialNote(st),false);
+});

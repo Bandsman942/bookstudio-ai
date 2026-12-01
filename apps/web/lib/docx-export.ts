@@ -1,8 +1,9 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, scientificStyle } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, scientificStyle, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
+  noteNumber?:number;
   text?:string;
   attrs?:{level?:number};
   marks?:Array<{type?:string;attrs?:{href?:string;color?:string}}>;
@@ -25,6 +26,7 @@ function collectLinks(node:Node,map:Map<string,string>) {
 }
 
 function runs(node:Node,links:Map<string,string>):string {
+  if(node.type==='editorialNote')return '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="'+node.noteNumber+'"/></w:r>';
   if(node.type==='text'){
     const flags=new Set((node.marks??[]).map(mark=>mark.type));
     const href=node.marks?.find(mark=>mark.type==='link')?.attrs?.href;
@@ -114,10 +116,12 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     assertValidDocument(chapter.content,true);
     collectLinks(chapter.content as Node,links);
   }
+  const notes:NumberedEditorialNote[]=[];
+  const projected=chapters.map(chapter=>{const p=numberEditorialNotes(chapter.content,notes.length+1);notes.push(...p.notes);return {...chapter,content:p.document};});
   const body=[
     paragraph(textRun(title),'Title'),
     toc(chapters),
-    ...chapters.flatMap((chapter,index)=>[
+    ...projected.flatMap((chapter,index)=>[
       index>0?paragraph('<w:r><w:br w:type="page"/></w:r>'):'',
       chapter.partTitle?paragraph(textRun(chapter.partTitle),'PartHeading'):'',
       paragraph('<w:bookmarkStart w:id="'+(index+1)+'" w:name="BS_Chapter_'+(index+1)+'"/>'+
@@ -151,6 +155,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     '<Default Extension="xml" ContentType="application/xml"/>'+
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
     '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+
+    (notes.length?'<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>':'')+
     '</Types>';
   const rootRels='<?xml version="1.0" encoding="UTF-8"?>'+
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
@@ -162,19 +167,26 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
   const wordRels='<?xml version="1.0" encoding="UTF-8"?>'+
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
-    hyperlinkRels+'</Relationships>';
+    hyperlinkRels+(notes.length?'<Relationship Id="rIdFootnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>':'')+'</Relationships>'; 
+  const footnotes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'+
+    '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'+
+    notes.map(note=>'<w:footnote w:id="'+note.number+'"><w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>'+textRun(' '+note.body)+'</w:p></w:footnote>').join('')+'</w:footnotes>';
   return zipSync({
     '[Content_Types].xml':strToU8(types),
     '_rels/.rels':strToU8(rootRels),
     'word/document.xml':strToU8(word),
     'word/_rels/document.xml.rels':strToU8(wordRels),
-    'word/styles.xml':strToU8(styles)
+    'word/styles.xml':strToU8(styles),
+    ...(notes.length?{'word/footnotes.xml':strToU8(footnotes)}:{})
   },{level:6});
 }
 
 const mdEscapeChars=new Set(['\\','\x60','*','_','[',']','<','>']);
 const escapeMd=(value:string)=>[...value].map(ch=>mdEscapeChars.has(ch)?'\\'+ch:ch).join('');
 function markdownInline(node:Node):string {
+  if(node.type==='editorialNote')return '<sup>['+node.noteNumber+']</sup>';
   if(node.type==='hardBreak')return '  \n';
   if(node.type==='text'){
     const science=scientificStyle(node.marks);
@@ -193,6 +205,7 @@ function markdownInline(node:Node):string {
   return (node.content??[]).map(markdownInline).join('');
 }
 function htmlInline(node:Node):string {
+  if(node.type==='editorialNote')return '<sup>['+node.noteNumber+']</sup>';
   if(node.type==='hardBreak')return '<br />';
   if(node.type!=='text')return (node.content??[]).map(htmlInline).join('');
   let value=escapeXml(node.text??'').replace(/\r\n|\r|\n/g,'<br />');
@@ -247,10 +260,13 @@ export function renderMarkdown(title:string,chapters:ExportChapter[]):string {
     ...(chapter.partTitle?['- **'+escapeMd(chapter.partTitle)+'**']:[]),
     (chapter.withinPart?'  - ':'- ')+escapeMd(chapter.title)
   ]).join('\n')]:[];
+  let nextNote=1;
   return ['# '+escapeMd(title),...contents,...chapters.flatMap(chapter=>{
     assertValidDocument(chapter.content,true);
+    const p=numberEditorialNotes(chapter.content,nextNote);nextNote=p.next;
     return [...(chapter.partTitle?['## '+escapeMd(chapter.partTitle)]:[]),
       (structured&&chapter.withinPart?'### ':'## ')+escapeMd(chapter.title),
-      ...markdownBlocks(chapter.content as Node)];
+      ...markdownBlocks(p.document as Node),
+      ...(p.notes.length?['**Notes**',...p.notes.map(note=>'<p>['+note.number+'] '+escapeXml(note.body)+'</p>')]:[])];
   })].join('\n\n')+'\n';
 }

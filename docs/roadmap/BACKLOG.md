@@ -259,3 +259,7 @@ Marques scientifiques, palette de symboles, validation serveur, persistance, exp
 ## Livraison vérifiée v0.46.0-alpha
 
 E2E propriétaire BON ; CI #326 SUCCESS (157 Node, 37 Python) au SHA `0f393549d4c8a25526fd7acba0c8db720b26a246` ; snapshot Neon `snap-fragrant-moon-bfxqb9g3` avant fusion ; PR #207 main `ab3ad18464f7474e7fb6e8512cfd4c3d697a7289` ; Vercel `dpl_ZNaU2foro388rBTapDNXiSBvD7nL` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF. Prochaine tranche BS-033c #74 : notes éditoriales et citations manuelles.
+
+## Candidate v0.47.0-alpha — BS-033c #74 / PR #209
+
+Notes/citations manuelles, ruban FR/EN, numérotation dérivée, historique, DOCX footnotes, PDF et Markdown notes de fin de chapitre ; CI et E2E propriétaire requis. #74 reste ouvert pour styles académiques et vrais renvois bibliographiques, mise en page avancée et notes riches. #73 reste ouvert. ClamAV et IA externe OFF.

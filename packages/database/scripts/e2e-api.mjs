@@ -1963,6 +1963,40 @@ assert.equal(scFork.status,201);
 const scNew=await request(scBase+'/chapters',{cookie:author});
 assert.deepEqual((await request(scBase+'/chapters/'+scNew.data.chapters[0].id,{cookie:author})).data.chapter.content,scDoc);
 
+// BS-033c: authored notes remain immutable and access-controlled.
+const ntBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Notes QA',bookType:'SCIENCE',language:'fr'}});
+assert.equal(ntBook.status,201);
+const ntBase='/api/v1/books/'+ntBook.data.book.id,ntChapter=ntBase+'/chapters/'+ntBook.data.book.chapterId;
+const ntDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Texte scientifique'},{type:'editorialNote',attrs:{kind:'citation',body:'Auteur & titre <édition>'}},{type:'text',text:' suite.'},{type:'editorialNote',attrs:{kind:'note',body:'Commentaire initial'}}]}]};
+assert.equal((await request(ntChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:ntDoc}})).status,200);
+assert.deepEqual((await request(ntChapter,{cookie:author})).data.chapter.content,ntDoc);
+const ntBad=structuredClone(ntDoc);ntBad.content[0].content[1].attrs.body='';
+const ntInvalid=await request(ntChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:ntBad}});
+assert.equal(ntInvalid.status,400);assert.equal(ntInvalid.data.error,'DOCUMENT_NOTE_INVALID');
+assert.equal((await request(ntChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:ntDoc}})).status,404);
+const ntRevision=await request(ntChapter+'/revisions/1',{cookie:author});
+assert.equal(ntRevision.status,200);assert.equal(ntRevision.data.revision.notes[1].body,'Commentaire initial');
+assert.equal((await request(ntChapter+'/revisions/1',{cookie:outsider})).status,404);
+const ntSnap=await request(ntBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Notes figées'}});
+assert.equal(ntSnap.status,201);
+const ntExport=ntBase+'/snapshots/'+ntSnap.data.snapshot.id+'/export';
+const ntMd=await fetch(base+ntExport+'?format=md',{headers:{Cookie:author}});assert.equal(ntMd.status,200);
+const ntFrozen=await ntMd.text();assert.ok(ntFrozen.includes('<sup>[1]</sup>')&&ntFrozen.includes('Auteur &amp; titre &lt;édition&gt;')&&ntFrozen.includes('Commentaire initial'));
+for(const format of ['docx','pdf']){
+ const file=await fetch(base+ntExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
+ const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
+}
+const ntEdited=structuredClone(ntDoc);ntEdited.content[0].content[3].attrs.body='Commentaire modifié';
+assert.equal((await request(ntChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:ntEdited}})).status,200);
+assert.equal(await (await fetch(base+ntExport+'?format=md',{headers:{Cookie:author}})).text(),ntFrozen);
+const ntCurrent=await request(ntBase+'/editions',{cookie:author});
+const ntFork=await request(ntBase+'/snapshots/'+ntSnap.data.snapshot.id+'/restore-as-edition',{method:'POST',cookie:author,body:{confirm:'RESTORE_SNAPSHOT_AS_NEW_EDITION',expectedEditionId:ntCurrent.data.editions[0].id,expectedUpdatedAt:ntCurrent.data.expectedUpdatedAt}});
+assert.equal(ntFork.status,201);
+const ntNew=await request(ntBase+'/chapters',{cookie:author});
+assert.deepEqual((await request(ntBase+'/chapters/'+ntNew.data.chapters[0].id,{cookie:author})).data.chapter.content,ntDoc);
+const ntHistorical=await request(ntBase+'/editions/'+ntCurrent.data.editions[0].id+'/chapters/'+ntBook.data.book.chapterId,{cookie:author});
+assert.equal(ntHistorical.status,200);assert.equal(ntHistorical.data.chapter.notes[1].body,'Commentaire modifié');
+
 const noOrigin=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Ne doit pas exister'},omitOrigin:true});
 assert.equal(noOrigin.status,403,'CSRF prevents cross-origin writes');
 const logout=await request('/api/v1/auth/logout',{method:'POST',cookie:author});

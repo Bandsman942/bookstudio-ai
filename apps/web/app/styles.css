@@ -1654,3 +1654,13 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 .prose-editor .tiptap sup,.prose-editor .tiptap sub{font-size:.75em;line-height:0}
 .science-tools select{max-width:122px}
 .science-tools .is-active{outline:2px solid #419985;outline-offset:-2px}
+
+/* Inline note markers are numbered by local document order, not persisted IDs. */
+.prose-editor .tiptap [data-editorial-note]{display:inline;vertical-align:super;font-size:.72em;font-weight:700;color:var(--paper-ink);padding:0 3px;border-bottom:1px dotted currentColor;white-space:nowrap}
+.prose-editor .tiptap [data-note-number]::after{content:attr(data-note-number)}
+.prose-editor .tiptap [data-editorial-note].ProseMirror-selectednode{outline:2px solid #419985}
+.editorial-note-modal textarea{width:100%;min-height:120px;resize:vertical;white-space:pre-wrap}
+.editorial-note-modal select{max-width:100%}
+.editorial-note-modal{max-height:85dvh;overflow-y:auto}
+.editorial-note-history{margin:12px 0;padding-left:20px;overflow-wrap:anywhere}
+.editorial-note-history li{margin:6px 0}

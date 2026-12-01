@@ -221,3 +221,25 @@ test('every offered scientific symbol is supported by a real embedded font in al
  const pdf=await renderReadingPdf('Symboles',[{title:'Palette complète',content}]);
  assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
 });
+
+const annotated={type:'doc',content:[{type:'paragraph',attrs:{textAlign:'center'},content:[{type:'text',text:'Alpha'},{type:'editorialNote',attrs:{kind:'citation',body:'Auteur & titre <édition>'}},{type:'text',text:' suite.'},{type:'editorialNote',attrs:{kind:'note',body:'Détail explicatif'}}]}]};
+test('native DOCX footnotes and chapter notes keep numbering across copied chapters',()=>{
+ const chapters=[{title:'A',content:annotated},{title:'B',content:annotated}];
+ const zip=unzipSync(renderDocx('Livre',chapters));
+ const main=strFromU8(zip['word/document.xml']),notes=strFromU8(zip['word/footnotes.xml']);
+ assert.deepEqual([...main.matchAll(/w:footnoteReference w:id="(\d+)"/g)].map(m=>m[1]),['1','2','3','4']);
+ assert.match(notes,/<w:footnote w:id="4">/);
+ assert.ok(notes.includes('Auteur &amp; titre &lt;édition&gt;'));
+ assert.match(strFromU8(zip['[Content_Types].xml']),/PartName="\/word\/footnotes.xml"/);
+ assert.match(strFromU8(zip['word/_rels/document.xml.rels']),/relationships\/footnotes/);
+ assert.ok(!unzipSync(renderDocx('Ancien',[{title:'A',content:document}]))['word/footnotes.xml']);
+ const md=renderMarkdown('Livre',chapters);
+ assert.ok(md.includes('<sup>[4]</sup>')&&md.includes('<p>[3] Auteur &amp; titre &lt;édition&gt;</p>'));
+ assert.ok(!JSON.stringify(annotated).includes('noteNumber'));
+});
+test('PDF with chapter notes and inline references renders without losing unsupported glyph checks',async()=>{
+ const pdf=await renderReadingPdf('Livre',[{title:'Notes',content:annotated}]);
+ assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+ const bad=structuredClone(annotated);bad.content[0].content[1].attrs.body='\u{10FFFF}';
+ await assert.rejects(()=>renderReadingPdf('Livre',[{title:'Notes',content:bad}]),/EXPORT_UNSUPPORTED_GLYPHS/);
+});

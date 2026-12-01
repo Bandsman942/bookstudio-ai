@@ -4,6 +4,8 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
+- **v0.47.0-alpha candidate, non déployée** : notes et citations manuelles ancrées, Word notes natives, PDF/Markdown notes de fin de chapitre. [Fiche](docs/releases/v0.47.0.md) · [Recette](docs/qa/E2E-EDITORIAL-NOTES-0.47.0.md).
+
 - **v0.46.0-alpha livrée en production privée le 1er décembre 2026** : marques scientifiques et couverture PDF. [Fiche](docs/releases/v0.46.0.md) · [Journal](docs/deployments/2026-12-01T15-23-36Z_v0.46.0.md).
 
 - **v0.45.0-alpha livrée en production privée le 1er décembre 2026** : alignement, retrait première ligne et interligne. [Fiche](docs/releases/v0.45.0.md) · [Journal](docs/deployments/2026-12-01T15-07-04Z_v0.45.0.md).

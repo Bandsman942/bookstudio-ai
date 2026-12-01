@@ -7,6 +7,7 @@ import {safeExternalHref} from '@bookstudio/domain';
 import {useAppPreferences} from './AppPreferences';
 import AppIcon from './AppIcon';
 import TableTools from './TableTools';
+import EditorialNoteTools from './EditorialNoteTools';
 import ParagraphLayoutTools from './ParagraphLayoutTools';
 import {ScientificMarkTools,ScientificSymbolTools} from './ScientificMarkTools';
 
@@ -174,6 +175,7 @@ export default function EditorRibbon({editor,canEdit}:Props){
       </div><small>{t('editor.toolbar.insertHelp')}</small></div>
       {editor&&<TableTools editor={editor}/>}
       {editor&&<ScientificSymbolTools editor={editor}/>}
+      {editor&&<EditorialNoteTools editor={editor} canEdit={canEdit}/>}
       <p className="ribbon-explain">{t('editor.toolbar.notWord')}</p>
     </div>}
     {linkDialog&&<div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setLinkDialog(false);}}>
