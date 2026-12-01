@@ -4,6 +4,8 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
+- **v0.45.0-alpha candidate, non déployée** : typographie des paragraphes et titres principaux (alignements, retrait première ligne, interligne). [Fiche](docs/releases/v0.45.0.md) · [Recette](docs/qa/E2E-TYPOGRAPHY-0.45.0.md).
+
 - **v0.44.0-alpha livrée en production privée le 1er décembre 2026** : tableaux natifs, commandes de cellules, persistance et exports. [Fiche](docs/releases/v0.44.0.md) · [Journal](docs/deployments/2026-12-01T14-53-36Z_v0.44.0.md).
 
 - Version de production **à vérifier dynamiquement** par `GET /api/version` et `GET /api/health` sur `https://bookstudio-ai.dtsc-platform.com` ; ne jamais déduire le déploiement du fichier `release.json`.

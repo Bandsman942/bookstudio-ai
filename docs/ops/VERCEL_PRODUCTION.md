@@ -177,3 +177,7 @@ Aucune migration ni nouveau secret. La validation des chapitres accepte désorma
 ## Production vérifiée v0.44.0-alpha
 
 E2E propriétaire BON ; CI #305 SUCCESS (144 Node, 37 Python) au SHA `7761d4df2c9cb0de9574e30187d7ca412c712fa5` ; snapshot Neon `snap-square-bird-bfru25c7` avant fusion ; PR #204 main `e6648f9a1563518ab4eb0bf15c07ac5cadf249a8` ; Vercel `dpl_5oDKKn39kbJA363RHnJEXXMqsFzU` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF.
+
+## Candidate v0.45.0-alpha — typographie de paragraphes
+
+Attributs JSON bornés textAlign, firstLineIndent, lineSpacing ; null conserve les défauts. Seuls les paragraphes/titres racine acceptent des valeurs non nulles. Refus 400 DOCUMENT_TYPOGRAPHY_INVALID, sans écrasement de révision. Pas de migration, variable ou secret. DOCX natif, PDF espacement calculé, Markdown HTML. Ancien client peut supprimer les attributs inconnus ; ne pas autoriser l'édition pendant rollback vers v0.44. Sauvegarde Neon préalable et CI dernier SHA, E2E propriétaire BON, Vercel production main-only et verrou/Preview OFF, santé/version/runtime et journal. ClamAV OFF.

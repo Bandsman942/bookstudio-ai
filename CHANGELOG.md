@@ -4,6 +4,11 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
+## [0.45.0] — candidate privée, non déployée
+- BS-033a #74 : alignement gauche/centre/droite/justifié, retrait 0/12/24/36 pt, interligne 1/1,5/2, réinitialisation. Contrôles FR/EN du paragraphe ou titre principal actif, transaction validée, aucun changement de texte.
+- Validation serveur par listes fermées ; export DOCX propriétés natives, PDF alignement/retrait et espacement calculés, Markdown HTML échappé ; persistance, historique et restauration testés. Pas de migration ni nouveau secret.
+- Limites : un seul bloc racine à la fois, listes et cellules non formatables dans cette tranche, rendu PDF et Word à vérifier visuellement, pas de couleurs/exposants/notes/citations à ce stade. Ne pas éditer avec un ancien client incompatible.
+
 ## [0.44.0] — alpha privée livrée le 1er décembre 2026 (PR #204, CI #305)
 - BS-032 #73 : insertion de tableaux natifs, commandes lignes/colonnes, fusion/scission, en-têtes et navigation Tab/Maj+Tab ; suppression confirmée. Schéma JSON compatible avec l'autosauvegarde et révisions immuables.
 - Validation géométrique stricte, limites par tableau et chapitre, refus de structures imbriquées ou irrégulières. Exports Word natifs avec spans, Markdown HTML échappé et PDF paginé ; refus explicite si un groupe de cellules ne peut tenir sur une page.

@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
@@ -42,8 +42,14 @@ function runs(node:Node,links:Map<string,string>):string {
   return (node.content??[]).map(child=>runs(child,links)).join('');
 }
 
-const paragraph=(inner:string,style?:string)=>'<w:p>'+
-  (style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+inner+'</w:p>';
+const paragraph=(inner:string,style?:string,attrs?:unknown)=>{
+  const p=paragraphLayout(attrs);
+  const props=(style?'<w:pStyle w:val="'+style+'"/>':'')+
+    (p.lineSpacing!==null?'<w:spacing w:line="'+Math.round(p.lineSpacing*240)+'" w:lineRule="auto"/>':'')+
+    (p.firstLineIndent!==null?'<w:ind w:firstLine="'+p.firstLineIndent*20+'"/>':'')+
+    (p.textAlign?'<w:jc w:val="'+(p.textAlign==='justify'?'both':p.textAlign)+'"/>':'');
+  return '<w:p>'+(props?'<w:pPr>'+props+'</w:pPr>':'')+inner+'</w:p>';
+};
 const textRun=(value:string)=>'<w:r><w:t xml:space="preserve">'+escapeXml(value)+'</w:t></w:r>';
 
 /** An explicit, searchable table of contents with internal DOCX bookmarks.
@@ -81,10 +87,10 @@ function tableXml(node:Node,links:Map<string,string>):string {
 }
 function paragraphs(node:Node,links:Map<string,string>):string {
   if(node.type==='table')return tableXml(node,links);
-  if(node.type==='paragraph')return paragraph(runs(node,links));
+  if(node.type==='paragraph')return paragraph(runs(node,links),undefined,node.attrs);
   if(node.type==='heading'){
     const level=Math.min(3,Math.max(1,Number(node.attrs?.level??1)));
-    return paragraph(runs(node,links),'Heading'+level);
+    return paragraph(runs(node,links),'Heading'+level,node.attrs);
   }
   if(node.type==='blockquote')return paragraph(runs(node,links),'Quote');
   if(node.type==='codeBlock')return paragraph(runs(node,links),'Code');
@@ -203,7 +209,17 @@ function markdownTable(node:Node):string {
     }).join('')+'</tr>';
   }).join('\n')+'\n</tbody>\n</table>';
 }
+function styledMarkdownBlock(node:Node):string|null {
+  const p=paragraphLayout(node.attrs);
+  const styles=[p.textAlign?'text-align:'+p.textAlign:null,p.firstLineIndent!==null?'text-indent:'+p.firstLineIndent+'pt':null,p.lineSpacing!==null?'line-height:'+p.lineSpacing:null].filter(Boolean);
+  if(!styles.length)return null;
+  const tag=node.type==='heading'?'h'+Math.min(6,Math.max(1,Number(node.attrs?.level??1))):'p';
+  return '<'+tag+' style="'+styles.join(';')+'">'+htmlInline(node)+'</'+tag+'>';
+}
 function markdownBlocks(node:Node):string[] {
+  if(node.type==='paragraph'||node.type==='heading'){
+    const styled=styledMarkdownBlock(node);if(styled!==null)return [styled];
+  }
   if(node.type==='table')return [markdownTable(node)];
   if(node.type==='paragraph')return [markdownInline(node)];
   if(node.type==='heading')return ['#'.repeat(Math.min(6,Math.max(1,Number(node.attrs?.level??1))))+' '+markdownInline(node)];

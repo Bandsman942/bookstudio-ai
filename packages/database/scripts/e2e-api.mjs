@@ -1904,6 +1904,36 @@ assert.equal(tbFork.status,201);
 const tbNew=await request(tbBase+'/chapters',{cookie:author});
 assert.deepEqual((await request(tbBase+'/chapters/'+tbNew.data.chapters[0].id,{cookie:author})).data.chapter.content,tbDoc,'restoration preserves the historical table');
 
+// BS-033a: top-level paragraph typography is stored and exported unchanged.
+const tyBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Typographie QA',bookType:'SCIENCE',language:'fr'}});
+assert.equal(tyBook.status,201);
+const tyBase='/api/v1/books/'+tyBook.data.book.id,tyChapter=tyBase+'/chapters/'+tyBook.data.book.chapterId;
+const tyDoc={type:'doc',content:[{type:'paragraph',attrs:{textAlign:'justify',firstLineIndent:24,lineSpacing:1.5},content:[{type:'text',text:'Texte scientifique α et β'}]},{type:'heading',attrs:{level:2,textAlign:'center'},content:[{type:'text',text:'Titre centré'}]}]};
+assert.equal((await request(tyChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:tyDoc}})).status,200);
+assert.deepEqual((await request(tyChapter,{cookie:author})).data.chapter.content,tyDoc);
+const tyBad=structuredClone(tyDoc);tyBad.content[0].attrs.textAlign='left;position:fixed';
+const tyInvalid=await request(tyChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:tyBad}});
+assert.equal(tyInvalid.status,400);assert.equal(tyInvalid.data.error,'DOCUMENT_TYPOGRAPHY_INVALID');
+assert.deepEqual((await request(tyChapter,{cookie:author})).data.chapter.content,tyDoc);
+assert.equal((await request(tyChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:tyDoc}})).status,404);
+const tySnap=await request(tyBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Typographie figée'}});
+assert.equal(tySnap.status,201);
+const tyExport=tyBase+'/snapshots/'+tySnap.data.snapshot.id+'/export';
+const tyMd=await fetch(base+tyExport+'?format=md',{headers:{Cookie:author}});assert.equal(tyMd.status,200);
+const tyFrozen=await tyMd.text();assert.ok(tyFrozen.includes('text-align:justify;text-indent:24pt;line-height:1.5')&&tyFrozen.includes('<h2 style="text-align:center">'));
+for(const format of ['docx','pdf']){
+ const file=await fetch(base+tyExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
+ const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
+}
+const tyBefore=await request(tyBase+'/editions',{cookie:author});
+assert.equal((await request(tyChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'paragraph'}]}}})).status,200);
+assert.equal(await (await fetch(base+tyExport+'?format=md',{headers:{Cookie:author}})).text(),tyFrozen);
+const tyCurrent=await request(tyBase+'/editions',{cookie:author});
+const tyFork=await request(tyBase+'/snapshots/'+tySnap.data.snapshot.id+'/restore-as-edition',{method:'POST',cookie:author,body:{confirm:'RESTORE_SNAPSHOT_AS_NEW_EDITION',expectedEditionId:tyCurrent.data.editions[0].id,expectedUpdatedAt:tyCurrent.data.expectedUpdatedAt}});
+assert.equal(tyFork.status,201);
+const tyNew=await request(tyBase+'/chapters',{cookie:author});
+assert.deepEqual((await request(tyBase+'/chapters/'+tyNew.data.chapters[0].id,{cookie:author})).data.chapter.content,tyDoc);
+
 const noOrigin=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Ne doit pas exister'},omitOrigin:true});
 assert.equal(noOrigin.status,403,'CSRF prevents cross-origin writes');
 const logout=await request('/api/v1/auth/logout',{method:'POST',cookie:author});
