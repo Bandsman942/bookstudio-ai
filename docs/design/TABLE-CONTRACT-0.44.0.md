@@ -6,3 +6,7 @@ Première tranche P0 #73, roadmap #201. Le planificateur géométrique pur `plan
 
 ## Recette initiale
 Tests Node intégrés au glob packages/domain/tests/*.test.mjs : rectangularité, fusion horizontale et verticale, en-têtes, attributs, chevauchement, dimensions, non-mutation. Vérifier que les anciens tests et le refus de tableaux côté serveur restent inchangés. Cette recette ne vaut pas E2E de l'éditeur ; celui-ci devra tester création/sauvegarde/réouverture/snapshot, rollback, export Word/PDF/Markdown, FR/EN, clavier et mobile avant publication.
+
+## Tranche 2 — validation et serializers (en recette)
+
+Validation optionnelle stricte des tables (racine, paragraphes et marques sûres, 4000 slots cumulés par chapitre). Persistance fermée par défaut. DOCX natif (`w:tbl`, `gridSpan`, `vMerge`), Markdown HTML échappé avec spans et marques, PDF grille paginée par groupes liés par rowspan. Si une cellule est trop étroite ou un groupe dépasse la page, erreur explicite 422 sans export partiel. Pas de bouton Studio à ce stade. Les tests automatisés ne remplacent pas la vérification visuelle Word/PDF. Les versions antérieures ne reconnaissent pas les tableaux : toute future activation exige un plan de rollback compatible.
