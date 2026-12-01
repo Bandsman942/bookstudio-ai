@@ -1,0 +1,6 @@
+# Recette propriétaire v0.53.0-alpha — styles Résumé/Légende (#229)
+1. Dans Accueil/Typographie, sélectionner un paragraphe principal, choisir Résumé puis Légende. Vérifier différence de taille/espacement, texte, marques, notes, couleur, famille et alignement explicites conservés. Revenir à Texte courant : rôle supprimé, autres propriétés intactes. Annuler/rétablir.
+2. Titres, listes, citations, cellules et sélection multibloc : commande inactive. Valeur arbitraire et emplacement invalide rejetés sans perte. Vérifier clavier, FR/EN, desktop, mobile et thèmes.
+3. Enregistrer et recharger, vérifier historique, conflit de révision, permissions et snapshot. Exporter DOCX : style de paragraphe nommé, texte et marques intactes dans Word/LibreOffice. PDF/aperçu A4 : taille de base 10,5/10 pt et taille explicite prioritaire, aucun rognage. Markdown : data-editorial-paragraph-style et HTML échappé. Pas de mutation des données.
+4. Vérifier que les paragraphes Résumé/Légende n'ajoutent aucun titre au sommaire ; aucune numérotation ou association automatique de légende. Recette visuelle indépendante nécessaire.
+Gate : CI complète au SHA final, E2E propriétaire BON, snapshot Neon, fusion main, production uniquement Preview OFF, health/version et journal. IA/ClamAV OFF.

@@ -974,3 +974,8 @@ paths:
 # sans rowspan, si le tableau contient un corps. EXPORT_TABLE_LAYOUT_UNSUPPORTED
 # si la hauteur en-tête + groupe indivisible dépasse la capacité de page.
 # Les données JSON et la numérotation des notes restent inchangées.
+
+# v0.53 #229 : PATCH chapitre accepte attrs.editorialStyle sur paragraphe racine :
+# "abstract" | "caption" | null (ou absent). Valeurs non autorisées et emplacement
+# incompatible => DOCUMENT_TYPOGRAPHY_INVALID (400). Aucune route ou permission nouvelle.
+# Exports : styles Word BookStudioAbstract/BookStudioCaption, PDF et HTML Markdown.
