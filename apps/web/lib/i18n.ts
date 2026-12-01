@@ -176,7 +176,7 @@ const fr={
  'editor.toolbar.insertHelp':'Insérer des éléments dans le document',
  'editor.toolbar.toolsHelp':'Choisissez un style ou utilisez les raccourcis.',
  'editor.toolbar.tip':'Raccourcis Ctrl/Cmd+B, I, U',
- 'editor.toolbar.notWord':'Fonctions avancées (tableaux, images, notes, révisions) en développement',
+ 'editor.toolbar.notWord':'Images, notes et suivi des révisions en développement',
  'book.chapterAdd':'Ajouter un chapitre',
  'book.versions':'Versions & historique',
  'book.rename':'Renommer ce livre',

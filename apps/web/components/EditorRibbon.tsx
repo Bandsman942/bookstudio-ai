@@ -6,6 +6,7 @@ import type {useEditor} from '@tiptap/react';
 import {safeExternalHref} from '@bookstudio/domain';
 import {useAppPreferences} from './AppPreferences';
 import AppIcon from './AppIcon';
+import TableTools from './TableTools';
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;canEdit:boolean};
@@ -16,7 +17,7 @@ type Command='bold'|'italic'|'underline'|'strike'|'code'|
 
 /** Word-inspired editing ribbon, using Tiptap v3 StarterKit only.
  * All commands preserve content through the existing autosave transaction.
- * No table/image controls until a matching storage and export pipeline exists.
+ * Table commands rely on the validated document and export pipeline; images remain deferred.
  */
 export default function EditorRibbon({editor,canEdit}:Props){
   const {t}=useAppPreferences();
@@ -167,6 +168,7 @@ export default function EditorRibbon({editor,canEdit}:Props){
         {item('divider',t('editor.toolbar.divider'),'―')}
         {item('hardBreak',t('editor.toolbar.hardBreak'),'↵')}
       </div><small>{t('editor.toolbar.insertHelp')}</small></div>
+      {editor&&<TableTools editor={editor}/>}
       <p className="ribbon-explain">{t('editor.toolbar.notWord')}</p>
     </div>}
     {linkDialog&&<div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setLinkDialog(false);}}>

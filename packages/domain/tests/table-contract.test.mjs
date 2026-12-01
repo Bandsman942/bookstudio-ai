@@ -39,10 +39,10 @@ test('bounds protect row, column and occupied slot counts',()=>{
 });
 
 import {assertValidDocument,tableColumnWidths} from '../src/index.ts';
-test('staged validation permits root tables but persistence default stays closed',()=>{
+test('document validation permits root tables, with explicit opt-out for legacy contexts',()=>{
  const doc={type:'doc',content:[table(row(cell(),cell()))]};
- assert.throws(()=>assertValidDocument(doc),/DOCUMENT_UNSUPPORTED_NODE/);
- assert.doesNotThrow(()=>assertValidDocument(doc,true));
+ assert.throws(()=>assertValidDocument(doc,false),/DOCUMENT_UNSUPPORTED_NODE/);
+ assert.doesNotThrow(()=>assertValidDocument(doc));
  assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'blockquote',content:doc.content}]},true),/DOCUMENT_TABLE_INVALID/);
  assert.throws(()=>assertValidDocument({type:'doc',content:[row(cell())]},true),/DOCUMENT_TABLE_INVALID/);
  const unsafe=table(row({type:'tableCell',content:[{type:'paragraph',content:[{type:'text',text:'x',marks:[{type:'link',attrs:{href:'javascript:alert(1)'}}]}]}]}));

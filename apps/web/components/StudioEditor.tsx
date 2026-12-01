@@ -5,6 +5,7 @@ import {EditorContent,useEditor} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {safeExternalHref} from '@bookstudio/domain';
 import EditorRibbon from './EditorRibbon';
+import {editorialTableExtensions} from '@/lib/editorial-table-extension';
 import ChapterFindReplacePanel from './ChapterFindReplacePanel';
 import ChapterSectionOutline from './ChapterSectionOutline';
 import {sameSectionAtPosition,findChapterSectionByOrdinal,type SectionHeading} from '@/lib/section-outline';
@@ -151,6 +152,9 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
    extensions:[StarterKit.configure({
      link:{openOnClick:false,autolink:false,linkOnPaste:false,
        isAllowedUri:(url:string)=>safeExternalHref(url)!==null}
+   }),...editorialTableExtensions(()=>{
+     queueMicrotask(()=>notify({tone:'warning',title:locale==='fr'?'Tableau non modifié':'Table not changed',
+       detail:locale==='fr'?'Structure ou dimensions non prises en charge. Les données précédentes sont conservées.':'Unsupported structure or dimensions. Previous content was preserved.',key:'table-invalid'}));
    })],
    content:initialContent as any,
    editable:canEdit,

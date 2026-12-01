@@ -34,7 +34,7 @@ export function safeExternalHref(value:unknown):string|null {
   }catch{return null;}
 }
 
-export function assertValidDocument(value: unknown, allowTables=false): asserts value is Record<string, unknown> {
+export function assertValidDocument(value: unknown, allowTables=true): asserts value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('DOCUMENT_INVALID');
   const doc = value as Record<string, unknown>;
   if (doc.type !== 'doc' || !Array.isArray(doc.content)) throw new Error('DOCUMENT_INVALID');
