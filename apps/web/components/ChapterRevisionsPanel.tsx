@@ -6,7 +6,7 @@ import {useToast} from './ToastProvider';
 
 type Entry={sequence:number;createdAt:string;authorName:string};
 type Inventory={currentRevision:number;revisions:Entry[];nextBefore:number|null;error?:string};
-type Preview={revision:{sequence:number;recordedAt:string;authorName:string;text:string;isCurrent:boolean}};
+type Preview={revision:{sequence:number;recordedAt:string;authorName:string;text:string;isCurrent:boolean;notes?:{number:number;kind:'note'|'citation';body:string}[]}};
 type Comparison={
  from:{sequence:number;createdAt:string;authorName:string};
  to:{sequence:number;createdAt:string;authorName:string};
@@ -291,6 +291,7 @@ export default function ChapterRevisionsPanel({bookId,chapterId,canEdit,
                <p className="source-note">{preview.authorName} · {formatDate(preview.recordedAt)}</p>
                <pre className="chapter-history-text">{preview.text||
                  (fr?'Ce chapitre était vide.':'This chapter was empty.')}</pre>
+               {!!preview.notes?.length&&<><h4>{fr?'Notes de cette révision':'Notes in this revision'}</h4><ol className="editorial-note-history">{preview.notes.map(note=><li key={note.number}><strong>{note.kind==='citation'?(fr?'Citation : ':'Citation: '):''}</strong>{note.body}</li>)}</ol></>}
                {canEdit&&!preview.isCurrent&&<button type="button" className="button small"
                  disabled={busy} onClick={()=>chooseRestore(preview.sequence)}>
                  {fr?'Restaurer cette révision':'Restore this revision'}</button>}

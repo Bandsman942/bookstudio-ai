@@ -2,7 +2,7 @@ import {Prisma} from '@prisma/client';
 import {prisma} from '@bookstudio/database';
 import {activeUser} from '@/lib/auth';
 import {isSameOrigin,errorResponse} from '@/lib/security';
-import {assertValidDocument} from '@bookstudio/domain';
+import {assertValidDocument,numberEditorialNotes} from '@bookstudio/domain';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -35,13 +35,15 @@ export async function GET(_request:Request,{params}:Ctx){
    if(!chapter||sequence>chapter.revisionSeq)return errorResponse('NOT_FOUND',404);
    const revision=await prisma.documentRevision.findUnique({
      where:{chapterId_sequence:{chapterId,sequence}},
-     select:{sequence:true,createdAt:true,text:true,
+     select:{sequence:true,createdAt:true,text:true,content:true,
        author:{select:{name:true}}}
    });
    if(!revision)return errorResponse('REVISION_SOURCE_INVALID',409);
+   assertValidDocument(revision.content);
+   const notes=numberEditorialNotes(revision.content).notes;
    return Response.json({revision:{sequence:revision.sequence,
      title:chapter.title,authorName:revision.author.name,
-     recordedAt:revision.createdAt,text:revision.text,
+     recordedAt:revision.createdAt,text:revision.text,notes,
      isCurrent:sequence===chapter.revisionSeq}},{headers:HEADERS});
  }catch{return errorResponse('REVISION_HISTORY_UNAVAILABLE',503);}
 }
