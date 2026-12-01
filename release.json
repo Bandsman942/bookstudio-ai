@@ -1,6 +1,6 @@
 {
-  "version": "0.45.0",
+  "version": "0.46.0",
   "channel": "alpha",
-  "gitTag": "v0.45.0",
-  "status": "deployed"
+  "gitTag": "v0.46.0",
+  "status": "pending-deployment"
 }

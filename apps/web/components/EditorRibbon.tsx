@@ -8,6 +8,7 @@ import {useAppPreferences} from './AppPreferences';
 import AppIcon from './AppIcon';
 import TableTools from './TableTools';
 import ParagraphLayoutTools from './ParagraphLayoutTools';
+import {ScientificMarkTools,ScientificSymbolTools} from './ScientificMarkTools';
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;canEdit:boolean};
@@ -155,6 +156,7 @@ export default function EditorRibbon({editor,canEdit}:Props){
         {item('quote',t('editor.toolbar.quote'),'❝',active.quote)}
         {item('codeBlock',t('editor.toolbar.codeBlock'),'{ }',active.codeBlock)}
       </div><small>{t('editor.toolbar.paragraph')}</small></div>
+      {editor&&<ScientificMarkTools editor={editor}/>}
       {editor&&<ParagraphLayoutTools editor={editor}/>}
       <div className="ribbon-group"><div className="ribbon-tools">
         {item('clear',t('editor.toolbar.clear'),'Tx')}
@@ -171,6 +173,7 @@ export default function EditorRibbon({editor,canEdit}:Props){
         {item('hardBreak',t('editor.toolbar.hardBreak'),'↵')}
       </div><small>{t('editor.toolbar.insertHelp')}</small></div>
       {editor&&<TableTools editor={editor}/>}
+      {editor&&<ScientificSymbolTools editor={editor}/>}
       <p className="ribbon-explain">{t('editor.toolbar.notWord')}</p>
     </div>}
     {linkDialog&&<div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setLinkDialog(false);}}>

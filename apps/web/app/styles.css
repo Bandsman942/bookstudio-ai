@@ -1630,3 +1630,27 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 .table-ribbon-controls button{white-space:nowrap;font-size:11px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink)}
 .table-ribbon-controls button:disabled{opacity:.45}
 .table-ribbon-controls button:focus-visible{outline:2px solid #419985;outline-offset:2px}
+
+/* Named colors retain readable contrast on the editor paper in both themes.
+ * Print exports use the canonical light-paper palette from the domain. */
+.prose-editor .tiptap [data-editorial-color="ink"]{color:var(--paper-ink)}
+.prose-editor .tiptap [data-editorial-color="red"]{color:#9B2525}
+.prose-editor .tiptap [data-editorial-color="blue"]{color:#174C91}
+.prose-editor .tiptap [data-editorial-color="green"]{color:#17633C}
+.prose-editor .tiptap [data-editorial-color="purple"]{color:#6A377E}
+.prose-editor .tiptap [data-editorial-highlight]{color:#20252D}
+.prose-editor .tiptap [data-editorial-highlight="yellow"]{background:#FFF1A6}
+.prose-editor .tiptap [data-editorial-highlight="green"]{background:#C9F2D2}
+.prose-editor .tiptap [data-editorial-highlight="cyan"]{background:#C9EDF7}
+.prose-editor .tiptap [data-editorial-highlight="pink"]{background:#F9D5E5}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-color="red"]{color:#FFB1B1}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-color="blue"]{color:#A9D2FF}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-color="green"]{color:#A7E4BA}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-color="purple"]{color:#E2B5FA}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-highlight="yellow"]{background:#584718;color:#FFF1A6}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-highlight="green"]{background:#244B32;color:#C9F2D2}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-highlight="cyan"]{background:#214655;color:#C9EDF7}
+[data-theme="dark"] .prose-editor .tiptap [data-editorial-highlight="pink"]{background:#5D304C;color:#F9D5E5}
+.prose-editor .tiptap sup,.prose-editor .tiptap sub{font-size:.75em;line-height:0}
+.science-tools select{max-width:122px}
+.science-tools .is-active{outline:2px solid #419985;outline-offset:-2px}

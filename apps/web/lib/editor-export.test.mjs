@@ -183,3 +183,41 @@ test('PDF supports formatted paragraphs with rich Unicode runs',async()=>{
  const pdf=await renderReadingPdf('Livre',[{title:'Mise en forme',content}]);
  assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
 });
+
+const scienceMarks=[{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}},{type:'subscript'},{type:'bold'}];
+const scienceText={type:'text',text:'2',marks:scienceMarks};
+const scienceDoc={type:'doc',content:[{type:'paragraph',attrs:{textAlign:'center'},content:[{type:'text',text:'CO'},scienceText,{type:'text',text:' α ≤ β '},{type:'text',text:'3',marks:[{type:'superscript'}]}]},{type:'table',content:[{type:'tableRow',content:[{type:'tableCell',content:[{type:'paragraph',content:[scienceText]}]}]}]}]};
+test('scientific marks retain native OOXML and escaped HTML including table cells',()=>{
+ const chapters=[{title:'Science',content:scienceDoc}];
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.match(xml,/<w:color w:val="174C91"\/>/);assert.match(xml,/w:fill="FFF1A6"/);
+ assert.equal((xml.match(/<w:vertAlign w:val="subscript"\/>/g)||[]).length,2);
+ assert.match(xml,/<w:vertAlign w:val="superscript"\/>/);
+ const md=renderMarkdown('Livre',chapters);
+ assert.match(md,/<span style="color:#174C91;background-color:#FFF1A6"><sub><strong>2<\/strong><\/sub><\/span>/);
+ assert.ok(md.includes('<sup>3</sup>'));
+});
+test('PDF scientific runs and cell marks render with Unicode and pagination',async()=>{
+ const pdf=await renderReadingPdf('Livre',[{title:'Science',content:scienceDoc}]);
+ assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+ const multi={type:'doc',content:[{type:'paragraph',attrs:{textAlign:'justify'},content:[{type:'text',text:'α β ≤ μ × '.repeat(300),marks:scienceMarks.slice(0,2)}]}]};
+ const output=await renderReadingPdf('Livre',[{title:'Science',content:multi}]);
+ assert.ok(Buffer.from(output).length>1000);
+});
+
+test('every offered scientific symbol is supported by a real embedded font in all text styles',async()=>{
+ const {default:PDFDocument}=await import('pdfkit');
+ const {registerUnicodeFonts,unicodeRuns}=await import('./pdf-unicode-fonts.ts');
+ const {SCIENTIFIC_SYMBOLS}=await import('@bookstudio/domain');
+ const doc=new PDFDocument({autoFirstPage:false});
+ try{
+  registerUnicodeFonts(doc);
+  for(const style of ['regular','bold','italic','boldItalic'])for(const symbol of SCIENTIFIC_SYMBOLS){
+   const runs=unicodeRuns(doc,symbol,style,new Map());
+   assert.equal(runs.map(r=>r.text).join(''),symbol);
+  }
+ }finally{doc.destroy();}
+ const content={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:SCIENTIFIC_SYMBOLS.join(' '),marks:[{type:'editorialColor',attrs:{color:'blue'}}]}]}]};
+ const pdf=await renderReadingPdf('Symboles',[{title:'Palette complète',content}]);
+ assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+});

@@ -4,6 +4,11 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
+## [0.46.0] — candidate privée, non déployée
+- BS-033b #74 : palettes de couleurs de texte et surlignages, exposants/indices exclusifs, insertion de 15 symboles grecs/mathématiques. Ruban FR/EN et contraste clair/sombre.
+- Validation stricte, révisions/snapshots immuables, DOCX w:color/w:shd/w:vertAlign, Markdown HTML échappé, PDF fonds et position des glyphes, y compris cellules.
+- Tests de domaine, commandes ProseMirror, export et HTTP E2E. Pas de migration ni secret ; palette fixe, notes/citations/équations complexes différées. Recette visuelle nécessaire.
+
 ## [0.45.0] — alpha privée livrée le 1er décembre 2026 (PR #205, CI #314)
 - BS-033a #74 : alignement gauche/centre/droite/justifié, retrait 0/12/24/36 pt, interligne 1/1,5/2, réinitialisation. Contrôles FR/EN du paragraphe ou titre principal actif, transaction validée, aucun changement de texte.
 - Validation serveur par listes fermées ; export DOCX propriétés natives, PDF alignement/retrait et espacement calculés, Markdown HTML échappé ; persistance, historique et restauration testés. Pas de migration ni nouveau secret.

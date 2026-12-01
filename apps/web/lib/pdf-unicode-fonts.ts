@@ -6,10 +6,10 @@ import type PDFKit from 'pdfkit';
  * Next/Turbopack cannot bundle .woff as a server module. Vercel includes these
  * files via outputFileTracingIncludes in next.config.ts.
  */
-function locateFont(packageName:string,fileName:string):string{
+function locateFont(packageName:string|null,fileName:string):string{
   const roots=[process.cwd(),join(process.cwd(),'apps/web'),join(process.cwd(),'../../apps/web')];
   for(const root of roots){
-    const candidate=join(root,'node_modules','@fontsource',packageName,'files',fileName);
+    const candidate=packageName===null?join(root,'assets','fonts',fileName):join(root,'node_modules','@fontsource',packageName,'files',fileName);
     if(existsSync(candidate))return candidate;
   }
   throw new Error('EXPORT_FONT_UNAVAILABLE');
@@ -17,6 +17,7 @@ function locateFont(packageName:string,fileName:string):string{
 
 /** Bundled OFL IBM Plex Sans font files: no runtime network font fetching. */
 const fontFiles={
+  'noto-full-math-400':{pkg:null,file:'NotoSansMath-Regular.ttf'},
   'latin-400':{pkg:'ibm-plex-sans',file:'ibm-plex-sans-latin-400-normal.woff'},
   'latin-700':{pkg:'ibm-plex-sans',file:'ibm-plex-sans-latin-700-normal.woff'},
   'latin-400i':{pkg:'ibm-plex-sans',file:'ibm-plex-sans-latin-400-italic.woff'},
@@ -38,10 +39,10 @@ export type FontStyle='regular'|'bold'|'italic'|'boldItalic';
 export type UnicodeRun={font:FontName;text:string};
 
 const fallbacks:Record<FontStyle,FontName[]>={
-  regular:['latin-400','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400'],
-  bold:['latin-700','latin-ext-700','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400'],
-  italic:['latin-400i','latin-400','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400'],
-  boldItalic:['latin-700i','latin-400i','latin-700','latin-ext-700','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400']
+  regular:['latin-400','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400','noto-full-math-400'],
+  bold:['latin-700','latin-ext-700','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400','noto-full-math-400'],
+  italic:['latin-400i','latin-400','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400','noto-full-math-400'],
+  boldItalic:['latin-700i','latin-400i','latin-700','latin-ext-700','latin-ext-400','greek-400','cyrillic-400','cyrillic-ext-400','vietnamese-400','noto-latin-400','noto-latin-ext-400','noto-symbols-400','noto-math-400','noto-classic-symbols-400','noto-full-math-400']
 };
 
 export class UnsupportedPdfGlyph extends Error{

@@ -1,0 +1,34 @@
+/** Named, deliberately bounded print-safe palettes. No arbitrary CSS in persisted marks. */
+export const TEXT_COLORS={ink:'20252D',red:'9B2525',blue:'174C91',green:'17633C',purple:'6A377E'} as const;
+export const HIGHLIGHT_COLORS={yellow:{hex:'FFF1A6',word:'yellow'},green:{hex:'C9F2D2',word:'green'},cyan:{hex:'C9EDF7',word:'cyan'},pink:{hex:'F9D5E5',word:'magenta'}} as const;
+export const SCIENTIFIC_SYMBOLS=['α','β','γ','Δ','μ','Ω','±','×','÷','≤','≥','≠','°','→','∞'] as const;
+export type ScientificMarkName='editorialColor'|'editorialHighlight'|'superscript'|'subscript';
+export const SCIENTIFIC_MARKS=['editorialColor','editorialHighlight','superscript','subscript'] as const;
+type MarkLike={type?:string;attrs?:Record<string,unknown>};
+export function scientificStyle(marks:readonly MarkLike[]|undefined){
+ let color:string|null=null,highlight:{hex:string;word:string}|null=null,script:'superscript'|'subscript'|null=null;
+ const seen=new Set<string>();
+ const hasCode=(marks??[]).some(mark=>mark.type==='code');
+ for(const mark of marks??[]){
+  const type=mark.type;
+  if(!type||!SCIENTIFIC_MARKS.includes(type as ScientificMarkName))continue;
+  if(hasCode)throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+  if(seen.has(type))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+  seen.add(type);
+  const attrs=mark.attrs;
+  if(type==='editorialColor'||type==='editorialHighlight'){
+   if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||Object.keys(attrs).length!==1||typeof attrs.color!=='string')throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+   if(type==='editorialColor'){
+    if(!Object.hasOwn(TEXT_COLORS,attrs.color))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+    color=TEXT_COLORS[attrs.color as keyof typeof TEXT_COLORS];
+   }else{
+    if(!Object.hasOwn(HIGHLIGHT_COLORS,attrs.color))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+    highlight=HIGHLIGHT_COLORS[attrs.color as keyof typeof HIGHLIGHT_COLORS];
+   }
+  }else{
+   if(script||(attrs!==undefined&&(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||Object.keys(attrs).length)))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+   script=type as 'superscript'|'subscript';
+  }
+ }
+ return {color,highlight,script};
+}

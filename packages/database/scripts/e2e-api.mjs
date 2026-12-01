@@ -1934,6 +1934,35 @@ assert.equal(tyFork.status,201);
 const tyNew=await request(tyBase+'/chapters',{cookie:author});
 assert.deepEqual((await request(tyBase+'/chapters/'+tyNew.data.chapters[0].id,{cookie:author})).data.chapter.content,tyDoc);
 
+// BS-033b: scientific marks retain source data through revision and immutable exports.
+const scBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Science QA',bookType:'SCIENCE',language:'fr'}});
+assert.equal(scBook.status,201);
+const scBase='/api/v1/books/'+scBook.data.book.id,scChapter=scBase+'/chapters/'+scBook.data.book.chapterId;
+const scDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO'},{type:'text',text:'2',marks:[{type:'subscript'},{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}}]},{type:'text',text:' α ≤ β '},{type:'text',text:'3',marks:[{type:'superscript'}]}]}]};
+assert.equal((await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:scDoc}})).status,200);
+assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
+const scBad=structuredClone(scDoc);scBad.content[0].content[1].marks.push({type:'superscript'});
+const scInvalid=await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:scBad}});
+assert.equal(scInvalid.status,400);assert.equal(scInvalid.data.error,'DOCUMENT_SCIENTIFIC_MARK_INVALID');
+assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
+assert.equal((await request(scChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:scDoc}})).status,404);
+const scSnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Science figée'}});
+assert.equal(scSnap.status,201);
+const scExport=scBase+'/snapshots/'+scSnap.data.snapshot.id+'/export';
+const scMd=await fetch(base+scExport+'?format=md',{headers:{Cookie:author}});assert.equal(scMd.status,200);
+const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6'));
+for(const format of ['docx','pdf']){
+ const file=await fetch(base+scExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
+ const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
+}
+assert.equal((await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'paragraph'}]}}})).status,200);
+assert.equal(await (await fetch(base+scExport+'?format=md',{headers:{Cookie:author}})).text(),scFrozen);
+const scCurrent=await request(scBase+'/editions',{cookie:author});
+const scFork=await request(scBase+'/snapshots/'+scSnap.data.snapshot.id+'/restore-as-edition',{method:'POST',cookie:author,body:{confirm:'RESTORE_SNAPSHOT_AS_NEW_EDITION',expectedEditionId:scCurrent.data.editions[0].id,expectedUpdatedAt:scCurrent.data.expectedUpdatedAt}});
+assert.equal(scFork.status,201);
+const scNew=await request(scBase+'/chapters',{cookie:author});
+assert.deepEqual((await request(scBase+'/chapters/'+scNew.data.chapters[0].id,{cookie:author})).data.chapter.content,scDoc);
+
 const noOrigin=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Ne doit pas exister'},omitOrigin:true});
 assert.equal(noOrigin.status,403,'CSRF prevents cross-origin writes');
 const logout=await request('/api/v1/auth/logout',{method:'POST',cookie:author});

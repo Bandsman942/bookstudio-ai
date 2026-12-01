@@ -922,3 +922,8 @@ paths:
 # textAlign = left|center|right|justify|null ; firstLineIndent = 0|12|24|36|null (pt) ;
 # lineSpacing = 1|1.5|2|null. Toute valeur invalide ou dans un bloc imbriqué
 # est refusée par DOCUMENT_TYPOGRAPHY_INVALID (400), révision intacte.
+
+# v0.46.0-alpha : marques texte editorialColor (ink/red/blue/green/purple),
+# editorialHighlight (yellow/green/cyan/pink), superscript/subscript sans attrs.
+# Rejet 400 DOCUMENT_SCIENTIFIC_MARK_INVALID pour palettes hors liste, doublons,
+# scripts incompatibles, code ou nœuds non éligibles. Révision précédente intacte.

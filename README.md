@@ -4,6 +4,8 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
+- **v0.46.0-alpha candidate, non déployée** : couleurs, surlignages, exposants, indices et caractères scientifiques. [Fiche](docs/releases/v0.46.0.md) · [Recette](docs/qa/E2E-SCIENTIFIC-MARKS-0.46.0.md).
+
 - **v0.45.0-alpha livrée en production privée le 1er décembre 2026** : alignement, retrait première ligne et interligne. [Fiche](docs/releases/v0.45.0.md) · [Journal](docs/deployments/2026-12-01T15-07-04Z_v0.45.0.md).
 
 - **v0.44.0-alpha livrée en production privée le 1er décembre 2026** : tableaux natifs, commandes de cellules, persistance et exports. [Fiche](docs/releases/v0.44.0.md) · [Journal](docs/deployments/2026-12-01T14-53-36Z_v0.44.0.md).
