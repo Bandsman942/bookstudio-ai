@@ -7,6 +7,7 @@ import {safeExternalHref} from '@bookstudio/domain';
 import {useAppPreferences} from './AppPreferences';
 import AppIcon from './AppIcon';
 import TableTools from './TableTools';
+import ParagraphLayoutTools from './ParagraphLayoutTools';
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;canEdit:boolean};
@@ -154,6 +155,7 @@ export default function EditorRibbon({editor,canEdit}:Props){
         {item('quote',t('editor.toolbar.quote'),'❝',active.quote)}
         {item('codeBlock',t('editor.toolbar.codeBlock'),'{ }',active.codeBlock)}
       </div><small>{t('editor.toolbar.paragraph')}</small></div>
+      {editor&&<ParagraphLayoutTools editor={editor}/>}
       <div className="ribbon-group"><div className="ribbon-tools">
         {item('clear',t('editor.toolbar.clear'),'Tx')}
         {item('undo',t('editor.toolbar.undo'),'↶')}

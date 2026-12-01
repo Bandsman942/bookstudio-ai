@@ -168,3 +168,18 @@ test('PDF paginates a long table without requiring a whole table on one page',as
  const bytes=await renderReadingPdf('Livre',[{title:'Tableaux',content}]);
  assert.ok((Buffer.from(bytes).toString('latin1').match(/\/Type \/Page\b/g)||[]).length>=3);
 });
+
+test('paragraph layout survives native DOCX properties and safe Markdown HTML',()=>{
+ const content={type:'doc',content:[{type:'paragraph',attrs:{textAlign:'justify',firstLineIndent:24,lineSpacing:1.5},content:[{type:'text',text:'A & B',marks:[{type:'bold'}]}]}]};
+ const chapters=[{title:'Mise en forme',content}];
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.match(xml,/<w:spacing w:line="360" w:lineRule="auto"\/>/);
+ assert.match(xml,/<w:ind w:firstLine="480"\/>/);
+ assert.match(xml,/<w:jc w:val="both"\/>/);
+ assert.ok(renderMarkdown('Livre',chapters).includes('<p style="text-align:justify;text-indent:24pt;line-height:1.5"><strong>A &amp; B</strong></p>'));
+});
+test('PDF supports formatted paragraphs with rich Unicode runs',async()=>{
+ const content={type:'doc',content:[{type:'paragraph',attrs:{textAlign:'center',firstLineIndent:12,lineSpacing:2},content:[{type:'text',text:'Éditorial '},{type:'text',text:'α et β',marks:[{type:'bold'}]}]}]};
+ const pdf=await renderReadingPdf('Livre',[{title:'Mise en forme',content}]);
+ assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+});

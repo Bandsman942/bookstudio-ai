@@ -5,6 +5,7 @@ import {EditorContent,useEditor} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {safeExternalHref} from '@bookstudio/domain';
 import EditorRibbon from './EditorRibbon';
+import {paragraphLayoutExtension} from '@/lib/paragraph-layout-extension';
 import {editorialTableExtensions} from '@/lib/editorial-table-extension';
 import ChapterFindReplacePanel from './ChapterFindReplacePanel';
 import ChapterSectionOutline from './ChapterSectionOutline';
@@ -155,7 +156,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
    }),...editorialTableExtensions(()=>{
      queueMicrotask(()=>notify({tone:'warning',title:locale==='fr'?'Tableau non modifié':'Table not changed',
        detail:locale==='fr'?'Structure ou dimensions non prises en charge. Les données précédentes sont conservées.':'Unsupported structure or dimensions. Previous content was preserved.',key:'table-invalid'}));
-   })],
+   }),paragraphLayoutExtension(()=>queueMicrotask(()=>notify({tone:'warning',title:locale==='fr'?'Mise en forme conservée':'Formatting preserved',detail:locale==='fr'?'Cette mise en forme est réservée aux paragraphes et titres principaux. Réinitialisez-la avant de déplacer le bloc dans une liste ou un tableau.':'This formatting is supported on top-level paragraphs and headings. Reset it before moving the block into a list or table.',key:'layout-invalid'})))],
    content:initialContent as any,
    editable:canEdit,
    immediatelyRender:false,
