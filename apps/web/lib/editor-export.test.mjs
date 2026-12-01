@@ -266,3 +266,28 @@ test('structured notes retain all inline references in Word, Markdown and readin
  const pdf=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
  assert.equal(JSON.stringify(content),before);
 });
+
+test('explicit font size survives DOCX, Markdown and multi-page PDF without mutating the document',async()=>{
+ const mark=pt=>({type:'editorialFontSize',attrs:{pt}});
+ const content={type:'doc',content:[{type:'paragraph',content:[
+  {type:'text',text:'Normal '},{type:'text',text:'Écrit & <texte>',marks:[mark(24),{type:'bold'}]},
+  {type:'text',text:' α β '.repeat(300),marks:[mark(36)]}
+ ]}]};
+ const chapters=[{title:'Taille',content}],before=JSON.stringify(content);
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.match(xml,/<w:sz w:val="48"\/><w:szCs w:val="48"\/>/);
+ assert.match(xml,/<w:sz w:val="72"\/><w:szCs w:val="72"\/>/);
+ const md=renderMarkdown('Livre',chapters);
+ assert.ok(md.includes('font-size:24pt')&&md.includes('Écrit &amp; &lt;texte&gt;')&&md.includes('font-size:36pt'));
+ const pdf=Buffer.from(await renderReadingPdf('Livre',chapters));
+ assert.equal(pdf.subarray(0,5).toString('ascii'),'%PDF-');
+ const {inflateSync}=await import('node:zlib');
+ const src=pdf.toString('latin1'),streams=[];
+ for(const m of src.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)){
+  try{streams.push(inflateSync(Buffer.from(m[1],'latin1')).toString('latin1'));}catch{}
+ }
+ const ops=streams.join('\n');
+ assert.match(ops,/\/F\d+ 24 Tf/);assert.match(ops,/\/F\d+ 36 Tf/);
+ assert.ok((src.match(/\/Type \/Page\b/g)||[]).length>1);
+ assert.equal(JSON.stringify(content),before);
+});

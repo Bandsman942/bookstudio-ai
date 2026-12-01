@@ -5,9 +5,24 @@ const doc=(marks,parent='paragraph')=>({type:'doc',content:[{type:parent,content
 test('bounded scientific marks preserve text and coexist with legacy marks',()=>{
  const marks=[{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}},{type:'subscript'},{type:'bold'}];
  assertValidDocument(doc(marks));assert.equal(plainText(doc(marks)),'CO2 α');
- assert.deepEqual(scientificStyle(marks),{color:'174C91',highlight:{hex:'FFF1A6',word:'yellow'},script:'subscript'});
+ assert.deepEqual(scientificStyle(marks),{color:'174C91',highlight:{hex:'FFF1A6',word:'yellow'},script:'subscript',fontSize:null});
 });
 test('malicious colors, duplicate marks and conflicting scripts are rejected',()=>{
  for(const marks of [[{type:'editorialColor',attrs:{color:'red;position:fixed'}}],[{type:'editorialColor',attrs:{color:'__proto__'}}],[{type:'editorialHighlight',attrs:{color:'yellow',extra:1}}],[{type:'subscript'},{type:'superscript'}],[{type:'subscript'},{type:'subscript'}],[{type:'superscript',attrs:{x:1}}]])assert.throws(()=>assertValidDocument(doc(marks)),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
  assert.throws(()=>assertValidDocument(doc([{type:'superscript'}],'codeBlock')),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
+});
+
+test('font size accepts a finite numeric palette in root text only',()=>{
+ const mark=pt=>({type:'editorialFontSize',attrs:{pt}});
+ for(const pt of [8,9,10,11,12,14,16,18,20,22,24,26,28,32,36]){
+  assertValidDocument(doc([mark(pt)]));assert.equal(scientificStyle([mark(pt)]).fontSize,pt);
+  assert.equal(plainText(doc([mark(pt)])),'CO2 α');
+ }
+ assertValidDocument(doc([mark(22),{type:'bold'},{type:'subscript'}],'heading'));
+ for(const pt of [0,7,13,37,1000,'22','22pt',null,{},NaN,Infinity])
+  assert.throws(()=>assertValidDocument(doc([mark(pt)])),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
+ for(const marks of [[mark(12),mark(14)],[mark(12),{type:'code'}],[{type:'editorialFontSize',attrs:{pt:12,style:'anything'}}]])
+  assert.throws(()=>assertValidDocument(doc(marks)),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
+ assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'blockquote',content:[doc([mark(20)]).content[0]]}]}),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
+ assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[{type:'tableCell',content:[doc([mark(20)]).content[0]]}]}]}]}),/DOCUMENT_SCIENTIFIC_MARK_INVALID/);
 });

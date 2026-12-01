@@ -58,3 +58,10 @@ assert.ok(notes.includes('<AppIcon name="noteAdd"')&&notes.includes('aria-label=
 for(const marker of ['.ribbon-tools-grid','grid-template-rows:repeat(2,32px)','grid-template-rows:repeat(2,44px)','(pointer:coarse)','overflow-x:auto','[aria-pressed="true"]','var(--menu-focus)','var(--surface-hover)'])
  assert.ok(css.includes(marker),'Missing responsive icon ribbon style '+marker);
 console.log('Professional SVG ribbon coverage, accessible controls and responsive groups passed.');
+
+const sizeTools=read('apps/web/components/FontSizeTools.tsx');
+assert.ok(ribbon.includes('<FontSizeTools editor={editor}/>'));
+for(const marker of ['EDITORIAL_FONT_SIZES.map','fontSizeTransaction','selectedFontSize','aria-label={label}','selected?.mixed','editor.isEditable'])
+ assert.ok(sizeTools.includes(marker),'Font size ribbon missing '+marker);
+assert.ok(css.includes('[data-editorial-font-size="36"]{font-size:36pt}'));
+console.log('Bounded font-size ribbon contract passed.');

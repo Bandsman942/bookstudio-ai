@@ -87,6 +87,9 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
         if (!mark || typeof mark !== 'object' || !['bold','italic','code','strike','underline','link',...SCIENTIFIC_MARKS].includes((mark as {type?:string}).type ?? '')) throw new Error('DOCUMENT_UNSUPPORTED_MARK');
         const itemMark=mark as {type:string;attrs?:Record<string,unknown>};
         if(SCIENTIFIC_MARKS.includes(itemMark.type as ScientificMarkName)&&(item.type!=='text'||!['paragraph','heading'].includes(parent??'')))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+        // Initial font-size support is restricted to root paragraphs/headings.
+        // Table row metrics and nested block exports must not silently clip large text.
+        if(itemMark.type==='editorialFontSize'&&depth!==2)throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
         if(itemMark.type==='link'){
           const attrs=itemMark.attrs;
           if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||safeExternalHref(attrs.href)===null ||

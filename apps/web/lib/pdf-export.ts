@@ -5,7 +5,7 @@ import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} fro
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
 
 type Node = {type?:string;noteNumber?:number;text?:string;attrs?:{level?:number};
-  marks?:Array<{type?:string;attrs?:{href?:string;color?:string}}> ;content?:Node[]};
+  marks?:Array<{type?:string;attrs?:{href?:string;color?:string;pt?:number}}> ;content?:Node[]};
 function plain(node:Node):string {
   if(node.type==='text')return node.text??'';
   if(node.type==='hardBreak')return '\n';
@@ -23,7 +23,7 @@ function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
 },fontCache:Map<string,string>){
   const layout=paragraphLayout(node.attrs);
   const spans=segments(node).filter(span=>span.text.length>0);
-  if(spans.some(span=>{const s=scientificStyle(span.marks);return s.color||s.highlight||s.script;})){
+  if(spans.some(span=>{const s=scientificStyle(span.marks);return s.color||s.highlight||s.script||s.fontSize!==null;})){
     writeScientificLine(doc,spans,layout,opts,fontCache);return;
   }
   if(opts.prefix)spans.unshift({text:opts.prefix,marks:[]});
@@ -68,8 +68,9 @@ function formatLines(doc:PDFKit.PDFDocument,spans:TextSegment[],firstWidth:numbe
     const style:FontStyle=bold&&italic?'boldItalic':bold?'bold':italic?'italic':'regular';
     const raw=span.marks?.find(m=>m.type==='link')?.attrs?.href;
     const href=raw?safeExternalHref(raw):null;
-    const size=science.script?baseSize*.75:baseSize;
-    const shift=science.script==='superscript'?-baseSize*.25:science.script==='subscript'?baseSize*.24:0;
+    const nominal=science.fontSize??baseSize;
+    const size=science.script?nominal*.75:nominal;
+    const shift=science.script==='superscript'?-nominal*.25:science.script==='subscript'?nominal*.24:0;
     for(const run of unicodeRuns(doc,span.text,style,cache as Map<string,any>)){
       doc.font(run.font).fontSize(size);
       for(const {segment} of tableSegmenter.segment(run.text)){
@@ -88,7 +89,7 @@ function formatLines(doc:PDFKit.PDFDocument,spans:TextSegment[],firstWidth:numbe
   }
   flush();return lines;
 }
-function paintLine(doc:PDFKit.PDFDocument,line:TableFragment[],x:number,y:number,available:number,align:string,justify:boolean){
+function paintLine(doc:PDFKit.PDFDocument,line:TableFragment[],x:number,y:number,available:number,align:string,justify:boolean,baselineSize?:number){
   const used=line.reduce((n,f)=>n+f.width,0);
   const spaces=justify?line.filter(f=>f.text===' ').length:0;
   const extra=spaces?Math.max(0,available-used)/spaces:0;
@@ -102,7 +103,7 @@ function paintLine(doc:PDFKit.PDFDocument,line:TableFragment[],x:number,y:number
   }
   for(const f of groups){
     const w=f.width+(f.text===' '?extra:0);
-    const yy=y+f.shift;
+    const yy=y+f.shift+(baselineSize===undefined?0:(baselineSize-f.size)*.8);
     if(f.highlight)doc.save().rect(tx,yy,w, f.size*1.25).fill(f.highlight).restore();
     doc.font(f.font).fontSize(f.size).fillColor(f.color);
     doc.text(f.text,tx,yy,{lineBreak:false,underline:f.underline,strike:f.strike,link:f.href} as PDFKit.Mixins.TextOptions);
@@ -115,11 +116,15 @@ function writeScientificLine(doc:PDFKit.PDFDocument,spans:TextSegment[],layout:R
   const left=doc.page.margins.left,full=doc.page.width-left-doc.page.margins.right;
   const indent=layout.firstLineIndent??opts.indent??0;
   const lines=formatLines(doc,spans,full-indent,full,opts.size,opts.font,opts.color,cache);
-  const height=opts.size*1.55*(layout.lineSpacing??1),align=layout.textAlign??'left';
+  const mixedSizes=spans.some(span=>scientificStyle(span.marks).fontSize!==null);
+  const align=layout.textAlign??'left';
   for(const [i,line] of lines.entries()){
+    // Reserve enough vertical room for the largest glyph and script offsets.
+    const largest=mixedSizes?line.reduce((max,f)=>Math.max(max,f.size+Math.abs(f.shift)),opts.size):opts.size;
+    const height=largest*(mixedSizes?1.8:1.55)*(layout.lineSpacing??1);
     if(doc.y+height>doc.page.height-doc.page.margins.bottom-4)doc.addPage();
     const top=doc.y,offset=i===0?indent:0;
-    paintLine(doc,line,left+offset,top+opts.size*.25,full-offset,align,align==='justify'&&i<lines.length-1);
+    paintLine(doc,line,left+offset,top+largest*.25,full-offset,align,align==='justify'&&i<lines.length-1,mixedSizes?largest:undefined);
     doc.x=left;doc.y=top+height;
   }
   doc.y+=opts.gap;

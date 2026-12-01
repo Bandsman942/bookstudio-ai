@@ -6,7 +6,7 @@ type Node = {
   noteNumber?:number;
   text?:string;
   attrs?:{level?:number};
-  marks?:Array<{type?:string;attrs?:{href?:string;color?:string}}>;
+  marks?:Array<{type?:string;attrs?:{href?:string;color?:string;pt?:number}}>;
   content?:Node[];
 };
 /** partTitle is frozen by the signed snapshot, never read from the live manuscript. */
@@ -38,6 +38,7 @@ function runs(node:Node,links:Map<string,string>):string {
       (flags.has('underline')||linkId?'<w:u w:val="single"/>':'')+
       (science.color||linkId?'<w:color w:val="'+(science.color??'156AB6')+'"/>':'')+
       (science.highlight?'<w:shd w:val="clear" w:color="auto" w:fill="'+science.highlight.hex+'"/>':'')+
+      (science.fontSize!==null?'<w:sz w:val="'+(science.fontSize*2)+'"/><w:szCs w:val="'+(science.fontSize*2)+'"/>':'')+
       (science.script?'<w:vertAlign w:val="'+science.script+'"/>':'');
     const run='<w:r>'+(props?'<w:rPr>'+props+'</w:rPr>':'')+
       '<w:t xml:space="preserve">'+escapeXml(node.text??'')+'</w:t></w:r>';
@@ -190,7 +191,7 @@ function markdownInline(node:Node):string {
   if(node.type==='hardBreak')return '  \n';
   if(node.type==='text'){
     const science=scientificStyle(node.marks);
-    if(science.color||science.highlight||science.script)return htmlInline(node);
+    if(science.color||science.highlight||science.script||science.fontSize!==null)return htmlInline(node);
     let result=escapeMd(node.text??'');
     const marks=new Set((node.marks??[]).map(mark=>mark.type));
     const href=node.marks?.find(mark=>mark.type==='link')?.attrs?.href;
@@ -214,7 +215,7 @@ function htmlInline(node:Node):string {
     if(flags.has(mark))value='<'+tag+'>'+value+'</'+tag+'>';
   const science=scientificStyle(node.marks);
   if(science.script){const tag=science.script==='superscript'?'sup':'sub';value='<'+tag+'>'+value+'</'+tag+'>';}
-  const styles=[science.color?'color:#'+science.color:null,science.highlight?'background-color:#'+science.highlight.hex:null].filter(Boolean);
+  const styles=[science.color?'color:#'+science.color:null,science.highlight?'background-color:#'+science.highlight.hex:null,science.fontSize!==null?'font-size:'+science.fontSize+'pt':null].filter(Boolean);
   if(styles.length)value='<span style="'+styles.join(';')+'">'+value+'</span>';
   const href=node.marks?.find(m=>m.type==='link')?.attrs?.href;
   if(href&&safeExternalHref(href))value='<a href="'+escapeXml(href)+'">'+value+'</a>';

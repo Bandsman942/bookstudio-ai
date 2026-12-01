@@ -1720,3 +1720,24 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
  .ribbon-table-insert>.ribbon-primary-tool{height:66px;width:44px}
  .ribbon-table-insert input{height:44px}
 }
+
+/* BS-033e: finite editorial font sizes, distinct from publication templates. */
+.ribbon-font-size select{height:30px;width:90px;border:1px solid var(--line);border-radius:5px;background:var(--input-surface);color:var(--ink);font-size:12px;padding:3px 6px}
+.ribbon-font-size{min-height:32px}
+.ribbon-font-size:has(select:disabled){opacity:.65}
+.prose-editor .tiptap [data-editorial-font-size="8"]{font-size:8pt}
+.prose-editor .tiptap [data-editorial-font-size="9"]{font-size:9pt}
+.prose-editor .tiptap [data-editorial-font-size="10"]{font-size:10pt}
+.prose-editor .tiptap [data-editorial-font-size="11"]{font-size:11pt}
+.prose-editor .tiptap [data-editorial-font-size="12"]{font-size:12pt}
+.prose-editor .tiptap [data-editorial-font-size="14"]{font-size:14pt}
+.prose-editor .tiptap [data-editorial-font-size="16"]{font-size:16pt}
+.prose-editor .tiptap [data-editorial-font-size="18"]{font-size:18pt}
+.prose-editor .tiptap [data-editorial-font-size="20"]{font-size:20pt}
+.prose-editor .tiptap [data-editorial-font-size="22"]{font-size:22pt}
+.prose-editor .tiptap [data-editorial-font-size="24"]{font-size:24pt}
+.prose-editor .tiptap [data-editorial-font-size="26"]{font-size:26pt}
+.prose-editor .tiptap [data-editorial-font-size="28"]{font-size:28pt}
+.prose-editor .tiptap [data-editorial-font-size="32"]{font-size:32pt}
+.prose-editor .tiptap [data-editorial-font-size="36"]{font-size:36pt}
+@media(max-width:760px),(pointer:coarse){.ribbon-font-size select{min-height:44px}.ribbon-font-size{min-height:44px}}
