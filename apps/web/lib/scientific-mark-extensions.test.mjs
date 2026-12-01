@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {getSchema} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {EditorState,TextSelection} from '@tiptap/pm/state';
+import {CellSelection,TableMap,mergeCells,splitCell} from '@tiptap/pm/tables';
+import {editorialTableExtensions} from './editorial-table-extension.ts';
 import {assertValidDocument,SCIENTIFIC_SYMBOLS} from '@bookstudio/domain';
 import {scientificMarkExtensions,selectedFontSize,fontSizeTransaction,selectedFontFamily,fontFamilyTransaction} from './scientific-mark-extensions.ts';
-const schema=getSchema([StarterKit,...scientificMarkExtensions(()=>{})]);
+const schema=getSchema([StarterKit,...editorialTableExtensions(()=>{}),...scientificMarkExtensions(()=>{})]);
 test('scientific marks in ProseMirror preserve content and exclude opposite scripts',()=>{
  const doc=schema.nodeFromJSON({type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO2'}]}]});
  let state=EditorState.create({schema,doc,selection:TextSelection.create(doc,3,4)});
@@ -54,3 +56,5 @@ test('font size refuses nested or code selection without changing text',()=>{
 });
 
 test('font family transaction preserves text, size and independent reset',()=>{const doc=schema.nodeFromJSON({type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Alpha',marks:[{type:'editorialFontSize',attrs:{pt:22}}]},{type:'text',text:' Beta'}]}]});let state=EditorState.create({schema,doc,selection:TextSelection.create(doc,1,6)});state=state.apply(fontFamilyTransaction(state,'noto'));assert.equal(selectedFontFamily(state).family,'noto');assert.equal(selectedFontSize(state).size,22);state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,1,11)));assert.equal(selectedFontFamily(state).mixed,true);state=state.apply(fontFamilyTransaction(state,null));assert.equal(state.doc.textContent,'Alpha Beta');assert.equal(state.doc.firstChild.firstChild.marks[0].attrs.pt,22);assertValidDocument(state.doc.toJSON());});
+
+test('table header and cell typography survives merge and split',()=>{const p=text=>({type:'paragraph',content:[{type:'text',text}]});const doc=schema.nodeFromJSON({type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[{type:'tableHeader',content:[p('Alpha')]},{type:'tableHeader',content:[p('Beta')]}]},{type:'tableRow',content:[{type:'tableCell',content:[p('Gamma')]},{type:'tableCell',content:[p('Delta')]}]}]}]});let state=EditorState.create({schema,doc});for(const label of ['Alpha','Beta','Gamma']){let start=-1;state.doc.descendants((n,pos)=>{if(n.isText&&n.text===label)start=pos;});assert.ok(start>0);state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,start,start+label.length)));assert.equal(selectedFontSize(state).allowed,true);state=state.apply(fontSizeTransaction(state,36));state=state.apply(fontFamilyTransaction(state,'noto'));}const markCount=()=>{let count=0;state.doc.descendants(n=>{if(n.isText&&n.marks.some(m=>m.type.name==='editorialFontSize')&&n.marks.some(m=>m.type.name==='editorialFontFamily'))count++;});return count;};assert.equal(markCount(),3);const map=TableMap.get(state.doc.firstChild);state=state.apply(state.tr.setSelection(CellSelection.create(state.doc,1+map.map[0],1+map.map[1])));assert.equal(selectedFontSize(state).allowed,false);const dispatch=tr=>{assertValidDocument(tr.doc.toJSON());state=state.apply(tr);};assert.equal(mergeCells(state,dispatch),true);assert.equal(markCount(),3);assert.equal(splitCell(state,dispatch),true);assert.equal(markCount(),3);assert.equal(state.doc.textContent,'AlphaBetaGammaDelta');});

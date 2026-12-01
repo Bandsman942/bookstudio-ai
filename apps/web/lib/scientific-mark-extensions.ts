@@ -1,6 +1,6 @@
 import {Extension,Mark} from '@tiptap/core';
 import {Plugin,TextSelection,type EditorState} from '@tiptap/pm/state';
-import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS,isEditorialFontSize,isEditorialFontFamily,type EditorialFontFamily} from '@bookstudio/domain';
+import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS,isEditorialFontSize,isEditorialFontFamily,editorialFontLocation,type EditorialFontFamily} from '@bookstudio/domain';
 
 function paletteMark(name:'editorialColor'|'editorialHighlight',attribute:string,palette:Record<string,unknown>){
  return Mark.create({
@@ -30,12 +30,12 @@ function fontSizeMark(){
   renderHTML({HTMLAttributes}){return ['span',HTMLAttributes,0]},
  });
 }
-/** Single root text selection: no stored marks, code or atomic note selection. */
+/** Single supported textblock selection: no stored marks, code or atomic note selection. */
 export function selectedFontSize(state:EditorState):{allowed:boolean;size:number|null;mixed:boolean}{
  const sel=state.selection;
  const disabled={allowed:false,size:null,mixed:false};
- if(!(sel instanceof TextSelection)||sel.empty||sel.$from.depth!==1||!sel.$from.sameParent(sel.$to)||
-    !['paragraph','heading'].includes(sel.$from.parent.type.name))return disabled;
+ if(!(sel instanceof TextSelection)||sel.empty||!sel.$from.sameParent(sel.$to)||
+    !editorialFontLocation(Array.from({length:sel.$from.depth+1},(_,i)=>sel.$from.node(i).type.name)))return disabled;
  const sizes=new Set<number|null>();let invalid=false;
  state.doc.nodesBetween(sel.from,sel.to,node=>{
   if(node.isText){

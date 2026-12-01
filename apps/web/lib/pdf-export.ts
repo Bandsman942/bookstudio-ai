@@ -129,6 +129,15 @@ function writeScientificLine(doc:PDFKit.PDFDocument,spans:TextSegment[],layout:R
   }
   doc.y+=opts.gap;
 }
+/** Geometry is shared by row measurement and drawing, including script offsets.
+ * Preserve a 16pt minimum for ordinary rows; reserve additional space for
+ * larger fragments before choosing a page. No arbitrary clipping. */
+export function tableLineMetrics(line:readonly {size:number;shift:number}[]){
+ const baseline=line.reduce((max,f)=>Math.max(max,f.size),9);
+ const top=line.reduce((min,f)=>Math.min(min,f.shift+(baseline-f.size)*.8),0);
+ const bottom=line.reduce((max,f)=>Math.max(max,f.shift+(baseline-f.size)*.8+f.size*1.5),0);
+ return {baseline,offset:2-top,height:Math.max(16,Math.ceil(bottom-top+4))};
+}
 function tableCellLines(doc:PDFKit.PDFDocument,cell:Node,width:number,header:boolean,cache:Map<string,string>):TableFragment[][] {
   const usable=width-10;
   if(usable<8)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
@@ -146,7 +155,8 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
     const cell=node.content![a.row].content![rowCells.indexOf(a)];
     const width=offsets[a.column+a.colSpan]-offsets[a.column];
     const lines=tableCellLines(doc,cell,width,a.header,cache);
-    return {a,width,lines,required:Math.max(26,lines.length*16+12)};
+    const metrics=lines.map(tableLineMetrics);
+    return {a,width,lines,metrics,required:Math.max(26,metrics.reduce((sum,m)=>sum+m.height,12))};
   });
   for(const {a,required} of cells.filter(c=>c.a.rowSpan===1))height[a.row]=Math.max(height[a.row],required);
   for(const {a,required} of cells.filter(c=>c.a.rowSpan>1)){
@@ -164,12 +174,17 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
     if(doc.y+groupHeight>doc.page.height-doc.page.margins.bottom-5)doc.addPage();
     const top=doc.y;
     const y=[top];for(let row=start;row<end;row++)y.push(y.at(-1)!+height[row]);
-    for(const {a,width,lines} of cells.filter(c=>c.a.row>=start&&c.a.row<end)){
+    for(const {a,width,lines,metrics} of cells.filter(c=>c.a.row>=start&&c.a.row<end)){
       const x=offsets[a.column],cy=y[a.row-start],h=y[a.row+a.rowSpan-start]-cy;
       doc.save();
       if(a.header)doc.rect(x,cy,width,h).fill('#E7EFF2');
       doc.rect(x,cy,width,h).lineWidth(.5).strokeColor('#A9B9C1').stroke();
-      for(const [i,line] of lines.entries())paintLine(doc,line,x+5,cy+7+i*16,width-10,'left',false);
+      let lineY=cy+6;
+      for(const [i,line] of lines.entries()){
+        const metric=metrics[i];
+        paintLine(doc,line,x+5,lineY+metric.offset,width-10,'left',false,metric.baseline);
+        lineY+=metric.height;
+      }
       doc.restore();
     }
     doc.x=left;doc.y=top+groupHeight;
