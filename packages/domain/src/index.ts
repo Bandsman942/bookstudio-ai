@@ -46,7 +46,7 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
   if (doc.type !== 'doc' || !Array.isArray(doc.content)) throw new Error('DOCUMENT_INVALID');
   const json = JSON.stringify(value);
   if (new TextEncoder().encode(json).length > MAX_CHAPTER_BYTES) throw new Error('DOCUMENT_TOO_LARGE');
-  let nodes = 0, tableSlots = 0, noteCount=0;
+  let nodes = 0, tableSlots = 0, noteCount=0,pageBreakCount=0;
   function visit(n: unknown, depth: number, parent?:string, insideCell=false, ancestors:readonly string[]=[]) {
     if (depth > 25 || ++nodes > 20000) throw new Error('DOCUMENT_TOO_COMPLEX');
     if (typeof n !== 'object' || n === null || Array.isArray(n)) throw new Error('DOCUMENT_INVALID');
@@ -54,7 +54,9 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
     const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','editorialNote','pageBreak']);
     if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
-    if(item.type==='pageBreak'&&(parent!=='doc'||depth!==1||Object.keys(item).some(k=>k!=='type')))throw new Error('DOCUMENT_PAGE_BREAK_INVALID');
+    if(item.type==='pageBreak'){
+      if(parent!=='doc'||depth!==1||Object.keys(item).some(k=>k!=='type')||++pageBreakCount>200)throw new Error('DOCUMENT_PAGE_BREAK_INVALID');
+    }
     if(item.type==='editorialNote'){
       if(!editorialNoteLocation(ancestors)||item.content!==undefined||item.text!==undefined||item.marks!==undefined||
          Object.keys(item).some(k=>!['type','attrs'].includes(k)))throw new Error('DOCUMENT_NOTE_INVALID');

@@ -44,7 +44,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  const [focus,setFocus]=useState(false),[rightPanel,setRightPanel]=useState(true),[compact,setCompact]=useState<boolean|null>(null),[mobilePanel,setMobilePanel]=useState(false),[mobileNav,setMobileNav]=useState(false),[wordCount,setWordCount]=useState(0),[errorDetail,setErrorDetail]=useState('');
  const [structure,setStructure]=useState(()=>analyzeEditorialStructure(initialContent));
  const [recovery,setRecovery]=useState<string|null>(null);
- const [leftPanel,setLeftPanel]=useState(true),[paged,setPaged]=useState(false),[pageCount,setPageCount]=useState<number|null>(null);
+ const [leftPanel,setLeftPanel]=useState(true),[narrowNav,setNarrowNav]=useState(false),[paged,setPaged]=useState(false),[pageCount,setPageCount]=useState<number|null>(null);
  const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'>('chapters');
  const partStarts=new Set(partBoundaryIndices(chapters));
  const revisionRef=useRef(revision),savedContentRef=useRef(JSON.stringify(initialContent)),pendingRef=useRef(false),savingRef=useRef(false),lastJson=useRef(JSON.stringify(initialContent));
@@ -116,7 +116,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
 
  useEffect(()=>{
    const mobile=window.matchMedia('(max-width: 900px)');
-   const closeOnDesktop=()=>{if(!mobile.matches)setMobileNav(false);};
+   const closeOnDesktop=()=>{setNarrowNav(mobile.matches);if(!mobile.matches)setMobileNav(false);};
    closeOnDesktop();
    mobile.addEventListener('change',closeOnDesktop);
    return ()=>mobile.removeEventListener('change',closeOnDesktop);
@@ -183,6 +183,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
      },350);
    }
  });
+ useEffect(()=>{if(editor)editor.setEditable(canEdit&&!paged,false);},[editor,canEdit,paged]);
  useEffect(()=>{
    if(!editor)return;
    setWordCount(editor.getText().trim().split(/\s+/).filter(Boolean).length);
@@ -362,6 +363,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
 
  function jumpToSection(heading:SectionHeading){
    if(!editor)return;
+   if(paged){setPaged(false);}
    if(!sameSectionAtPosition(editor.state.doc,heading)){
      notify({tone:'warning',
        title:locale==='fr'?'Sommaire actualisé':'Outline changed',
@@ -388,9 +390,11 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
    if(!canLeaveEditor())event.preventDefault();else setMobileNav(false);
  }
  function toggleLeftPanel(){
+   if(focus)setFocus(false);
    if(window.matchMedia('(max-width: 900px)').matches){setMobilePanel(false);setMobileNav(v=>!v);}else setLeftPanel(v=>!v);
  }
  function toggleEditorialPanel(){
+   if(focus)setFocus(false);
    if(compact){setMobileNav(false);setMobilePanel(open=>!open);}
    else setRightPanel(open=>!open);
  }
@@ -459,8 +463,8 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
       </div>
       <div className="studio-actions">
         <span className={'save-state save-'+state}>{!canEdit?t('common.readOnly'):state==='saved'?'✓ '+t('editor.saved'):state==='editing'?'● '+t('editor.modified'):state==='saving'?'◌ '+t('editor.saving'):state==='conflict'?'⚠ '+t('editor.conflict'):state==='offline'?'◌ '+t('editor.offlineDraft'):'⚠ '+t('editor.unsaved')}</span>
-        <ChapterFindReplacePanel editor={editor} chapterTitle={chapterTitle} canEdit={canEdit}
-          canReplaceNow={()=>canEdit&&!conflictRef.current&&!recovery&&
+        <ChapterFindReplacePanel editor={editor} chapterTitle={chapterTitle} canEdit={canEdit&&!paged}
+          canReplaceNow={()=>canEdit&&!paged&&!conflictRef.current&&!recovery&&
             state!=='conflict'&&state!=='offline'&&state!=='error'&&
             (typeof navigator==='undefined'||navigator.onLine)}/>
         <button type="button" className="studio-shortcuts-trigger" title={locale==='fr'?'Raccourcis clavier (?)':'Keyboard shortcuts (?)'}
@@ -468,7 +472,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
           onClick={()=>document.dispatchEvent(new Event('bookstudio-shortcuts-open'))}>?</button>
         <ChapterRevisionsPanel bookId={bookId} chapterId={chapterId}
           canEdit={canEdit} getCurrentRevision={()=>revisionRef.current}
-          canRestoreNow={()=>canEdit&&!pendingRef.current&&!savingRef.current&&
+          canRestoreNow={()=>canEdit&&!paged&&!pendingRef.current&&!savingRef.current&&
             !conflictRef.current&&state==='saved'&&!recovery}
           onRestored={()=>router.refresh()}/>
         <button type="button" className="studio-insights-toggle" ref={insightsToggleRef}
@@ -487,7 +491,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         ]}/>
       </div>
     </div>
-    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(state==='saved'&&!recovery&&!pendingRef.current&&!savingRef.current)setPaged(true);else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview'});},onEdit:()=>setPaged(false),focus,onFocus:()=>setFocus(v=>!v),left:mobileNav||leftPanel,onLeft:toggleLeftPanel,right:compact?mobilePanel:rightPanel,onRight:toggleEditorialPanel}}/>
+    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(state==='saved'&&!recovery&&!pendingRef.current&&!savingRef.current)setPaged(true);else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview'});},onEdit:()=>setPaged(false),focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}}/>
     {recovery&&<div role="alert" className="editor-warning">{t('editor.draftRecovery')}
       <button onClick={()=>{try{editor?.commands.setContent(JSON.parse(recovery) as any);setRecovery(null);}catch{setErrorDetail(t('editor.draftUnreadable'));}}}>{t('editor.draftRestore')}</button>
       <button onClick={()=>{setRecovery(null);try{localStorage.removeItem(draftKey)}catch{}}}>{t('editor.draftIgnore')}</button>

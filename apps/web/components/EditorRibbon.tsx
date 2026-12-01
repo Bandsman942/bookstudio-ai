@@ -193,7 +193,7 @@ export default function EditorRibbon({editor,canEdit,view}:Props){
       {editor&&<EditorialNoteTools editor={editor} canEdit={canEdit}/>}
       <p className="ribbon-explain">{t('editor.toolbar.notWord')}</p>
     </div>:view?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-view" aria-labelledby="ribbon-tab-view">
-      <div className="ribbon-group"><div className="ribbon-tools">{viewTool('edit',fr?'Édition continue':'Continuous editing',view.onEdit,!view.paged)}{viewTool('page',fr?'Aperçu paginé A4':'A4 page preview',view.onPage,view.paged)}</div><small>{fr?'Vues':'Views'}</small></div>
+      <div className="ribbon-group"><div className="ribbon-tools">{viewTool('edit',fr?'Édition continue':'Continuous editing',view.onEdit,!view.paged,!view.paged)}{viewTool('page',fr?'Aperçu paginé A4':'A4 page preview',view.onPage,view.paged,view.paged)}</div><small>{fr?'Vues':'Views'}</small></div>
       <div className="ribbon-group"><div className="ribbon-tools">{viewTool('focus',fr?'Concentration':'Focus mode',view.onFocus,view.focus)}{viewTool('panelLeft',fr?'Navigation gauche':'Left navigation',view.onLeft,view.left)}{viewTool('panelRight',fr?'Intelligence éditoriale':'Editorial insights',view.onRight,view.right)}</div><small>{fr?'Panneaux':'Panels'}</small></div>
       {canEdit&&<div className="ribbon-group"><div className="ribbon-tools">{viewTool('pageBreak',fr?'Saut de page (Ctrl/Cmd+Entrée)':'Page break (Ctrl/Cmd+Enter)',pageBreak,undefined,view.paged||!active.pageBreak||!editor?.isEditable)}</div><small>{fr?'Pagination':'Pagination'}</small></div>}
       <p className="ribbon-explain">{fr?'Aperçu PDF de la révision enregistrée · nombre réel de pages A4.':'Saved revision PDF preview · actual A4 page count.'}</p>

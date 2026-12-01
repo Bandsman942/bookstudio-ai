@@ -5,6 +5,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 ## [Non publié]
 
 ## [0.49.0] — candidate privée, non déployée
+- #218 : navigation gauche à icônes et listes prioritaires, panneau éditorial compact, onglet Affichage, concentration et panneaux, aperçu PDF A4 de la révision enregistrée avec nombre réel de pages, saut de page root natif Word/PDF et marqueur Markdown. Recette visuelle nécessaire ; édition continue, lecteur PDF natif sur mobile avec téléchargement de secours.
 - BS-033e #216 : sélecteur de taille des caractères 8–36 pt (15 valeurs), état mixte, retour au style, sur texte sélectionné dans un seul paragraphe ou titre racine. Contrat de marque numérique fermé, aucune CSS arbitraire.
 - Conservation du texte, marques existantes, révisions et snapshots. DOCX tailles natives en demi-points, Markdown HTML échappé, PDF tailles et espace vertical ajustés à chaque ligne. Contrôles domaine/ProseMirror/export/HTTP E2E et ruban.
 - Limites : pas de famille de police, pas de taille en cellule/liste/citation/code ou sélection traversant les notes/blocs ; rendu PDF de lecture, pas de promesse de fidélité paginée à Word. Aucune migration ni dépendance.

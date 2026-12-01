@@ -6,3 +6,6 @@ Candidate privée non déployée. Sur environnement autorisé, livre de test non
 4. DOCX : ouvrir Word/LibreOffice, vérifier tailles explicites 8/22/36 pt, styles par défaut et texte intact, pas de réparation. Markdown : HTML échappé et taille en pt. PDF : mélanger tailles, indices/exposants, couleur, notes et paragraphes longs ; vérifier page, lignes, absence de chevauchement ou rognage. Pas de certification de fidélité pixel à pixel ni de tailles dans tableaux.
 5. Mobile 320/360/390 px et desktop, panneaux latéraux, zoom, thème clair/sombre, FR/EN, clavier, faible débit. Vérifier sélecteur, état Mixte et cibles tactiles, aucun bouton fictif, scroll local et non-régression ruban #214.
 Gate : release:check, UI/perf, domaine, ProseMirror, exports, HTTP E2E PostgreSQL, TypeScript et build au SHA final. E2E propriétaire v0.49.0-alpha BON puis snapshot Neon avant fusion, production main-only Preview OFF, sondes et journal. Aucun déploiement de branche.
+
+## Recette complémentaire obligatoire #218
+Voir docs/qa/E2E-STUDIO-DISPLAY-0.49.0.md. La validation v0.49 porte également sur les deux panneaux, l'onglet Affichage, la pagination PDF et les sauts de page.

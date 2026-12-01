@@ -1751,7 +1751,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 .studio-nav-iconbar{display:flex;align-items:center;gap:4px;padding:0 3px}
 .studio-mini-action{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink)}
 .studio-mini-action:hover,.studio-mini-action:focus-visible{background:var(--surface-hover);border-color:var(--line);color:var(--green)}
-.studio .studio-nav-context .studio-book-title{font:600 12px/1.35 inherit;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:2px 5px;max-height:36px}
+.studio .studio-nav-context .studio-book-title{font-family:inherit;font-weight:600;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:2px 5px;max-height:36px}
 .studio>.studio-sidebar .studio-outline-tabs{margin:3px 0;gap:3px}
 .studio .studio-outline-tabs button{min-height:34px;padding:5px}
 .studio>.studio-sidebar .chapter-navigation,.studio>.studio-sidebar .chapter-section-outline{flex:1 1 0;min-height:0}
@@ -1795,3 +1795,6 @@ html[lang="fr"] .prose-editor .tiptap [data-editorial-page-break]::after{content
 @media(max-width:1150px){.studio:not(.studio-mobile-insights-open)>.studio-insights{display:none}}
 @media(max-width:900px){.studio.studio-mobile-navigation-open>.studio-sidebar{width:min(330px,calc(100vw - 34px))}.studio .studio-mini-action{width:44px;height:44px}.studio .studio-nav-context{max-height:none}.studio .studio-nav-context .brand{margin-bottom:0}.studio .studio-compact-brand{padding-right:46px}.studio .chapter-outline-link,.studio .chapter-nav-link{min-height:44px}.studio .section-outline-search input{min-height:40px;font-size:16px}.studio .studio-compact-footer{display:none}.studio .studio-outline-tabs button{min-height:44px}}
 @media(max-height:550px){.studio .studio-compact-footer{display:none}.studio .studio-nav-context .studio-book-title{-webkit-line-clamp:1;max-height:20px}}
+
+.studio-paged .studio-structure-disclaimer{max-height:none}
+@media(min-width:901px){.studio.studio-focus:not(.studio-mobile-navigation-open)>.studio-sidebar{display:none}.studio.studio-focus:not(.studio-mobile-insights-open)>.studio-insights{display:none}}

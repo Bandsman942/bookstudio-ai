@@ -291,3 +291,14 @@ test('explicit font size survives DOCX, Markdown and multi-page PDF without muta
  assert.ok((src.match(/\/Type \/Page\b/g)||[]).length>1);
  assert.equal(JSON.stringify(content),before);
 });
+
+test('page break is native in Word, explicit in Markdown and counted by PDF renderer',async()=>{
+ const content={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Alpha'}]},{type:'pageBreak'},{type:'paragraph',content:[{type:'text',text:'Beta'}]}]};
+ const chapters=[{title:'Chapitre',content}];const before=JSON.stringify(content);
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.match(xml,/<w:br w:type="page"\/>/);
+ assert.ok(renderMarkdown('Livre',chapters).includes('break-after:page'));
+ let count=0;const bytes=await renderReadingPdf('Livre',chapters,{chapterPreview:true,onPageCount:n=>count=n});
+ assert.equal(count,2);assert.equal((Buffer.from(bytes).toString('latin1').match(/\/Type \/Page\b/g)||[]).length,count);
+ assert.equal(JSON.stringify(content),before);
+});

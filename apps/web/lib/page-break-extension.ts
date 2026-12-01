@@ -22,8 +22,7 @@ export function pageBreakTransaction(state:EditorState){
   // At the start of nonempty paragraph insert before; titles remain intact.
   const pos=block.type.name==='paragraph'&&$from.parentOffset===0&&block.content.size>0?$from.before(1):after;
   tr.insert(pos,breakNode);
-  if(pos===tr.doc.content.size)tr.insert(pos+breakNode.nodeSize,state.schema.nodes.paragraph.create());
-  let next=pos+breakNode.nodeSize;
+  const next=pos+breakNode.nodeSize;
   if(next===tr.doc.content.size)tr.insert(next,state.schema.nodes.paragraph.create());
   tr.setSelection(TextSelection.near(tr.doc.resolve(next),1));
  }

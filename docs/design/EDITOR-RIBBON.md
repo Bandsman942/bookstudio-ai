@@ -33,3 +33,6 @@ Clavier : Tab/Shift+Tab, Entrée/Espace, flèches/Home/End pour les onglets, con
 
 ## v0.49 — Sélecteur de taille (#216)
 Le groupe Police contient un sélecteur natif en points et ses cinq commandes SVG ; les états Style/Mixte/taille commune sont calculés sur la sélection. Le changement de taille utilise une transaction ProseMirror unique, validée par le domaine avant dispatch. Le contrôle est désactivé hors sélection de texte dans un seul paragraphe ou titre racine ; note atomique, code et blocs imbriqués exclus. Cibles tactiles 44 px, thèmes, FR/EN ; aucune dépendance ou fonte réseau supplémentaire. Les tailles appartiennent aux marques explicites du manuscrit, non à un gabarit de publication.
+
+## #218 — Affichage
+Onglet Affichage avec icônes SVG pour modes continu/paginé, concentration, panneaux et saut de page. Le mode paginé est un aperçu PDF A4 en lecture seule de la révision sauvegardée, non une grille de pages éditables. Compteur réel transmis par le renderer PDF via en-tête, cache privé no-store. Le navigateur gère le zoom et la navigation PDF ; téléchargement de secours sur mobile. Les vues ne modifient pas le JSON ni les révisions. Le saut de page est un nœud atomique root validé, indépendant d'un simple saut de ligne. Navigation et panneau droit compacts, détail d'aide repliable, accès FR/EN.
