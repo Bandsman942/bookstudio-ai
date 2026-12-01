@@ -2,11 +2,17 @@
 export const TEXT_COLORS={ink:'20252D',red:'9B2525',blue:'174C91',green:'17633C',purple:'6A377E'} as const;
 export const HIGHLIGHT_COLORS={yellow:{hex:'FFF1A6',word:'yellow'},green:{hex:'C9F2D2',word:'green'},cyan:{hex:'C9EDF7',word:'cyan'},pink:{hex:'F9D5E5',word:'magenta'}} as const;
 export const SCIENTIFIC_SYMBOLS=['α','β','γ','Δ','μ','Ω','±','×','÷','≤','≥','≠','°','→','∞'] as const;
-export type ScientificMarkName='editorialColor'|'editorialHighlight'|'superscript'|'subscript';
-export const SCIENTIFIC_MARKS=['editorialColor','editorialHighlight','superscript','subscript'] as const;
+export const EDITORIAL_FONT_SIZES=[8,9,10,11,12,14,16,18,20,22,24,26,28,32,36] as const;
+export type EditorialFontSize=typeof EDITORIAL_FONT_SIZES[number];
+export function isEditorialFontSize(value:unknown):value is EditorialFontSize{
+ return typeof value==='number'&&(EDITORIAL_FONT_SIZES as readonly number[]).includes(value);
+}
+export type ScientificMarkName='editorialColor'|'editorialHighlight'|'superscript'|'subscript'|'editorialFontSize';
+export const SCIENTIFIC_MARKS=['editorialColor','editorialHighlight','superscript','subscript','editorialFontSize'] as const;
 type MarkLike={type?:string;attrs?:Record<string,unknown>};
 export function scientificStyle(marks:readonly MarkLike[]|undefined){
  let color:string|null=null,highlight:{hex:string;word:string}|null=null,script:'superscript'|'subscript'|null=null;
+ let fontSize:EditorialFontSize|null=null;
  const seen=new Set<string>();
  const hasCode=(marks??[]).some(mark=>mark.type==='code');
  for(const mark of marks??[]){
@@ -16,7 +22,10 @@ export function scientificStyle(marks:readonly MarkLike[]|undefined){
   if(seen.has(type))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
   seen.add(type);
   const attrs=mark.attrs;
-  if(type==='editorialColor'||type==='editorialHighlight'){
+  if(type==='editorialFontSize'){
+   if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||Object.keys(attrs).length!==1||!isEditorialFontSize(attrs.pt))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+   fontSize=attrs.pt;
+  }else if(type==='editorialColor'||type==='editorialHighlight'){
    if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||Object.keys(attrs).length!==1||typeof attrs.color!=='string')throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
    if(type==='editorialColor'){
     if(!Object.hasOwn(TEXT_COLORS,attrs.color))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
@@ -30,5 +39,5 @@ export function scientificStyle(marks:readonly MarkLike[]|undefined){
    script=type as 'superscript'|'subscript';
   }
  }
- return {color,highlight,script};
+ return {color,highlight,script,fontSize};
 }

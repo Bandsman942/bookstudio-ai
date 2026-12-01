@@ -942,3 +942,18 @@ paths:
 # Les limites et réponses historiques de v0.47 restent inchangées, ACL inchangées.
 
 # #214 v0.48 : refonte visuelle du ruban uniquement, sans changement API ni schéma.
+
+# v0.49.0-alpha (#216) : aucune nouvelle route, permission, migration ou statut.
+# PATCH chapitre accepte editorialFontSize sur texte de paragraphe/titre racine,
+# attrs: {pt: 8|9|10|11|12|14|16|18|20|22|24|26|28|32|36}, nombre uniquement.
+# Rejeter attributs supplémentaires, doublons, code, emplacements imbriqués
+# et valeurs hors palette : DOCUMENT_SCIENTIFIC_MARK_INVALID (400).
+# GET et historique conservent le JSON, plainText inchangé, export depuis snapshot.
+# Aucun changement des ACL, des révisions ou du contrôle d'origine.
+
+# #218 : GET /api/v1/books/{bookId}/chapters/{chapterId}/preview?revision=N
+# Session, accès au chapitre courant ; 401/404/409 (révision différente), 413/422/503 rendu.
+# 200 application/pdf ; X-BookStudio-Pages (nombre réellement généré),
+# X-BookStudio-Revision, Cache-Control private,no-store ; aucun enregistrement.
+# PATCH chapitre : node pageBreak sans attrs ni contenu, racine seulement,
+# 200 maximum ; DOCUMENT_PAGE_BREAK_INVALID 400 ; ACL et révisions inchangées.

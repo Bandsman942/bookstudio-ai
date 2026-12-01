@@ -80,10 +80,10 @@ export default function ChapterSectionOutline({editor,onJump,bookId,onNavigate}:
          'Over '+MAX_SECTION_RESULTS+' headings match. Refine the filter to reveal later sections; none are silently discarded.'}
      </p>}
    </div>
-   <p className="source-note section-outline-note">
+   <details className="section-outline-help"><summary title={locale==='fr'?'Aide du sommaire':'Outline help'}>{locale==='fr'?'Aide':'Help'}</summary><p className="source-note section-outline-note">
      {locale==='fr'?
        'Sommaire calculé uniquement depuis le chapitre ouvert, y compris les brouillons locaux. Un clic déplace le curseur, sans modifier le texte ni créer de révision. Les autres chapitres restent accessibles sous « Chapitres ».':
        'Outline is derived only from the open chapter, including local drafts. Selecting a heading moves the caret without editing text or creating a revision. Other chapters remain under “Chapters”.'}
-   </p>
+   </p></details>
  </section>;
 }

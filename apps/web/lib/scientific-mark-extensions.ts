@@ -1,6 +1,6 @@
 import {Extension,Mark} from '@tiptap/core';
-import {Plugin} from '@tiptap/pm/state';
-import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS} from '@bookstudio/domain';
+import {Plugin,TextSelection,type EditorState} from '@tiptap/pm/state';
+import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS,isEditorialFontSize} from '@bookstudio/domain';
 
 function paletteMark(name:'editorialColor'|'editorialHighlight',attribute:string,palette:Record<string,unknown>){
  return Mark.create({
@@ -16,10 +16,49 @@ function paletteMark(name:'editorialColor'|'editorialHighlight',attribute:string
 function scriptMark(name:'superscript'|'subscript',tag:'sup'|'sub',other:string){
  return Mark.create({name,excludes:other+' code',parseHTML(){return [{tag}]},renderHTML(){return [tag,0]}});
 }
+function fontSizeMark(){
+ return Mark.create({
+  name:'editorialFontSize',excludes:'editorialFontSize code',
+  addAttributes(){return {pt:{default:null,
+   parseHTML:el=>{const raw=el.getAttribute('data-editorial-font-size');const pt=Number(raw);return raw!==null&&String(pt)===raw&&isEditorialFontSize(pt)?pt:null;},
+   renderHTML:attrs=>isEditorialFontSize(attrs.pt)?{'data-editorial-font-size':String(attrs.pt)}:{}
+  }}},
+  parseHTML(){return [{tag:'span[data-editorial-font-size]',getAttrs:(el:HTMLElement)=>{
+   const raw=el.getAttribute('data-editorial-font-size');const pt=Number(raw);
+   return raw!==null&&String(pt)===raw&&isEditorialFontSize(pt)?null:false;
+  }}]},
+  renderHTML({HTMLAttributes}){return ['span',HTMLAttributes,0]},
+ });
+}
+/** Single root text selection: no stored marks, code or atomic note selection. */
+export function selectedFontSize(state:EditorState):{allowed:boolean;size:number|null;mixed:boolean}{
+ const sel=state.selection;
+ const disabled={allowed:false,size:null,mixed:false};
+ if(!(sel instanceof TextSelection)||sel.empty||sel.$from.depth!==1||!sel.$from.sameParent(sel.$to)||
+    !['paragraph','heading'].includes(sel.$from.parent.type.name))return disabled;
+ const sizes=new Set<number|null>();let invalid=false;
+ state.doc.nodesBetween(sel.from,sel.to,node=>{
+  if(node.isText){
+   if(node.marks.some(m=>m.type.name==='code'))invalid=true;
+   const mark=node.marks.find(m=>m.type.name==='editorialFontSize');
+   sizes.add(mark&&isEditorialFontSize(mark.attrs.pt)?mark.attrs.pt:null);
+  }else if(node.isInline)invalid=true;
+ });
+ if(invalid||!sizes.size)return disabled;
+ return {allowed:true,size:sizes.size===1?([...sizes][0]??null):null,mixed:sizes.size>1};
+}
+export function fontSizeTransaction(state:EditorState,pt:number|null){
+ if(!selectedFontSize(state).allowed||(pt!==null&&!isEditorialFontSize(pt)))throw Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+ const mark=state.schema.marks.editorialFontSize;
+ const tr=state.tr.removeMark(state.selection.from,state.selection.to,mark);
+ if(pt!==null)tr.addMark(state.selection.from,state.selection.to,mark.create({pt}));
+ assertValidDocument(tr.doc.toJSON());
+ return tr;
+}
 export function scientificMarkExtensions(onInvalid:()=>void){
  return [paletteMark('editorialColor','data-editorial-color',TEXT_COLORS),
   paletteMark('editorialHighlight','data-editorial-highlight',HIGHLIGHT_COLORS),
-  scriptMark('superscript','sup','subscript'),scriptMark('subscript','sub','superscript'),
+  scriptMark('superscript','sup','subscript'),scriptMark('subscript','sub','superscript'),fontSizeMark(),
   Extension.create({name:'scientificMarkGuard',addProseMirrorPlugins(){return [new Plugin({
     filterTransaction(tr){
       if(!tr.docChanged)return true;

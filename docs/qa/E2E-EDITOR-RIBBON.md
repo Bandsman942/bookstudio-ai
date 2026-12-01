@@ -25,3 +25,6 @@ La validation automatisée ne remplace pas un vrai essai en session utilisateur.
 - Tableaux : vérifier toutes les icônes ajout/suppression lignes/colonnes, fusion/scission, en-tête et suppression du tableau (confirmation). Notes/citations : ajout, liste des notes, modification/suppression et sauvegarde selon recette #212. Tester symboles, lien/suppression du lien, séparateur et saut de ligne.
 - Mobile 320/360/390 px, tablette et desktop avec panneaux : défilement horizontal propre au ruban, zones tactiles 44 px, pas de scroll global, pas de rognage ni perte de sélection, menu déroulant natif utilisable ; vérifier zoom 200 %, clair/sombre et FR/EN. Aucun nouveau bouton fictif.
 - Tests CI structurels dans tools/check-editor-ribbon.mjs, tests métiers/exécution E2E et build sur SHA final ; la recette visuelle sur navigateur/appareil est à effectuer par le propriétaire. Pas de déploiement de la branche.
+
+## Complément v0.49
+Vérifier le sélecteur de taille en points dans Police, les états Style/Mixte/taille commune et la disponibilité sur sélection de texte racine ; tester clavier/mobile 320–390 px et clair/sombre. Recette détaillée : docs/qa/E2E-FONT-SIZE-0.49.0.md.

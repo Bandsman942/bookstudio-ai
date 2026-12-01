@@ -1938,19 +1938,22 @@ assert.deepEqual((await request(tyBase+'/chapters/'+tyNew.data.chapters[0].id,{c
 const scBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Science QA',bookType:'SCIENCE',language:'fr'}});
 assert.equal(scBook.status,201);
 const scBase='/api/v1/books/'+scBook.data.book.id,scChapter=scBase+'/chapters/'+scBook.data.book.chapterId;
-const scDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO'},{type:'text',text:'2',marks:[{type:'subscript'},{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}}]},{type:'text',text:' α ≤ β '},{type:'text',text:'3',marks:[{type:'superscript'}]}]}]};
+const scDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO'},{type:'text',text:'2',marks:[{type:'subscript'},{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}}]},{type:'text',text:' α ≤ β ',marks:[{type:'editorialFontSize',attrs:{pt:22}}]},{type:'text',text:'3',marks:[{type:'superscript'}]}]}]};
 assert.equal((await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:scDoc}})).status,200);
 assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
 const scBad=structuredClone(scDoc);scBad.content[0].content[1].marks.push({type:'superscript'});
 const scInvalid=await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:scBad}});
 assert.equal(scInvalid.status,400);assert.equal(scInvalid.data.error,'DOCUMENT_SCIENTIFIC_MARK_INVALID');
+const scSizeBad=structuredClone(scDoc);scSizeBad.content[0].content[2].marks[0].attrs.pt=999;
+const scSizeInvalid=await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:scSizeBad}});
+assert.equal(scSizeInvalid.status,400);assert.equal(scSizeInvalid.data.error,'DOCUMENT_SCIENTIFIC_MARK_INVALID');
 assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
 assert.equal((await request(scChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:scDoc}})).status,404);
 const scSnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Science figée'}});
 assert.equal(scSnap.status,201);
 const scExport=scBase+'/snapshots/'+scSnap.data.snapshot.id+'/export';
 const scMd=await fetch(base+scExport+'?format=md',{headers:{Cookie:author}});assert.equal(scMd.status,200);
-const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6'));
+const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt'));
 for(const format of ['docx','pdf']){
  const file=await fetch(base+scExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
  const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
@@ -1964,6 +1967,22 @@ const scNew=await request(scBase+'/chapters',{cookie:author});
 assert.deepEqual((await request(scBase+'/chapters/'+scNew.data.chapters[0].id,{cookie:author})).data.chapter.content,scDoc);
 
 // BS-033c: authored notes remain immutable and access-controlled.
+// #218: authorized preview uses the exact saved revision; page count is real.
+const pbBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Pages QA',bookType:'SCIENCE',language:'fr'}});
+assert.equal(pbBook.status,201);
+const pbBase='/api/v1/books/'+pbBook.data.book.id,pbChapter=pbBase+'/chapters/'+pbBook.data.book.chapterId;
+const pbDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Alpha'}]},{type:'pageBreak'},{type:'paragraph',content:[{type:'text',text:'Beta'}]}]};
+assert.equal((await request(pbChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:pbDoc}})).status,200);
+const pbPreview=await fetch(base+pbChapter+'/preview?revision=1',{headers:{Cookie:author}});
+assert.equal(pbPreview.status,200);assert.equal(pbPreview.headers.get('x-bookstudio-pages'),'2');assert.equal(pbPreview.headers.get('x-bookstudio-revision'),'1');
+assert.match(pbPreview.headers.get('cache-control'),/no-store/);
+const pbBytes=Buffer.from(await pbPreview.arrayBuffer());assert.equal(pbBytes.subarray(0,5).toString('ascii'),'%PDF-');
+assert.equal((await fetch(base+pbChapter+'/preview?revision=0',{headers:{Cookie:author}})).status,409);
+assert.equal((await fetch(base+pbChapter+'/preview?revision=1',{headers:{Cookie:outsider}})).status,404);
+assert.equal((await fetch(base+pbChapter+'/preview?revision=1')).status,401);
+assert.deepEqual((await request(pbChapter,{cookie:author})).data.chapter.content,pbDoc);
+const pbBad=await request(pbChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'blockquote',content:[{type:'pageBreak'}]}]}}});
+assert.equal(pbBad.status,400);assert.equal(pbBad.data.error,'DOCUMENT_PAGE_BREAK_INVALID');
 const ntBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Notes QA',bookType:'SCIENCE',language:'fr'}});
 assert.equal(ntBook.status,201);
 const ntBase='/api/v1/books/'+ntBook.data.book.id,ntChapter=ntBase+'/chapters/'+ntBook.data.book.chapterId;

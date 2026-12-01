@@ -46,14 +46,17 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
   if (doc.type !== 'doc' || !Array.isArray(doc.content)) throw new Error('DOCUMENT_INVALID');
   const json = JSON.stringify(value);
   if (new TextEncoder().encode(json).length > MAX_CHAPTER_BYTES) throw new Error('DOCUMENT_TOO_LARGE');
-  let nodes = 0, tableSlots = 0, noteCount=0;
+  let nodes = 0, tableSlots = 0, noteCount=0,pageBreakCount=0;
   function visit(n: unknown, depth: number, parent?:string, insideCell=false, ancestors:readonly string[]=[]) {
     if (depth > 25 || ++nodes > 20000) throw new Error('DOCUMENT_TOO_COMPLEX');
     if (typeof n !== 'object' || n === null || Array.isArray(n)) throw new Error('DOCUMENT_INVALID');
     const item = n as Record<string, unknown>;
-    const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','editorialNote']);
+    const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','editorialNote','pageBreak']);
     if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
+    if(item.type==='pageBreak'){
+      if(parent!=='doc'||depth!==1||Object.keys(item).some(k=>k!=='type')||++pageBreakCount>200)throw new Error('DOCUMENT_PAGE_BREAK_INVALID');
+    }
     if(item.type==='editorialNote'){
       if(!editorialNoteLocation(ancestors)||item.content!==undefined||item.text!==undefined||item.marks!==undefined||
          Object.keys(item).some(k=>!['type','attrs'].includes(k)))throw new Error('DOCUMENT_NOTE_INVALID');
@@ -87,6 +90,9 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
         if (!mark || typeof mark !== 'object' || !['bold','italic','code','strike','underline','link',...SCIENTIFIC_MARKS].includes((mark as {type?:string}).type ?? '')) throw new Error('DOCUMENT_UNSUPPORTED_MARK');
         const itemMark=mark as {type:string;attrs?:Record<string,unknown>};
         if(SCIENTIFIC_MARKS.includes(itemMark.type as ScientificMarkName)&&(item.type!=='text'||!['paragraph','heading'].includes(parent??'')))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+        // Initial font-size support is restricted to root paragraphs/headings.
+        // Table row metrics and nested block exports must not silently clip large text.
+        if(itemMark.type==='editorialFontSize'&&depth!==2)throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
         if(itemMark.type==='link'){
           const attrs=itemMark.attrs;
           if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||safeExternalHref(attrs.href)===null ||

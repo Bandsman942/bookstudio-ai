@@ -27,3 +27,5 @@ test('no H1-H3 titles are not mistaken for missing chapters',()=>{
  assert.match(outline,/onClick=\{onNavigate\}/);
  assert.match(studio,/bookId=\{bookId\} onNavigate=\{protectNavigation\}/);
 });
+
+test('compact navigation prioritizes chapter/section list and view preview is explicit',()=>{assert.ok(studio.includes('studio-nav-iconbar'));assert.ok(outline.includes('section-outline-help'));assert.ok(css.includes('studio-left-hidden'));assert.ok(studio.includes('<ChapterPagePreview'));assert.ok(css.includes('.editor-scroll[hidden]'));});

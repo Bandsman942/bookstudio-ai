@@ -269,3 +269,9 @@ Production vérifiée le 1er décembre : PR #209, CI #334, E2E BON, snapshot Neo
 
 ## v0.48 — complément UX #214 (PR #213)
 Refonte du ruban professionnel inspirée de Word, toutes les commandes existantes en SVG et sélecteurs de valeurs utiles conservés ; aucune commande métier nouvelle ou fictive. Tests structurels et recette visuelle sur desktop/mobile, FR/EN, thèmes, clavier et protections. Aucun changement de route, secret ou migration ; E2E propriétaire sur la candidate finale avant publication.
+
+## v0.48 livrée et v0.49 candidate (#216)
+v0.48 production vérifiée : PR #213, CI #340, E2E BON, snapshot Neon snap-young-rain-bfocdx3b, main 28e47a28, Vercel READY et health/version 200. #212/#214 livrées ; parent #74 ouvert. BS-033e : tailles explicites 8–36 pt pour sélection root, validation client/serveur et fidélité d'export contrôlée ; limites imbriquées et familles de polices maintenues. Docs complètes, CI et E2E propriétaire avant fusion. Aucune activation ClamAV/IA. Baseline globale historique à réévaluer sur critères, pas sur le numéro de version.
+
+## v0.49 — complément UX #218
+Panneaux compacts, priorité chapitres/sections, Affichage, aperçu PDF chapitre et pageBreak root, exports et ACL. Nouvelle route de lecture privée, aucune migration. PR #217 à recertifier intégralement après ce lot. Recette visuelle 320–390 px et desktop hauteur courte ; aucun changement de la production v0.48 avant E2E BON.
