@@ -4,6 +4,8 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
+- **v0.44.0-alpha candidate (non déployée)** : tableaux natifs dans le Studio, gestion lignes/colonnes, fusions, en-têtes, garde d'intégrité, exports et historique. [Fiche](docs/releases/v0.44.0.md) · [Recette](docs/qa/E2E-TABLES-0.44.0.md). Production reste v0.43.0-alpha jusqu'à CI complète et E2E propriétaire BON.
+
 - Version de production **à vérifier dynamiquement** par `GET /api/version` et `GET /api/health` sur `https://bookstudio-ai.dtsc-platform.com` ; ne jamais déduire le déploiement du fichier `release.json`.
 - Dernière production **v0.43.0-alpha vérifiée le 1er décembre 2026**, commit `4e69592a3da9`, Vercel READY, health/version HTTP 200, base ready ; [journal](docs/deployments/2026-12-01T14-25-33Z_v0.43.0.md).
 - **v0.40.0-alpha livrée en production privée le 9 novembre 2026** : sommaire global du livre, sections H1–H3 sauvegardées consultables à la demande et navigation sûre vers le Studio (#189). E2E propriétaire BON, CI #274 SUCCESS, snapshot Neon avant fusion, déploiement Vercel READY depuis main `3ecb8c9`, health/version 200. [Fiche v0.40](docs/releases/v0.40.0.md) · [journal vérifié](docs/deployments/2026-11-09-v0.40.0-alpha.md).

@@ -235,3 +235,7 @@ BS-005g #195 et BS-005h #196 ont été livrés via PR #197 : E2E propriétaire B
 ## Livraison confirmée v0.43.0-alpha — 1er décembre 2026
 
 E2E propriétaire BON, CI #292 SUCCESS au SHA `2f697b69e13fdf61573f1f0ce095f4fc70f69778`, snapshot Neon `snap-silent-tooth-bfc5hmep` avant fusion, PR #200 fusionnée sur `main` `4e69592a3da93c371a7ae0d94fac96819dd7923d`, Vercel `dpl_GyW88mRDHkqf5dqBHLzSbqNDiVjT` READY, health/version HTTP 200, base ready. Verrou `exit 0` et Preview OFF demandés et mise à jour acceptée. ClamAV OFF. [Journal](../deployments/2026-12-01T14-25-33Z_v0.43.0.md). Roadmap v1.1 #201 et PR #202 fusionnée. Prochaine tranche : #73 contrat des tableaux, sans activer insertion avant validation complète des exports.
+
+## Candidate v0.44.0-alpha — tableaux éditoriaux BS-032 #73 / PR #204
+
+Socle : tableaux natifs, édition FR/EN, validation des spans et limites, sauvegarde/révisions, DOCX natif, Markdown HTML et PDF paginé. CI complète et E2E propriétaire requis. Ne pas clôturer #73 tant que redimensionnement manuel, recette réelle Word/LibreOffice et toutes limites documentaires ne sont pas traités. Prochain chantier #74 typographie avancée selon [roadmap v1.1](ROADMAP-v1.1.md). ClamAV OFF.
