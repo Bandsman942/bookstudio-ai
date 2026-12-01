@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {manifestHash,parseSnapshotManifest} from './snapshots.ts';
+import {manifestHash,parseSnapshotManifest,snapshotRevisionMatches} from './snapshots.ts';
 import {planSnapshotFork} from './snapshot-fork.ts';
 
 const edition='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa';
@@ -51,4 +51,15 @@ test('v2 rejects broken parts, disjoint membership and duplicate slots',()=>{
   refuses({...v2,chapters:[{...baseChapter(c1,0),partId:part},
     {...baseChapter(c2,1),partId:null},
     {...baseChapter(third,2),partId:part}]});
+});
+
+test('export only accepts an exact historical revision from the snapshot manuscript',()=>{
+  const item=baseChapter(c1,0);
+  const source={chapterId:c1,sequence:0,contentHash:digest,chapter:{manuscriptId:edition}};
+  assert.equal(snapshotRevisionMatches(item,edition,source),true);
+  assert.equal(snapshotRevisionMatches(item,edition,undefined),false);
+  assert.equal(snapshotRevisionMatches(item,edition,{...source,chapter:{manuscriptId:part}}),false);
+  assert.equal(snapshotRevisionMatches(item,edition,{...source,chapterId:c2}),false);
+  assert.equal(snapshotRevisionMatches(item,edition,{...source,sequence:1}),false);
+  assert.equal(snapshotRevisionMatches(item,edition,{...source,contentHash:'f'.repeat(64)}),false);
 });

@@ -15,6 +15,8 @@
 7. Sur Android Chrome (320/360/390 px) et desktop/tablette, revenir au Studio : hamburger gauche, panneau Intelligence éditoriale, onglets Sections/Chapitres et scroll **sans espace blanc global** toujours fonctionnels (non-régression v0.42). Tester 125–200 % de zoom et un manuscrit de plus de 20 chapitres.
 8. Tester avec des titres de parties contenant `&`, apostrophes, `<` et caractères Unicode ; vérifier les caractères échappés correctement dans Word, PDF et Markdown, sans HTML actif ou fuite de manuscrit.
 
+9. Cas d'intégrité (automatisé) : une révision de même empreinte mais d'un autre manuscrit, une séquence différente, un chapitre différent ou un hash différent ne sont jamais éligibles à l'export. Un manifeste malformé ou une révision absente doit échouer sans rendu ; les chapitres retirés restent exportables depuis leur manuscrit historique.
+
 ## Contrôles automatiques requis dans la CI
 
 - `pnpm release:check`, `pnpm snapshot-fork:check`, `pnpm test:export`, `pnpm test`.

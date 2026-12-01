@@ -15,6 +15,8 @@ Dans cette tranche #199, **les nouveaux snapshots utilisent le manifeste signé 
 - Les exports DOCX/PDF/Markdown d'un **snapshot v2 comportant des parties affectées** intègrent un sommaire visible des parties/chapitres et les intertitres. DOCX : liens internes par signets de chapitre. PDF : sommaire paginé sans numéros de pages fictifs ; affichage premium et police Unicode embarquée existante. Markdown : titres de parties/chapitres. Si aucune partie n'est affectée, rendu plat historique inchangé.
 - Aucune publication publique, demande IA, suppression de provenance, copie de Storage Supabase, accès aux commentaires ou activation de ClamAV.
 
+- Défense en profondeur à l'export : l'édition doit appartenir au livre autorisé et chaque révision au manuscrit historique de cette édition. Filtrage relationnel avant chargement, puis contrôle de l'identité du chapitre, de la séquence, du hash et du manuscrit. Un manifeste invalide ou une révision manquante/étrangère est refusé en 409 `SNAPSHOT_CORRUPT` ; aucun texte étranger n'est rendu.
+
 ## Risques et limites
 
 1. Le sommaire ajouté porte sur **parties et chapitres**. Les titres internes H1–H3 restent dans le document mais **ne sont pas encore inclus** dans la table des matières exportée ; cela nécessite l'ancrage et la pagination de toutes les sections (lot futur).

@@ -1,7 +1,7 @@
 import { prisma } from '@bookstudio/database';
 import { activeUser, accessToBook } from '@/lib/auth';
 import { errorResponse } from '@/lib/security';
-import { manifestHash, parseSnapshotManifest } from '@/lib/snapshots';
+import { manifestHash, parseSnapshotManifest, snapshotRevisionMatches } from '@/lib/snapshots';
 import { renderDocx, renderMarkdown, type ExportChapter } from '@/lib/docx-export';
 import { renderReadingPdf, UnsupportedPdfGlyph } from '@/lib/pdf-export';
 
@@ -25,10 +25,12 @@ export async function GET(req:Request,{params}:Ctx) {
   try {
     const manifest=parseSnapshotManifest(snapshot.revisionManifest);
     if(manifestHash(manifest)!==snapshot.contentHash) return errorResponse('SNAPSHOT_CORRUPT',409);
-    const edition=await prisma.edition.findUnique({where:{id:manifest.editionId},select:{bookId:true}});
-    if(!edition||edition.bookId!==bookId)return errorResponse('SNAPSHOT_EDITION_CHANGED',409);
+    const edition=await prisma.edition.findFirst({where:{id:manifest.editionId,bookId},select:{manuscript:{select:{id:true}}}});
+    if(!edition?.manuscript)return errorResponse('SNAPSHOT_EDITION_CHANGED',409);
+    const manuscriptId=edition.manuscript.id;
     const sources=await prisma.documentRevision.findMany({
-      where:{OR:manifest.chapters.map(c=>({chapterId:c.chapterId,sequence:c.revisionSeq}))}
+      where:{chapter:{manuscriptId},OR:manifest.chapters.map(c=>({chapterId:c.chapterId,sequence:c.revisionSeq}))},
+      select:{chapterId:true,sequence:true,contentHash:true,text:true,content:true,chapter:{select:{manuscriptId:true}}}
     });
     const map=new Map(sources.map(r=>[r.chapterId+':'+r.sequence,r]));
     const partTitles=new Map<string,string>(manifest.schema==='bookstudio.snapshot.v2'
@@ -41,7 +43,7 @@ export async function GET(req:Request,{params}:Ctx) {
     const chapters:ExportChapter[]=[];
     for(const item of sorted){
       const source=map.get(item.chapterId+':'+item.revisionSeq);
-      if(!source||source.contentHash!==item.contentHash)return errorResponse('SNAPSHOT_CORRUPT',409);
+      if(!source||!snapshotRevisionMatches(item,manuscriptId,source))return errorResponse('SNAPSHOT_CORRUPT',409);
       total+=Buffer.byteLength(source.text,'utf8');
       if(total>8*1024*1024)return errorResponse('EXPORT_TOO_LARGE',413);
       const partId=item.partId;
@@ -67,6 +69,7 @@ export async function GET(req:Request,{params}:Ctx) {
       // No manuscript excerpts/titles: only the Unicode point(s) and position.
       codepoints:error.codepoints.slice(0,80),chapterNumber:error.chapterNumber??null
     });
+    if(error instanceof Error && ['SNAPSHOT_INVALID','SNAPSHOT_DUPLICATE_CHAPTER'].includes(error.message))return errorResponse('SNAPSHOT_CORRUPT',409);
     if(error instanceof Error && error.message==='EXPORT_TOO_LARGE')return errorResponse('EXPORT_TOO_LARGE',413);
     return errorResponse('EXPORT_FAILED',503);
   }

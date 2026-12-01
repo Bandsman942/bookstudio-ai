@@ -98,3 +98,9 @@ export function parseSnapshotManifest(raw: unknown): SnapshotManifest {
   return {schema:'bookstudio.snapshot.v1',editionId:value.editionId,
     chapters:chapters.map(({partId:_,...chapter})=>chapter)};
 }
+
+/** Defense in depth: a manifest hash is not proof of manuscript ownership. */
+export function snapshotRevisionMatches(item:SnapshotChapter, manuscriptId:string, source:{chapterId:string;sequence:number;contentHash:string;chapter:{manuscriptId:string}}|undefined):boolean {
+  return !!source && source.chapterId===item.chapterId && source.sequence===item.revisionSeq &&
+    source.contentHash===item.contentHash && source.chapter.manuscriptId===manuscriptId;
+}
