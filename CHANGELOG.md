@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.51.0] — candidate privée, non déployée
+## [0.52.0] — candidate privée, non déployée
+- BS-033h #226 : répétition en PDF et aperçu du premier rang entièrement en-tête sans fusion verticale ; premier groupe de données solidaire de l'en-tête, groupes rowspan indivisibles. Préflight de hauteur avant tracé, refus explicite si un groupe et son en-tête ne tiennent pas sur une page. Rendu seulement, aucune duplication des lignes sources ni des notes. DOCX conserve w:tblHeader, Markdown inchangé. Pas de migration, route ou dépendance.
+
+## [0.51.0] — alpha privée livrée le 1er décembre 2026 (PR #224, CI #357)
 - BS-033g #223 : tailles 8–36 pt et familles IBM Plex Sans/Noto Sans dans les paragraphes des cellules et en-têtes de tableaux racine ; même garde client/serveur, sélection textuelle unique et retour indépendant au style.
 - PDF : calcul de hauteur par ligne à partir des tailles et décalages d'indices/exposants, répartition des hauteurs des cellules fusionnées, rejet explicite des groupes trop hauts. Word et Markdown conservent les marques. Tests domaine, ProseMirror (fusion/scission), exports et HTTP. Aucun changement API, dépendance ou migration.
 

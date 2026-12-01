@@ -34,3 +34,6 @@ Vérifier sélecteur de famille à côté de la taille, FR/EN, état Mixte, reto
 
 ## Complément v0.51
 Sélectionner un mot dans un en-tête ou une cellule : taille et famille actives ; sélection de cellules entières inactive. Tester réinitialisations, fusion/scission, thème clair/sombre, mobile et exports. Recette : docs/qa/E2E-TABLE-TYPOGRAPHY-0.51.0.md.
+
+## Complément v0.52
+Vérifier un tableau sur plusieurs pages avec premier rang d'en-tête, cellules fusionnées et notes : aperçu et PDF répètent l'en-tête éligible, sans modifier le manuscrit. Recette : docs/qa/E2E-TABLE-PAGINATION-0.52.0.md.

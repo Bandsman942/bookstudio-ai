@@ -42,3 +42,6 @@ Sélecteur natif FR/EN à côté de la taille, deux familles OFL existantes, pol
 
 ## v0.51 — Typographie des tableaux
 Les sélecteurs existants partagent désormais editorialFontLocation avec le serveur : paragraphes/titres racine et paragraphes de cellules/en-têtes de tableaux racine. Une sélection textuelle dans un seul paragraphe, hors code et note atomique, est nécessaire. La commande valide la transaction avant dispatch. Le garde tableau conserve ses limites et sa validation à chaque changement de grille.
+
+## v0.52 — Pagination des tableaux
+Le bouton Tableau et les commandes d'en-tête existants sont inchangés. La répétition PDF est dérivée de la grille du manuscrit ; aucun nouveau bouton, attribut ni permission. Voir docs/design/TABLE-PAGINATION-0.52.0.md.

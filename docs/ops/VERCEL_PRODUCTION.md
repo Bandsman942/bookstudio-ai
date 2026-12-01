@@ -218,3 +218,6 @@ Aucune migration, variable, nouvelle dépendance ou route. CSS Fontsource locale
 
 ## Candidate v0.51 — typographie tableaux
 Aucune migration, route, dépendance, variable ou secret. Le moteur PDF mesure les hauteurs avant placement des groupes de lignes ; surveiller EXPORT_TABLE_LAYOUT_UNSUPPORTED et latence PDF sur grands tableaux. Ne pas éditer avec v0.50 ou antérieure les révisions contenant des tailles/familles dans les cellules. Conserver sauvegardes et snapshots. Gate CI au SHA final, recette propriétaire BON, snapshot Neon, main-only, Preview OFF, sondes et journal. ClamAV et IA externe OFF.
+
+## Candidate v0.52 — pagination des tableaux
+Aucune migration, variable, dépendance ni route. Préflight de hauteur avant tracé de chaque tableau ; surveillance de EXPORT_TABLE_LAYOUT_UNSUPPORTED et latence des PDF longs. La répétition est un changement de projection, sans nouvelles marques ni schéma : rollback ne nécessite pas de transformation des révisions. Conserver le snapshot Neon avant fusion et la publication main-only Preview OFF. CI finale, E2E BON, sondes et journal. ClamAV/IA externe OFF.
