@@ -5,6 +5,8 @@ import {EditorContent,useEditor} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {safeExternalHref} from '@bookstudio/domain';
 import EditorRibbon from './EditorRibbon';
+import ChapterPagePreview from './ChapterPagePreview';
+import {PageBreak} from '@/lib/page-break-extension';
 import {editorialNoteExtensions} from '@/lib/editorial-note-extension';
 import {scientificMarkExtensions} from '@/lib/scientific-mark-extensions';
 import {paragraphLayoutExtension} from '@/lib/paragraph-layout-extension';
@@ -42,6 +44,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  const [focus,setFocus]=useState(false),[rightPanel,setRightPanel]=useState(true),[compact,setCompact]=useState<boolean|null>(null),[mobilePanel,setMobilePanel]=useState(false),[mobileNav,setMobileNav]=useState(false),[wordCount,setWordCount]=useState(0),[errorDetail,setErrorDetail]=useState('');
  const [structure,setStructure]=useState(()=>analyzeEditorialStructure(initialContent));
  const [recovery,setRecovery]=useState<string|null>(null);
+ const [leftPanel,setLeftPanel]=useState(true),[paged,setPaged]=useState(false),[pageCount,setPageCount]=useState<number|null>(null);
  const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'>('chapters');
  const partStarts=new Set(partBoundaryIndices(chapters));
  const revisionRef=useRef(revision),savedContentRef=useRef(JSON.stringify(initialContent)),pendingRef=useRef(false),savingRef=useRef(false),lastJson=useRef(JSON.stringify(initialContent));
@@ -131,7 +134,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
      if(event.key==='Escape'){event.preventDefault();setMobileNav(false);return;}
      if(event.key!=='Tab')return;
      const items=[...document.querySelectorAll<HTMLElement>(
-       '#studio-manuscript-nav a[href], #studio-manuscript-nav button:not([disabled])'
+       '#studio-manuscript-nav a[href], #studio-manuscript-nav button:not([disabled]), #studio-manuscript-nav input, #studio-manuscript-nav summary'
      )].filter(item=>item.getClientRects().length>0);
      const first=items[0],last=items[items.length-1];
      if(!first||!last)return;
@@ -152,7 +155,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  },[chapterId,mobileNav]);
 
  const editor=useEditor({
-   extensions:[StarterKit.configure({
+   extensions:[PageBreak,StarterKit.configure({
      link:{openOnClick:false,autolink:false,linkOnPaste:false,
        isAllowedUri:(url:string)=>safeExternalHref(url)!==null}
    }),...editorialTableExtensions(()=>{
@@ -384,26 +387,27 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  function protectNavigation(event:React.MouseEvent){
    if(!canLeaveEditor())event.preventDefault();else setMobileNav(false);
  }
+ function toggleLeftPanel(){
+   if(window.matchMedia('(max-width: 900px)').matches){setMobilePanel(false);setMobileNav(v=>!v);}else setLeftPanel(v=>!v);
+ }
  function toggleEditorialPanel(){
    if(compact){setMobileNav(false);setMobilePanel(open=>!open);}
    else setRightPanel(open=>!open);
  }
  return <div className={'studio '+(focus?'studio-focus ':'')+(mobilePanel?'studio-mobile-insights-open ':'')+
-     (mobileNav?'studio-mobile-navigation-open':'')}>
+     (mobileNav?'studio-mobile-navigation-open ':'')+(!leftPanel?'studio-left-hidden ':'')+(paged?'studio-paged':'')}>
   {mobileNav&&<button type="button" className="studio-nav-backdrop" aria-label={locale==='fr'?'Fermer la navigation':'Close navigation'} onClick={()=>setMobileNav(false)}/>}
   <aside id="studio-manuscript-nav" className="studio-sidebar" aria-label={t('editor.manuscript')}
     role={mobileNav?'dialog':undefined} aria-modal={mobileNav?true:undefined}>
     <button ref={navCloseRef} type="button" className="studio-nav-close" aria-label={locale==='fr'?'Fermer les chapitres':'Close chapters'} onClick={()=>setMobileNav(false)}>×</button>
     <div className="studio-nav-context">
-    <Link href="/library" className="brand" onClick={protectNavigation}><span className="brand-symbol">B✦</span><span>BookStudio <b>AI</b><small>by DTSC</small></span></Link>
-    <Link href={'/books/'+bookId} className="back-link" onClick={protectNavigation}><AppIcon name="arrowLeft"/>{t('editor.bookOverview')}</Link>
-    <Link href={'/books/'+bookId+'#book-outline'} className="back-link" onClick={protectNavigation}>
-      <AppIcon name="manuscript"/>{locale==='fr'?'Sommaire global':'Book outline'}
-    </Link>
-    <div className="nav-section"><AppIcon name="manuscript"/>{t('editor.manuscript')}</div><div className="studio-book-title">{bookTitle}</div>
-    <Link href={'/search?bookId='+bookId} className="back-link" onClick={protectNavigation}>
-      <AppIcon name="search"/>{locale==='fr'?'Rechercher dans ce livre':'Search this book'}
-    </Link>
+     <div className="studio-compact-brand"><Link href="/library" className="brand" title="BookStudio AI" aria-label="BookStudio AI" onClick={protectNavigation}><span className="brand-symbol">B✦</span><span>BookStudio <b>AI</b></span></Link></div>
+     <div className="studio-nav-iconbar" role="group" aria-label={locale==='fr'?'Navigation du livre':'Book navigation'}>
+      <Link href={'/books/'+bookId} className="studio-mini-action" title={t('editor.bookOverview')} aria-label={t('editor.bookOverview')} onClick={protectNavigation}><AppIcon name="arrowLeft"/></Link>
+      <Link href={'/books/'+bookId+'#book-outline'} className="studio-mini-action" title={locale==='fr'?'Sommaire global':'Book outline'} aria-label={locale==='fr'?'Sommaire global':'Book outline'} onClick={protectNavigation}><AppIcon name="manuscript"/></Link>
+      <Link href={'/search?bookId='+bookId} className="studio-mini-action" title={locale==='fr'?'Rechercher dans ce livre':'Search this book'} aria-label={locale==='fr'?'Rechercher dans ce livre':'Search this book'} onClick={protectNavigation}><AppIcon name="search"/></Link>
+     </div>
+     <div className="studio-book-title" title={bookTitle}>{bookTitle}</div>
     </div>
     <div className="studio-outline-tabs" role="group"
       aria-label={locale==='fr'?'Choisir la navigation latérale':'Choose sidebar navigation'}>
@@ -439,7 +443,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
       <ChapterSectionOutline editor={editor} onJump={jumpToSection}
         bookId={bookId} onNavigate={protectNavigation}/>}
 
-    <div className="sidebar-footer">{t('editor.sidebarNote')}</div>
+    <div className="sidebar-footer studio-compact-footer" title={t('editor.sidebarNote')}>{t('editor.sidebarNote')}</div>
   </aside>
   <main className="studio-center">
     <div className="studio-topbar">
@@ -483,14 +487,15 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         ]}/>
       </div>
     </div>
-    <EditorRibbon editor={editor} canEdit={canEdit}/>
+    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(state==='saved'&&!recovery&&!pendingRef.current&&!savingRef.current)setPaged(true);else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview'});},onEdit:()=>setPaged(false),focus,onFocus:()=>setFocus(v=>!v),left:mobileNav||leftPanel,onLeft:toggleLeftPanel,right:compact?mobilePanel:rightPanel,onRight:toggleEditorialPanel}}/>
     {recovery&&<div role="alert" className="editor-warning">{t('editor.draftRecovery')}
       <button onClick={()=>{try{editor?.commands.setContent(JSON.parse(recovery) as any);setRecovery(null);}catch{setErrorDetail(t('editor.draftUnreadable'));}}}>{t('editor.draftRestore')}</button>
       <button onClick={()=>{setRecovery(null);try{localStorage.removeItem(draftKey)}catch{}}}>{t('editor.draftIgnore')}</button>
     </div>}
     {(state==='conflict'||state==='error'||state==='offline')&&<div className="editor-warning" role="alert">{errorDetail}</div>}
-    <div className="editor-scroll"><article className="editor-sheet"><span className="chapter-label">{t('editor.chapterTitle')}</span><h1>{chapterTitle}</h1><div className="editor-rule"/><EditorContent editor={editor} className="prose-editor"/></article></div>
-    <div className="editor-status"><span>{t('editor.wordCount',{count:wordCount.toLocaleString(locale==='fr'?'fr-FR':'en-US')})}</span><span>{t('editor.revision',{count:currentRevision})}</span><span>{t('editor.autosave')}</span></div>
+    {paged&&<ChapterPagePreview bookId={bookId} chapterId={chapterId} revision={currentRevision} onCount={setPageCount} onClose={()=>setPaged(false)}/>}
+    <div className="editor-scroll" hidden={paged}><article className="editor-sheet"><span className="chapter-label">{t('editor.chapterTitle')}</span><h1>{chapterTitle}</h1><div className="editor-rule"/><EditorContent editor={editor} className="prose-editor"/></article></div>
+    <div className="editor-status"><span>{t('editor.wordCount',{count:wordCount.toLocaleString(locale==='fr'?'fr-FR':'en-US')})}</span><span>{t('editor.revision',{count:currentRevision})}</span>{pageCount!==null&&<span>{pageCount} {locale==='fr'?'pages PDF':'PDF pages'}</span>}<span>{t('editor.autosave')}</span></div>
   </main>
   {compact&&mobilePanel&&<button type="button" className="studio-insights-backdrop" aria-label={t('editor.panelClose')} onClick={()=>setMobilePanel(false)}/>}
   {((compact===false&&rightPanel)||(compact===true&&mobilePanel))&&<aside id="studio-editorial-insights"
@@ -514,10 +519,10 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         'Repères calculés sur ce chapitre, dans votre navigateur. Aucune transmission à un service IA ; les suggestions automatiques restent à venir.':
         'Indicators are calculated on this chapter in your browser. Nothing is sent to an AI service; automatic suggestions are not yet available.'}</p>
     </section>
-    <div className="insight-card"><span className="eyebrow">{t('editor.yourWriting')}</span><h3>{t('editor.ideas')}</h3><p>{t('editor.editorialCopy')}</p></div>
+    <details className="studio-insights-help"><summary><AppIcon name="info" size={15}/>{t('editor.yourWriting')}</summary><p>{t('editor.editorialCopy')}</p></details>
     <ChapterComments bookId={bookId} chapterId={chapterId} revision={currentRevision} saveState={state} canEdit={canEdit}/>
-    <div className="insight-card pale"><span className="eyebrow">{t('editor.next')}</span><p>✧ {t('editor.style')}</p><p>✧ {t('editor.suggestions')}</p><p>✧ {t('editor.bibliography')}</p></div>
-    <div className="insights-footer">{t('editor.respects')}</div>
+    <details className="studio-insights-help"><summary><AppIcon name="sparkles" size={15}/>{t('editor.next')}</summary><p>{t('editor.style')} · {t('editor.suggestions')} · {t('editor.bibliography')}</p></details>
+    <div className="insights-footer studio-compact-footer" title={t('editor.respects')}>{t('editor.respects')}</div>
   </aside>}
   <ShortcutsHelp/>
  </div>;

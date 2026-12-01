@@ -179,6 +179,7 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
 }
 
 function writeBlocks(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,string>) {
+  if(node.type==='pageBreak'){doc.addPage();return;}
   if(node.type==='table'){writeTable(doc,node,fontCache);return;}
   if(node.type==='paragraph'){
     richLine(doc,node,{font:'regular',size:11.5,color:'#20252D',gap:10},fontCache);
@@ -209,10 +210,12 @@ function writeBlocks(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,strin
  * Generate a printable PDF for a verified immutable snapshot only.
  * Contents are private and never written to temporary/public files.
  */
-export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]):Promise<Uint8Array> {
+export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[],options?:{chapterPreview?:boolean;onPageCount?:(pages:number)=>void}):Promise<Uint8Array> {
   if(!chapters.length || chapters.length>500)throw new Error('EXPORT_EMPTY');
   const doc=new PDFDocument({size:'A4',margin:65,bufferPages:false,
     info:{Title:bookTitle,Author:'BookStudio AI by DTSC',Subject:'Version du manuscrit'}});
+  let pageCount=1;
+  doc.on('pageAdded',()=>{pageCount++;});
   registerUnicodeFonts(doc);
   const fontCache=new Map<string,string>();
   const chunks:Buffer[]=[];
@@ -227,6 +230,7 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
     doc.on('end',()=>resolve(new Uint8Array(Buffer.concat(chunks))));
   });
   try{
+    if(!options?.chapterPreview){
     richLine(doc,{type:'text',text:bookTitle},{font:'bold',size:27,color:'#142C39',gap:20},fontCache);
     richLine(doc,{type:'text',text:'BOOKSTUDIO AI BY DTSC · ÉDITION DE LECTURE'},{font:'regular',size:9,color:'#678079',gap:10},fontCache);
     const hasParts=chapters.some(chapter=>Boolean(chapter.partTitle));
@@ -245,6 +249,7 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
       }
       doc.addPage();
     }else doc.moveDown(3);
+    }
     let nextNote=1;
     for(let index=0;index<chapters.length;index++){
       const chapter=chapters[index];
@@ -267,7 +272,7 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
       }
     }
     doc.end();
-    return await done;
+    const result=await done;options?.onPageCount?.(pageCount);return result;
   }catch(err){
     doc.destroy();
     // Avoid an unhandled rejection from PDFKit's async event if generation fails.

@@ -100,6 +100,7 @@ function paragraphs(node:Node,links:Map<string,string>):string {
   }
   if(node.type==='blockquote')return paragraph(runs(node,links),'Quote');
   if(node.type==='codeBlock')return paragraph(runs(node,links),'Code');
+  if(node.type==='pageBreak')return paragraph('<w:r><w:br w:type="page"/></w:r>');
   if(node.type==='horizontalRule')return paragraph('<w:r><w:t>――――――――――</w:t></w:r>');
   if(node.type==='bulletList'||node.type==='orderedList'){
     const ordered=node.type==='orderedList';
@@ -250,6 +251,7 @@ function markdownBlocks(node:Node):string[] {
   if(node.type==='codeBlock')return ['\x60\x60\x60\n'+(node.content??[]).map(n=>n.text??'').join('')+'\n\x60\x60\x60'];
   if(node.type==='bulletList'||node.type==='orderedList')return (node.content??[]).map((n,i)=>
     (node.type==='bulletList'?'- ':(i+1)+'. ')+markdownInline(n));
+  if(node.type==='pageBreak')return ['<div style="break-after:page;page-break-after:always"></div>'];
   if(node.type==='horizontalRule')return ['---'];
   return (node.content??[]).flatMap(markdownBlocks);
 }

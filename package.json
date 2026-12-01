@@ -58,6 +58,6 @@
     "typography:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/paragraph-layout-extension.test.mjs",
     "science:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/scientific-mark-extensions.test.mjs",
     "fonts:prepare": "node tools/prepare-pdf-fonts.mjs",
-    "notes:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editorial-note-extension.test.mjs"
+    "notes:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editorial-note-extension.test.mjs lib/page-break-extension.test.mjs"
   }
 }

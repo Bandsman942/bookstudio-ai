@@ -51,9 +51,10 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
     if (depth > 25 || ++nodes > 20000) throw new Error('DOCUMENT_TOO_COMPLEX');
     if (typeof n !== 'object' || n === null || Array.isArray(n)) throw new Error('DOCUMENT_INVALID');
     const item = n as Record<string, unknown>;
-    const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','editorialNote']);
+    const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','editorialNote','pageBreak']);
     if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
+    if(item.type==='pageBreak'&&(parent!=='doc'||depth!==1||Object.keys(item).some(k=>k!=='type')))throw new Error('DOCUMENT_PAGE_BREAK_INVALID');
     if(item.type==='editorialNote'){
       if(!editorialNoteLocation(ancestors)||item.content!==undefined||item.text!==undefined||item.marks!==undefined||
          Object.keys(item).some(k=>!['type','attrs'].includes(k)))throw new Error('DOCUMENT_NOTE_INVALID');

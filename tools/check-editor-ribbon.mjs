@@ -15,7 +15,7 @@ for(const marker of [
   'toggleCodeBlock','toggleBlockquote','setHorizontalRule','setHardBreak',
   'unsetAllMarks','setLink','unsetLink','safeExternalHref'
 ])assert.ok(ribbon.includes(marker),'Missing accessible ribbon contract: '+marker);
-assert.ok(studio.includes('<EditorRibbon editor={editor} canEdit={canEdit}/>'));
+assert.ok(studio.includes('<EditorRibbon editor={editor} canEdit={canEdit} view='));
 assert.ok(!studio.includes('className="toolbar"'),'Old scattered toolbar still mounted');
 assert.ok(studio.includes('autolink:false')&&studio.includes('linkOnPaste:false'),
   'Safe links must only be inserted by an explicit command');
