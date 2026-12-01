@@ -173,3 +173,7 @@ E2E propriétaire BON, CI #292 SUCCESS au SHA `2f697b69e13fdf61573f1f0ce095f4fc7
 ## Candidate v0.44.0-alpha — tableaux éditoriaux
 
 Aucune migration ni nouveau secret. La validation des chapitres accepte désormais des nœuds table/tableRow/tableCell/tableHeader au niveau racine ; les limites 2 MiB/20000 nœuds et ACL restent en vigueur. 100 lignes, 20 colonnes, 1000 slots par tableau et 4000 par chapitre. Préflight PDF 422 EXPORT_TABLE_LAYOUT_UNSUPPORTED si cellule trop étroite ou groupe rowspan indivisible trop grand. Ne pas loguer la prose, les titres ou URL. Le rollback vers v0.43 ne sait pas lire les tables : conserver snapshots et révisions, interdire toute édition par l'ancien lecteur et restaurer une version compatible avant réouverture. E2E réel Word/PDF/mobile et CI au SHA final, snapshot Neon avant fusion, production main-only, Preview OFF, contrôles health/version et journal. ClamAV reste OFF.
+
+## Production vérifiée v0.44.0-alpha
+
+E2E propriétaire BON ; CI #305 SUCCESS (144 Node, 37 Python) au SHA `7761d4df2c9cb0de9574e30187d7ca412c712fa5` ; snapshot Neon `snap-square-bird-bfru25c7` avant fusion ; PR #204 main `e6648f9a1563518ab4eb0bf15c07ac5cadf249a8` ; Vercel `dpl_5oDKKn39kbJA363RHnJEXXMqsFzU` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF.
