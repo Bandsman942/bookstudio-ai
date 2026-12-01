@@ -181,3 +181,11 @@ E2E propriétaire BON ; CI #305 SUCCESS (144 Node, 37 Python) au SHA `7761d4df2c
 ## Candidate v0.45.0-alpha — typographie de paragraphes
 
 Attributs JSON bornés textAlign, firstLineIndent, lineSpacing ; null conserve les défauts. Seuls les paragraphes/titres racine acceptent des valeurs non nulles. Refus 400 DOCUMENT_TYPOGRAPHY_INVALID, sans écrasement de révision. Pas de migration, variable ou secret. DOCX natif, PDF espacement calculé, Markdown HTML. Ancien client peut supprimer les attributs inconnus ; ne pas autoriser l'édition pendant rollback vers v0.44. Sauvegarde Neon préalable et CI dernier SHA, E2E propriétaire BON, Vercel production main-only et verrou/Preview OFF, santé/version/runtime et journal. ClamAV OFF.
+
+## Production vérifiée v0.45.0-alpha
+
+E2E propriétaire BON ; CI #314 SUCCESS (150 Node, 37 Python) au SHA `a1f65a5470704b9d47c29093c744236f675c24a1` ; snapshot Neon `snap-tiny-glade-bfhhq9bc` avant fusion ; PR #205 main `aa053a072e6bea2108687689fbe123865fb8e600` ; Vercel `dpl_4R4sh5tviUZaztyB7oAqE5XKhdR3` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF.
+
+## Candidate v0.46.0-alpha — marques scientifiques
+
+Pas de migration ni nouveau secret. Les marques JSON éditoriales sont bornées et validées ; erreur DOCUMENT_SCIENTIFIC_MARK_INVALID (400). PDF refuse les blocs surdimensionnés et groupes de cellules non paginables sans export partiel. Ancien lecteur incompatible avec les nouvelles marques ; interdire écriture sur version ancienne, conserver les révisions et rétablir un lecteur compatible. CI finale, E2E propriétaire, sauvegarde Neon, main-only, Preview OFF, contrôle health/version/runtime et journal requis. ClamAV OFF.

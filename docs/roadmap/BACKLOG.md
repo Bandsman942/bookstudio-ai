@@ -247,3 +247,11 @@ E2E propriétaire BON ; CI #305 SUCCESS (144 Node, 37 Python) au SHA `7761d4df2c
 ## Candidate v0.45.0-alpha — BS-033a #74 / PR #205
 
 Alignement, retrait première ligne et interligne du bloc racine actif, reset, garde de transaction, validation serveur et exports DOCX/PDF/Markdown. Aucune migration. Tests de domaine, ProseMirror, export, HTTP E2E et recette propriétaire requise. #74 reste ouvert pour couleurs/surlignage, exposants/indices, styles académiques, notes, citations et sommaire détaillé. ClamAV OFF.
+
+## Livraison vérifiée v0.45.0-alpha
+
+E2E propriétaire BON ; CI #314 SUCCESS (150 Node, 37 Python) au SHA `a1f65a5470704b9d47c29093c744236f675c24a1` ; snapshot Neon `snap-tiny-glade-bfhhq9bc` avant fusion ; PR #205 main `aa053a072e6bea2108687689fbe123865fb8e600` ; Vercel `dpl_4R4sh5tviUZaztyB7oAqE5XKhdR3` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF. Prochaine tranche BS-033b #74 : marques scientifiques.
+
+## Candidate v0.46.0-alpha — BS-033b #74 / PR #207
+
+Marques scientifiques, palette de symboles, validation serveur, persistance, exports et tests. #74 reste ouvert pour styles académiques, notes et citations ; #73 reste ouvert pour les limitations de tableaux. IA externe et ClamAV OFF.
