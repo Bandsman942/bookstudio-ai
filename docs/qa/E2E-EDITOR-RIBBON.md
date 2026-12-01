@@ -31,3 +31,6 @@ Vérifier le sélecteur de taille en points dans Police, les états Style/Mixte/
 
 ## Complément v0.50
 Vérifier sélecteur de famille à côté de la taille, FR/EN, état Mixte, retour à la police du style, clavier, mobile, clair/sombre et absence de modification de taille. Recette : docs/qa/E2E-FONT-FAMILY-0.50.0.md.
+
+## Complément v0.51
+Sélectionner un mot dans un en-tête ou une cellule : taille et famille actives ; sélection de cellules entières inactive. Tester réinitialisations, fusion/scission, thème clair/sombre, mobile et exports. Recette : docs/qa/E2E-TABLE-TYPOGRAPHY-0.51.0.md.

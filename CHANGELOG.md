@@ -4,7 +4,11 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.50.0] — candidate privée, non déployée
+## [0.51.0] — candidate privée, non déployée
+- BS-033g #223 : tailles 8–36 pt et familles IBM Plex Sans/Noto Sans dans les paragraphes des cellules et en-têtes de tableaux racine ; même garde client/serveur, sélection textuelle unique et retour indépendant au style.
+- PDF : calcul de hauteur par ligne à partir des tailles et décalages d'indices/exposants, répartition des hauteurs des cellules fusionnées, rejet explicite des groupes trop hauts. Word et Markdown conservent les marques. Tests domaine, ProseMirror (fusion/scission), exports et HTTP. Aucun changement API, dépendance ou migration.
+
+## [0.50.0] — alpha privée livrée le 1er décembre 2026 (PR #221, CI #352)
 - BS-033f #220 : familles IBM Plex Sans et Noto Sans, sélection textuelle root, état Mixte et retour à la police du style, sans retirer taille ni autres marques. Polices locales OFL, marque fermée, Word w:rFonts, Markdown HTML et PDF avec polices embarquées et fallback Unicode vérifié. Pas de police personnalisée, sélection multibloc ou garantie de rendu Word sans police installée. Aucun changement API, migration ou dépendance.
 
 ## [0.49.0] — alpha privée livrée le 1er décembre 2026 (PR #217, CI #347)

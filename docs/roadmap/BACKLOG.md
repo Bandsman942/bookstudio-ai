@@ -278,3 +278,6 @@ Panneaux compacts, priorité chapitres/sections, Affichage, aperçu PDF chapitre
 
 ## v0.49 livrée, v0.50 candidate (#220)
 v0.49 production vérifiée (PR #217, CI #347, E2E BON, snapshot Neon snap-cool-cloud-bflqbx7y, main 5500db74, Vercel READY, health/version 200). #216/#218 livrées ; #74 reste ouvert. BS-033f #220 : familles de polices contrôlées IBM Plex Sans/Noto Sans, tests et documentation. Pas de police personnalisée ni de pagination éditable. Aucun déploiement avant E2E propriétaire.
+
+## v0.50 livrée, v0.51 candidate (#223)
+v0.50 production vérifiée (PR #221, CI #352, E2E BON, snapshot Neon snap-old-field-bfz4jkqg, main fe0455a1, READY, health/version 200). #220 livrée. #73/#74 restent ouverts. BS-033g : tailles et familles dans cellules et en-têtes, géométrie des lignes PDF, exports et tests de conservation. Pas de migration, aucune activation IA/ClamAV. Recette avant publication.
