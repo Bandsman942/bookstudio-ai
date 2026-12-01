@@ -1,6 +1,7 @@
 import {prisma} from '@bookstudio/database';
 import {activeUser} from '@/lib/auth';
 import {errorResponse} from '@/lib/security';
+import {assertValidDocument,numberEditorialNotes} from '@bookstudio/domain';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -23,14 +24,16 @@ export async function GET(_req:Request,{params}:Ctx){
          }}}}},
      select:{id:true,title:true,revisionSeq:true,
        revisions:{orderBy:{sequence:'desc'},take:1,
-         select:{sequence:true,text:true,createdAt:true}}
+         select:{sequence:true,text:true,createdAt:true,content:true}}
      }
    });
    if(!chapter)return errorResponse('NOT_FOUND',404);
    const last=chapter.revisions[0];
    if(!last)return errorResponse('EDITION_SOURCE_INVALID',409);
+   assertValidDocument(last.content);
+   const notes=numberEditorialNotes(last.content).notes;
    return Response.json({chapter:{id:chapter.id,title:chapter.title,
-     revision:last.sequence,text:last.text,recordedAt:last.createdAt
+     revision:last.sequence,text:last.text,recordedAt:last.createdAt,notes
    }},{headers});
  }catch{return errorResponse('EDITION_READ_UNAVAILABLE',503);}
 }

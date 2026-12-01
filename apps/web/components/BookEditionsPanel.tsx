@@ -9,7 +9,7 @@ type Edition={id:string;number:number;language:string;chapterCount:number;isCurr
 type EditionList={editions:Edition[];currentEditionId:string|null;expectedUpdatedAt:string};
 type Chapter={id:string;title:string;revisionSeq:number;position:number};
 type EditionDetail={edition:{id:string;number:number;language:string;chapters:Chapter[]}};
-type Preview={chapter:{id:string;title:string;revision:number;text:string;recordedAt:string}};
+type Preview={chapter:{id:string;title:string;revision:number;text:string;recordedAt:string;notes?:{number:number;kind:'note'|'citation';body:string}[]}};
 type Props={bookId:string;editable:boolean};
 
 export default function BookEditionsPanel({bookId,editable}:Props){
@@ -193,6 +193,7 @@ export default function BookEditionsPanel({bookId,editable}:Props){
            {preview?<><h3>{preview.title}</h3>
              <p className="source-note">{fr?'Révision enregistrée':'Saved revision'} {preview.revision}</p>
              <pre>{preview.text|| (fr?'Ce chapitre était vide.':'This chapter was empty.')}</pre>
+             {!!preview.notes?.length&&<><h4>{fr?'Notes du chapitre':'Chapter notes'}</h4><ol className="editorial-note-history">{preview.notes.map(note=><li key={note.number}>{note.kind==='citation'?'Citation: ':''}{note.body}</li>)}</ol></>}
            </>:<p className="source-note">{fr?
              'Choisissez un chapitre pour afficher sa dernière version enregistrée.':
              'Select a chapter to read its latest saved version.'}</p>}
