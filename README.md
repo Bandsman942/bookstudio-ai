@@ -6,7 +6,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 - **v0.51.0-alpha candidate, non déployée** : tailles et familles de polices dans les cellules et en-têtes de tableaux, géométrie PDF adaptée. [Fiche](docs/releases/v0.51.0.md) · [Recette](docs/qa/E2E-TABLE-TYPOGRAPHY-0.51.0.md).
 
-- **v0.50.0-alpha livrée le 1er décembre 2026** : familles de polices IBM Plex Sans et Noto Sans dans le ruban, validation et exports. [Fiche](docs/releases/v0.50.0.md) · [Recette](docs/qa/E2E-FONT-FAMILY-0.50.0.md).
+- **v0.50.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.50.0-alpha.md)) : familles de polices IBM Plex Sans et Noto Sans dans le ruban, validation et exports. [Fiche](docs/releases/v0.50.0.md) · [Recette](docs/qa/E2E-FONT-FAMILY-0.50.0.md).
 
 - **v0.49.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.49.0-alpha.md)) : tailles de caractères explicites (8–36 pt), Studio compact, Affichage, aperçu PDF A4 avec nombre de pages et sauts de page, validation et exports Word/PDF/Markdown. [Fiche](docs/releases/v0.49.0.md) · [Recette](docs/qa/E2E-FONT-SIZE-0.49.0.md).
 
