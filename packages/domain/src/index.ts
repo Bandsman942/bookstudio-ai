@@ -1,6 +1,6 @@
 import {editorialNote,editorialNoteLocation,MAX_EDITORIAL_NOTES} from './editorial-notes.ts';
 export * from './editorial-notes.ts';
-import {SCIENTIFIC_MARKS,scientificStyle,type ScientificMarkName} from './scientific-marks.ts';
+import {SCIENTIFIC_MARKS,scientificStyle,editorialFontLocation,type ScientificMarkName} from './scientific-marks.ts';
 export * from './scientific-marks.ts';
 import {paragraphLayout} from './paragraph-layout.ts';
 export * from './paragraph-layout.ts';
@@ -90,9 +90,8 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
         if (!mark || typeof mark !== 'object' || !['bold','italic','code','strike','underline','link',...SCIENTIFIC_MARKS].includes((mark as {type?:string}).type ?? '')) throw new Error('DOCUMENT_UNSUPPORTED_MARK');
         const itemMark=mark as {type:string;attrs?:Record<string,unknown>};
         if(SCIENTIFIC_MARKS.includes(itemMark.type as ScientificMarkName)&&(item.type!=='text'||!['paragraph','heading'].includes(parent??'')))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
-        // Initial font-size support is restricted to root paragraphs/headings.
-        // Table row metrics and nested block exports must not silently clip large text.
-        if((itemMark.type==='editorialFontSize'||itemMark.type==='editorialFontFamily')&&depth!==2)throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
+        // Exact supported inline paths; a malformed nested structure is not a root block.
+        if((itemMark.type==='editorialFontSize'||itemMark.type==='editorialFontFamily')&&!editorialFontLocation(ancestors))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
         if(itemMark.type==='link'){
           const attrs=itemMark.attrs;
           if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||safeExternalHref(attrs.href)===null ||

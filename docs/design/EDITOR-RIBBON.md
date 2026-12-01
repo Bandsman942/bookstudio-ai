@@ -39,3 +39,6 @@ Onglet Affichage avec icônes SVG pour modes continu/paginé, concentration, pan
 
 ## v0.50 — Familles de polices
 Sélecteur natif FR/EN à côté de la taille, deux familles OFL existantes, polices web latines locales, marque éditorialFontFamily validée et transaction unique, état Mixte et retour au style. Le navigateur peut substituer des glyphes non couverts. La taille reste indépendante ; pas de police personnalisée ou de changement global des styles.
+
+## v0.51 — Typographie des tableaux
+Les sélecteurs existants partagent désormais editorialFontLocation avec le serveur : paragraphes/titres racine et paragraphes de cellules/en-têtes de tableaux racine. Une sélection textuelle dans un seul paragraphe, hors code et note atomique, est nécessaire. La commande valide la transaction avant dispatch. Le garde tableau conserve ses limites et sa validation à chaque changement de grille.

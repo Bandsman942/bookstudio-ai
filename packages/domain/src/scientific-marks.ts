@@ -12,6 +12,13 @@ export type EditorialFontFamily=keyof typeof EDITORIAL_FONT_FAMILIES;
 export function isEditorialFontFamily(value:unknown):value is EditorialFontFamily{
  return typeof value==='string'&&Object.hasOwn(EDITORIAL_FONT_FAMILIES,value);
 }
+/** Exact root paragraph/heading or root-table cell paragraph path. */
+export function editorialFontLocation(path:readonly string[]):boolean{
+ return path[0]==='doc'&&(
+  (path.length===2&&['paragraph','heading'].includes(path[1]))||
+  (path.length===5&&path[1]==='table'&&path[2]==='tableRow'&&
+   ['tableCell','tableHeader'].includes(path[3])&&path[4]==='paragraph'));
+}
 export type ScientificMarkName='editorialColor'|'editorialHighlight'|'superscript'|'subscript'|'editorialFontSize'|'editorialFontFamily';
 export const SCIENTIFIC_MARKS=['editorialColor','editorialHighlight','superscript','subscript','editorialFontSize','editorialFontFamily'] as const;
 type MarkLike={type?:string;attrs?:Record<string,unknown>};

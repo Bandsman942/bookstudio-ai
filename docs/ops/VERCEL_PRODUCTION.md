@@ -215,3 +215,6 @@ Nouvelle route GET privée PDF A4 avec révision explicite, aucun stockage de fi
 
 ## Candidate v0.50 — familles de polices
 Aucune migration, variable, nouvelle dépendance ou route. CSS Fontsource locale, fichiers WOFF Noto supplémentaires provenant de la dépendance existante et tracés par le glob existant. Fallback Unicode par famille/style/grapheme ; surveiller EXPORT_FONT_UNAVAILABLE, EXPORT_UNSUPPORTED_GLYPHS et latence PDF. Ancien code v0.49 ne reconnaît pas editorialFontFamily : interdire l'édition concernée en rollback. CI au SHA final, recette BON, snapshot Neon, main-only, Preview OFF, contrôles health/version. ClamAV et IA externe OFF.
+
+## Candidate v0.51 — typographie tableaux
+Aucune migration, route, dépendance, variable ou secret. Le moteur PDF mesure les hauteurs avant placement des groupes de lignes ; surveiller EXPORT_TABLE_LAYOUT_UNSUPPORTED et latence PDF sur grands tableaux. Ne pas éditer avec v0.50 ou antérieure les révisions contenant des tailles/familles dans les cellules. Conserver sauvegardes et snapshots. Gate CI au SHA final, recette propriétaire BON, snapshot Neon, main-only, Preview OFF, sondes et journal. ClamAV et IA externe OFF.

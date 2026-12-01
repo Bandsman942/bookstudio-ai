@@ -1939,6 +1939,7 @@ const scBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{ti
 assert.equal(scBook.status,201);
 const scBase='/api/v1/books/'+scBook.data.book.id,scChapter=scBase+'/chapters/'+scBook.data.book.chapterId;
 const scDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'CO'},{type:'text',text:'2',marks:[{type:'subscript'},{type:'editorialColor',attrs:{color:'blue'}},{type:'editorialHighlight',attrs:{color:'yellow'}}]},{type:'text',text:' α ≤ β ',marks:[{type:'editorialFontSize',attrs:{pt:22}},{type:'editorialFontFamily',attrs:{family:'noto'}}]},{type:'text',text:'3',marks:[{type:'superscript'}]}]}]};
+scDoc.content.push({type:'table',content:[{type:'tableRow',content:[{type:'tableHeader',content:[{type:'paragraph',content:[{type:'text',text:'Cellule 36',marks:[{type:'editorialFontSize',attrs:{pt:36}},{type:'editorialFontFamily',attrs:{family:'noto'}}]}]}]}]}]});
 assert.equal((await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:scDoc}})).status,200);
 assert.deepEqual((await request(scChapter,{cookie:author})).data.chapter.content,scDoc);
 const scBad=structuredClone(scDoc);scBad.content[0].content[1].marks.push({type:'superscript'});
@@ -1955,7 +1956,7 @@ const scSnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body
 assert.equal(scSnap.status,201);
 const scExport=scBase+'/snapshots/'+scSnap.data.snapshot.id+'/export';
 const scMd=await fetch(base+scExport+'?format=md',{headers:{Cookie:author}});assert.equal(scMd.status,200);
-const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt')&&scFrozen.includes('font-family:Noto Sans'));
+const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt')&&scFrozen.includes('font-family:Noto Sans')&&scFrozen.includes('font-size:36pt'));
 for(const format of ['docx','pdf']){
  const file=await fetch(base+scExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
  const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
