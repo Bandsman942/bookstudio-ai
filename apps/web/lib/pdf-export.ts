@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths} from '@bookstudio/domain';
+import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
@@ -20,6 +20,7 @@ function segments(node:Node):TextSegment[]{
 function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
   font:FontStyle;size:number;color:string;gap:number;indent?:number;prefix?:string
 },fontCache:Map<string,string>){
+  const layout=paragraphLayout(node.attrs);
   const spans=segments(node).filter(span=>span.text.length>0);
   if(opts.prefix)spans.unshift({text:opts.prefix,marks:[]});
   if(!spans.length)spans.push({text:' ',marks:[]});
@@ -38,9 +39,10 @@ function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
     doc.font(span.font).fontSize(opts.size).fillColor(span.href?'#156AB6':opts.color);
     doc.text(span.text,{
       continued:i<fragments.length-1,
-      lineGap:3,
+      align:layout.textAlign??'left',
+      lineGap:layout.lineSpacing===null?3:Math.max(0,doc.currentLineHeight(true)*(layout.lineSpacing-1)),
       paragraphGap:i===fragments.length-1?opts.gap:0,
-      indent:i===0?(opts.indent??0):0,
+      indent:i===0?(layout.firstLineIndent??opts.indent??0):0,
       underline:span.flags.has('underline')||Boolean(span.href),
       strike:span.flags.has('strike'),
       link:span.href

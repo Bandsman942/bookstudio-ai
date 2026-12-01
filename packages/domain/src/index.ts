@@ -1,3 +1,5 @@
+import {paragraphLayout} from './paragraph-layout.ts';
+export * from './paragraph-layout.ts';
 import {planTableGrid} from './table-contract.ts';
 export {planTableGrid, TABLE_LIMITS, tableColumnWidths} from './table-contract.ts';
 export type {TableGrid,TableAnchor} from './table-contract.ts';
@@ -48,6 +50,9 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
     const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule']);
     if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
+    const layout=paragraphLayout(item.attrs);
+    if(Object.values(layout).some(v=>v!==null)&&
+       (parent!=='doc'||!['paragraph','heading'].includes(item.type)))throw new Error('DOCUMENT_TYPOGRAPHY_INVALID');
     if(item.type==='table'){
       if(parent!=='doc')throw new Error('DOCUMENT_TABLE_INVALID');
       const grid=planTableGrid(item);
