@@ -1,11 +1,11 @@
 import PDFDocument from 'pdfkit';
-import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout} from '@bookstudio/domain';
+import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,scientificStyle} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
 
 type Node = {type?:string;text?:string;attrs?:{level?:number};
-  marks?:Array<{type?:string;attrs?:{href?:string}}> ;content?:Node[]};
+  marks?:Array<{type?:string;attrs?:{href?:string;color?:string}}> ;content?:Node[]};
 function plain(node:Node):string {
   if(node.type==='text')return node.text??'';
   if(node.type==='hardBreak')return '\n';
@@ -22,6 +22,9 @@ function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
 },fontCache:Map<string,string>){
   const layout=paragraphLayout(node.attrs);
   const spans=segments(node).filter(span=>span.text.length>0);
+  if(spans.some(span=>{const s=scientificStyle(span.marks);return s.color||s.highlight||s.script;})){
+    writeScientificLine(doc,spans,layout,opts,fontCache);return;
+  }
   if(opts.prefix)spans.unshift({text:opts.prefix,marks:[]});
   if(!spans.length)spans.push({text:' ',marks:[]});
   const fragments:{text:string;font:string;href:string|null;flags:Set<string>}[]=[];
@@ -50,41 +53,80 @@ function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
   }
 }
 
-type TableFragment={text:string;font:string;href:string|null;underline:boolean;strike:boolean;width:number};
+type TableFragment={text:string;font:string;href:string|null;underline:boolean;strike:boolean;width:number;color:string;highlight:string|null;size:number;shift:number};
 const tableSegmenter=new Intl.Segmenter('und',{granularity:'grapheme'});
-function tableCellLines(doc:PDFKit.PDFDocument,cell:Node,width:number,header:boolean,cache:Map<string,string>):TableFragment[][] {
-  const lines:TableFragment[][]=[];
-  const size=9,usable=width-10;
-  if(usable<8)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
-  for(const paragraph of cell.content??[]){
-    let line:TableFragment[]=[],used=0;
-    const flush=()=>{lines.push(line);line=[];used=0;};
-    for(const span of segments(paragraph)){
-      const flags=new Set((span.marks??[]).map(m=>m.type));
-      const bold=header||flags.has('bold'),italic=flags.has('italic');
-      const style:FontStyle=bold&&italic?'boldItalic':bold?'bold':italic?'italic':'regular';
-      const raw=span.marks?.find(m=>m.type==='link')?.attrs?.href;
-      const href=raw?safeExternalHref(raw):null;
-      for(const run of unicodeRuns(doc,span.text,style,cache as Map<string,any>)){
-        doc.font(run.font).fontSize(size);
-        for(const {segment} of tableSegmenter.segment(run.text)){
-          if(segment==='\n'||segment==='\r'||segment==='\r\n'){flush();continue;}
-          const text=segment==='\t'?'    ':segment;
-          const w=doc.widthOfString(text);
-          if(w>usable)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
-          if(used+w>usable&&line.length)flush();
-          const f={text,font:run.font,href,underline:flags.has('underline')||Boolean(href),strike:flags.has('strike'),width:w};
-          const last=line.at(-1);
-          if(last&&last.font===f.font&&last.href===f.href&&last.underline===f.underline&&last.strike===f.strike){
-            last.text+=f.text;last.width+=w;
-          }else line.push(f);
-          used+=w;
-          if(lines.length>1000)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
-        }
+function formatLines(doc:PDFKit.PDFDocument,spans:TextSegment[],firstWidth:number,width:number,
+  baseSize:number,baseFont:FontStyle,baseColor:string,cache:Map<string,string>):TableFragment[][]{
+  const lines:TableFragment[][]=[];let line:TableFragment[]=[],used=0;
+  const flush=()=>{lines.push(line);line=[];used=0;};
+  for(const span of spans){
+    const flags=new Set((span.marks??[]).map(m=>m.type));
+    const science=scientificStyle(span.marks);
+    const bold=baseFont==='bold'||baseFont==='boldItalic'||flags.has('bold');
+    const italic=baseFont==='italic'||baseFont==='boldItalic'||flags.has('italic');
+    const style:FontStyle=bold&&italic?'boldItalic':bold?'bold':italic?'italic':'regular';
+    const raw=span.marks?.find(m=>m.type==='link')?.attrs?.href;
+    const href=raw?safeExternalHref(raw):null;
+    const size=science.script?baseSize*.75:baseSize;
+    const shift=science.script==='superscript'?-baseSize*.25:science.script==='subscript'?baseSize*.24:0;
+    for(const run of unicodeRuns(doc,span.text,style,cache as Map<string,any>)){
+      doc.font(run.font).fontSize(size);
+      for(const {segment} of tableSegmenter.segment(run.text)){
+        if(segment==='\n'||segment==='\r'||segment==='\r\n'){flush();continue;}
+        const text=segment==='\t'?'    ':segment;
+        const w=doc.widthOfString(text);
+        let available=lines.length?width:firstWidth;
+        if(used+w>available&&line.length){flush();available=width;}
+        if(w>available)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
+        const f:TableFragment={text,font:run.font,href,underline:flags.has('underline')||Boolean(href),strike:flags.has('strike'),width:w,
+          color:science.color?'#'+science.color:href?'#156AB6':baseColor,highlight:science.highlight?'#'+science.highlight.hex:null,size,shift};
+        line.push(f);used+=w;
       }
     }
-    flush();
   }
+  flush();return lines;
+}
+function paintLine(doc:PDFKit.PDFDocument,line:TableFragment[],x:number,y:number,available:number,align:string,justify:boolean){
+  const used=line.reduce((n,f)=>n+f.width,0);
+  const spaces=justify?line.filter(f=>f.text===' ').length:0;
+  const extra=spaces?Math.max(0,available-used)/spaces:0;
+  let tx=x+(align==='center'?Math.max(0,available-used)/2:align==='right'?Math.max(0,available-used):0);
+  // Coalesce adjacent graphemes with identical styling, preserving explicit whitespace for justification.
+  const groups:TableFragment[]=[];
+  for(const f of line){
+    const last=groups.at(-1);
+    if(last&&!spaces&&last.font===f.font&&last.size===f.size&&last.shift===f.shift&&last.href===f.href&&last.color===f.color&&last.highlight===f.highlight&&last.underline===f.underline&&last.strike===f.strike){last.text+=f.text;last.width+=f.width;}
+    else groups.push({...f});
+  }
+  for(const f of groups){
+    const w=f.width+(f.text===' '?extra:0);
+    const yy=y+f.shift;
+    if(f.highlight)doc.save().rect(tx,yy,w, f.size*1.25).fill(f.highlight).restore();
+    doc.font(f.font).fontSize(f.size).fillColor(f.color);
+    doc.text(f.text,tx,yy,{lineBreak:false,underline:f.underline,strike:f.strike,link:f.href} as PDFKit.Mixins.TextOptions);
+    tx+=w;
+  }
+}
+function writeScientificLine(doc:PDFKit.PDFDocument,spans:TextSegment[],layout:ReturnType<typeof paragraphLayout>,
+  opts:{font:FontStyle;size:number;color:string;gap:number;indent?:number;prefix?:string},cache:Map<string,string>){
+  if(opts.prefix)spans=[{text:opts.prefix,marks:[]},...spans];
+  const left=doc.page.margins.left,full=doc.page.width-left-doc.page.margins.right;
+  const indent=layout.firstLineIndent??opts.indent??0;
+  const lines=formatLines(doc,spans,full-indent,full,opts.size,opts.font,opts.color,cache);
+  const height=opts.size*1.55*(layout.lineSpacing??1),align=layout.textAlign??'left';
+  for(const [i,line] of lines.entries()){
+    if(doc.y+height>doc.page.height-doc.page.margins.bottom-4)doc.addPage();
+    const top=doc.y,offset=i===0?indent:0;
+    paintLine(doc,line,left+offset,top+opts.size*.25,full-offset,align,align==='justify'&&i<lines.length-1);
+    doc.x=left;doc.y=top+height;
+  }
+  doc.y+=opts.gap;
+}
+function tableCellLines(doc:PDFKit.PDFDocument,cell:Node,width:number,header:boolean,cache:Map<string,string>):TableFragment[][] {
+  const usable=width-10;
+  if(usable<8)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
+  const lines=(cell.content??[]).flatMap(p=>formatLines(doc,segments(p),usable,usable,9,header?'bold':'regular','#20252D',cache));
+  if(lines.length>1000)throw new Error('EXPORT_TABLE_LAYOUT_UNSUPPORTED');
   return lines.length?lines:[[]];
 }
 function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
@@ -97,7 +139,7 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
     const cell=node.content![a.row].content![rowCells.indexOf(a)];
     const width=offsets[a.column+a.colSpan]-offsets[a.column];
     const lines=tableCellLines(doc,cell,width,a.header,cache);
-    return {a,width,lines,required:Math.max(26,lines.length*13+12)};
+    return {a,width,lines,required:Math.max(26,lines.length*16+12)};
   });
   for(const {a,required} of cells.filter(c=>c.a.rowSpan===1))height[a.row]=Math.max(height[a.row],required);
   for(const {a,required} of cells.filter(c=>c.a.rowSpan>1)){
@@ -120,14 +162,7 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
       doc.save();
       if(a.header)doc.rect(x,cy,width,h).fill('#E7EFF2');
       doc.rect(x,cy,width,h).lineWidth(.5).strokeColor('#A9B9C1').stroke();
-      for(const [i,line] of lines.entries()){
-        let tx=x+5;
-        for(const frag of line){
-          doc.font(frag.font).fontSize(9).fillColor(frag.href?'#156AB6':'#20252D');
-          doc.text(frag.text,tx,cy+5+i*13,{lineBreak:false,underline:frag.underline,strike:frag.strike,link:frag.href} as PDFKit.Mixins.TextOptions);
-          tx+=frag.width;
-        }
-      }
+      for(const [i,line] of lines.entries())paintLine(doc,line,x+5,cy+7+i*16,width-10,'left',false);
       doc.restore();
     }
     doc.x=left;doc.y=top+groupHeight;
