@@ -1,6 +1,7 @@
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import type PDFKit from 'pdfkit';
+import type {EditorialFontFamily} from '@bookstudio/domain';
 
 /** Resolve the installed font files as data, not as importable JS modules.
  * Next/Turbopack cannot bundle .woff as a server module. Vercel includes these
@@ -28,6 +29,9 @@ const fontFiles={
   'cyrillic-400':{pkg:'ibm-plex-sans',file:'ibm-plex-sans-cyrillic-400-normal.woff'},
   'cyrillic-ext-400':{pkg:'ibm-plex-sans',file:'ibm-plex-sans-cyrillic-ext-400-normal.woff'},
   'vietnamese-400':{pkg:'ibm-plex-sans',file:'ibm-plex-sans-vietnamese-400-normal.woff'},
+  'noto-latin-700':{pkg:'noto-sans',file:'noto-sans-latin-700-normal.woff'},
+  'noto-latin-400i':{pkg:'noto-sans',file:'noto-sans-latin-400-italic.woff'},
+  'noto-latin-700i':{pkg:'noto-sans',file:'noto-sans-latin-700-italic.woff'},
   'noto-latin-400':{pkg:'noto-sans',file:'noto-sans-latin-400-normal.woff'},
   'noto-latin-ext-400':{pkg:'noto-sans',file:'noto-sans-latin-ext-400-normal.woff'},
   'noto-symbols-400':{pkg:'noto-sans-symbols-2',file:'noto-sans-symbols-2-symbols-400-normal.woff'},
@@ -79,7 +83,9 @@ function canRender(doc:PDFKit.PDFDocument,fontName:FontName,grapheme:string){
  * '?' glyphs: missing characters cause an explicit failure instead.
  */
 export function unicodeRuns(doc:PDFKit.PDFDocument,text:string,style:FontStyle,
-  cache:Map<string,FontName>):UnicodeRun[]{
+  cache:Map<string,FontName>,family:EditorialFontFamily|null=null):UnicodeRun[]{
+  const preferred:Record<FontStyle,FontName>={regular:'noto-latin-400',bold:'noto-latin-700',italic:'noto-latin-400i',boldItalic:'noto-latin-700i'};
+  const candidates=family==='noto'?[preferred[style],'noto-latin-ext-400' as const,...fallbacks[style]]:fallbacks[style];
   const runs:UnicodeRun[]=[];
   for(const {segment} of segmenter.segment(text)){
     // Typography normalization: U+202F (French narrow no-break space) is
@@ -88,12 +94,12 @@ export function unicodeRuns(doc:PDFKit.PDFDocument,text:string,style:FontStyle,
     const shaped=segment==='\u202F'?'\u00A0':segment;
     let chosen:FontName|undefined;
     if([...shaped].every(c=>allowedControls.has(c.codePointAt(0)!))){
-      chosen=runs.at(-1)?.font??fallbacks[style][0];
+      chosen=runs.at(-1)?.font??candidates[0];
     }else{
-      const key=style+'|'+shaped;
+      const key=(family??'style')+'|'+style+'|'+shaped;
       chosen=cache.get(key);
       if(!chosen){
-        chosen=fallbacks[style].find(name=>canRender(doc,name,shaped));
+        chosen=candidates.find(name=>canRender(doc,name,shaped));
         if(!chosen)throw new UnsupportedPdfGlyph(shaped);
         cache.set(key,chosen);
       }

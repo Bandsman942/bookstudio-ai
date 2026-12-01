@@ -1798,3 +1798,9 @@ html[lang="fr"] .prose-editor .tiptap [data-editorial-page-break]::after{content
 
 .studio-paged .studio-structure-disclaimer{max-height:none}
 @media(min-width:901px){.studio.studio-focus:not(.studio-mobile-navigation-open)>.studio-sidebar{display:none}.studio.studio-focus:not(.studio-mobile-insights-open)>.studio-insights{display:none}}
+
+/* BS-033f #220: finite, locally served editorial font families. */
+.ribbon-font-selects{display:flex;align-items:center;gap:4px}.ribbon-font-family select{height:30px;width:128px;border:1px solid var(--line);border-radius:5px;background:var(--input-surface);color:var(--ink);font-size:12px;padding:3px 6px}.ribbon-font-family:has(select:disabled){opacity:.65}
+.prose-editor .tiptap [data-editorial-font-family="plex"]{font-family:"IBM Plex Sans",sans-serif}
+.prose-editor .tiptap [data-editorial-font-family="noto"]{font-family:"Noto Sans",sans-serif}
+@media(max-width:760px),(pointer:coarse){.ribbon-font-family select{min-height:44px}}
