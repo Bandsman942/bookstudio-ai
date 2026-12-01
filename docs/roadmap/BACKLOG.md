@@ -1,6 +1,6 @@
 # Backlog initial BookStudio AI
 
-> **Priorités actualisées au 1er décembre 2026 :** voir [Roadmap v1.1](ROADMAP-v1.1.md) et [issue de pilotage #201](https://github.com/Bandsman942/bookstudio-ai/issues/201). Cette feuille de route ordonne les lots restants ; le cahier des charges v1 demeure la référence. Les entrées ci-dessous conservent leur historique. Baseline du 1er décembre : v0.42.0-alpha ; état après livraison : v0.43.0-alpha (voir journal).
+> **Priorités actualisées au 1er décembre 2026 :** voir [Roadmap v1.1](ROADMAP-v1.1.md) et [issue de pilotage #201](https://github.com/Bandsman942/bookstudio-ai/issues/201). Cette feuille de route ordonne les lots restants ; le cahier des charges v1 demeure la référence. Les entrées ci-dessous conservent leur historique. Baseline du 1er décembre : v0.42.0-alpha ; état après livraison : v0.47.0-alpha (voir journal).
 
 | ID | Priorité | Fonction | Validation |
 |---|---|---|---|
@@ -263,3 +263,9 @@ E2E propriétaire BON ; CI #326 SUCCESS (157 Node, 37 Python) au SHA `0f393549d4
 ## Candidate v0.47.0-alpha — BS-033c #74 / PR #209
 
 Notes/citations manuelles, ruban FR/EN, numérotation dérivée, historique, DOCX footnotes, PDF et Markdown notes de fin de chapitre ; CI et E2E propriétaire requis. #74 reste ouvert pour styles académiques et vrais renvois bibliographiques, mise en page avancée et notes riches. #73 reste ouvert. ClamAV et IA externe OFF.
+
+## Livraison v0.47.0-alpha et tranche v0.48.0-alpha (#212)
+Production vérifiée le 1er décembre : PR #209, CI #334, E2E BON, snapshot Neon snap-solitary-boat-bfsm7gvm, main 44cfc742, Vercel READY, health/version 200, journal #211 fusionné. Parent #74 ouvert. Tranche BS-033d candidate : notes inline dans titres principaux, listes, citations et cellules ; contrat partagé, exports et tests. Pas d'IA externe, migration ou nouvelle route ; limites de styles académiques, bibliographie et fidélité de mise en page maintenues. Ne pas fermer #73/#74 ni compter la candidate comme livrée avant recette et production. Baseline globale v0.42 non recalculée à ce stade.
+
+## v0.48 — complément UX #214 (PR #213)
+Refonte du ruban professionnel inspirée de Word, toutes les commandes existantes en SVG et sélecteurs de valeurs utiles conservés ; aucune commande métier nouvelle ou fictive. Tests structurels et recette visuelle sur desktop/mobile, FR/EN, thèmes, clavier et protections. Aucun changement de route, secret ou migration ; E2E propriétaire sur la candidate finale avant publication.

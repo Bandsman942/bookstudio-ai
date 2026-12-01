@@ -4,7 +4,13 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.47.0] — candidate privée, non déployée
+## [0.48.0] — candidate privée, non déployée
+- #214 : ruban professionnel Accueil/Insertion en icônes SVG locales ; groupes compacts, alignements directs, sélecteurs utiles, état Undo/Redo, noms FR/EN, focus et cibles tactiles. Recette visuelle obligatoire.
+- BS-033d #212 : notes et citations ancrées dans titres principaux, paragraphes de listes, blocs de citation et cellules d'un tableau racine ; garde d'emplacement partagée éditeur/serveur.
+- Numérotation inchangée par occurrence et projections Word/PDF/Markdown ; tests de fusion/scission de cellules, validation, exports, historique, ACL et snapshots. Aucun changement de route, migration ou secret.
+- Limites : titres imbriqués et blocs de code non éligibles, notes sur une ligne, 200/ch., 2 000 caractères ; rendu des listes imbriquées et pagination des tableaux/notes PDF inchangés. Recette visuelle et CI obligatoires.
+
+## [0.47.0] — alpha privée livrée le 1er décembre 2026 (PR #209, CI #334)
 - BS-033c #74 : insertion, consultation, édition et suppression de notes/citations manuelles ancrées dans un paragraphe principal ; numérotation recalculée, aucune suppression du texte lors de l'insertion, refus des transactions non valides.
 - Word : notes de bas de page natives, package OOXML et numéros continus ; PDF/Markdown : références et notes de fin de chapitre. Aperçus historiques des notes, persistance JSON sans migration, tests de restauration et d'ACL.
 - Limites : note de texte simple (2 000 caractères sur une ligne, 200 notes par chapitre), pas de notes imbriquées, pas de vérification bibliographique ni de style CSL. Les notes ne sont pas comptées dans la prose ni indexées dans la recherche. Recette visuelle Word/PDF/mobile requise.

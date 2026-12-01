@@ -933,3 +933,12 @@ paths:
 # non vide <= 2000 caractères sans contrôles}. 200 notes max par chapitre.
 # DOCUMENT_NOTE_INVALID/DOCUMENT_NOTE_LIMIT (400) ; aucun numéro persisté.
 # GET révision / chapitre d'édition : notes [{number,kind,body}] sous ACL existantes.
+
+# v0.48.0-alpha : aucune nouvelle route, aucun nouveau champ ni code HTTP.
+# editorialNote est également autorisé dans un heading racine, un paragraph
+# sous une chaîne valide de blockquote/listItem/listes, et un paragraph de
+# tableCell/tableHeader d'un tableau racine. Code, titres imbriqués, chemins
+# malformés et notes directes hors conteneur inline : DOCUMENT_NOTE_INVALID.
+# Les limites et réponses historiques de v0.47 restent inchangées, ACL inchangées.
+
+# #214 v0.48 : refonte visuelle du ruban uniquement, sans changement API ni schéma.

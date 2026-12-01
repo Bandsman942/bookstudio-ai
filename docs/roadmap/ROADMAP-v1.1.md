@@ -15,7 +15,7 @@ Feuille de route validée par le propriétaire le 1er décembre 2026. Référenc
 P0 pondéré : 78%. Estimations, non certification ni effort horaire. Une candidate non déployée ne compte pas comme livrée.
 
 ## Ordre de réalisation
-- [ ] 1. P0 — débloquer CI et E2E de v0.43 #199 / #200, sans modifier les garde-fous.
+- [x] 1. P0 — v0.43 #199 / #200 livrée le 01/12/2026, CI #292 et E2E BON.
 - [ ] 2. P0 — éditeur professionnel #6 #73 #74 : tableaux avancés, images/légendes, notes, styles/équations, fidélité aux exports.
 - [ ] 3. P0 — import DOCX/PDF et OCR #7 #8, exports #10, corpus de longs manuscrits.
 - [ ] 4. P0 — sécurité, charge et résilience #4 #11 #61 #104 #126 #131 #133 ; ClamAV en parallèle dès serveur disponible, ouverture publique bloquée jusque validation réelle.
@@ -32,7 +32,7 @@ v0.43–0.49 consolidation ~50% ; v0.50 MVP ~58% ; v0.60 IA/bibliographie ~75% ;
 ## Porte de livraison
 Issue → branche → PR et documentation complète → CI verte au SHA final → E2E propriétaire BON → snapshot Neon avant fusion → main → Vercel production uniquement, Preview OFF → sondes et journal. Ne jamais activer l'IA externe ou ClamAV sans prérequis et validation. Aucun déploiement public prématuré.
 
-Production de référence : v0.42.0-alpha. La PR #200 reste candidate ; échec CI #290 sans job, cause non confirmée.
+Baseline historique : v0.42.0-alpha. Production vérifiée : v0.47.0-alpha (PR #209, CI #334, E2E BON, snapshot Neon, Vercel READY, health/version 200, journal #211 fusionné). #212 v0.48 candidate, parents #73/#74 ouverts. Estimations historiques conservées jusqu'à revue des critères de lots.
 
 ## Méthode de suivi
 Avancement global = somme des poids de lots multipliés par leurs taux d'accomplissement. Réviser les taux sur critères de recette, preuves d'intégration et limites documentées ; ne pas confondre progrès de code et disponibilité en production. Les jalons sont des objectifs d'ensemble et peuvent inclure des travaux transversaux anticipés. Une nouvelle estimation justifiée est requise à chaque version significative.

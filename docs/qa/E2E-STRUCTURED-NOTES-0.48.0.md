@@ -1,0 +1,11 @@
+# Recette propriétaire v0.48.0-alpha — notes structurées (#212)
+Candidate privée non déployée. Tester sur environnement autorisé avec un livre non sensible.
+1. Créer titre H2, paragraphe normal, liste à puces et numérotée, bloc de citation, tableau 2×2 avec entête. Placer le curseur dans chaque bloc, ajouter une note ou citation manuelle ; vérifier ordre, consultation, modification, suppression, Undo/Redo, FR/EN.
+2. Dans une cellule, ajouter une note puis fusionner/scinder deux cellules contenant du texte et des notes ; aucune perte de prose ou de note, ordre recalculé. Copier/coller une note vers emplacement valide puis vers bloc de code ; vérifier refus sans écrasement. Une sélection non vide, un code block et un titre imbriqué ne permettent pas l'insertion ; notes vides, contrôles et limites rejetés.
+3. Sauvegarder/recharger, vérifier historique et notes, créer snapshot et modifier une note. L'export du snapshot ancien doit rester identique ; restaurer comme nouvelle édition et vérifier annotations/texte. Tester lecteur seul, autre workspace, conflit inter-onglets.
+4. Export Word/LibreOffice : vérifier vrai renvoi de note depuis titre/liste/citation/entête/cellule, ordre continu sur plusieurs chapitres, aucune réparation. PDF : repères présents dans les cellules et autres blocs, notes de fin de chapitre, pas de chevauchement ; Markdown : repères dans HTML table et autres blocs, notes échappées. Ne pas confondre ce test avec une certification des listes imbriquées ou des notes PDF de bas de page.
+5. Android 320/360/390 px et desktop, clair/sombre, clavier, faible connexion, anciennes révisions sans note et v0.47 racine. Vérifier qu'aucune note n'est perdue et que le lecteur ne peut pas modifier.
+Gate : CI complète au SHA final, release:check, tests domaine/ProseMirror/export, HTTP PostgreSQL, TypeScript/build ; puis E2E v0.48.0-alpha BON. Snapshot Neon avant fusion, Vercel production main-only Preview OFF, contrôles et journal. Ne jamais déployer la branche candidate.
+
+## Ajout obligatoire #214
+Exécuter également la recette complémentaire v0.48 dans docs/qa/E2E-EDITOR-RIBBON.md : toutes les icônes, groupes, sélecteurs, focus, états, navigation clavier, mobile et non-régression. La validation propriétaire porte sur les deux chantiers de la PR #213.

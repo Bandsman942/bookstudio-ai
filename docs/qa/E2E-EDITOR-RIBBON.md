@@ -18,3 +18,10 @@ La validation automatisée ne remplace pas un vrai essai en session utilisateur.
 13. **Non-régression** : commentaires, snapshots, versions, recherche, archives, permissions, logout. Les exports DOCX/PDF/Markdown doivent fonctionner comme avant.
 
 **Livraison** : CI réussie, tests d'intégrité, E2E complet déclaré bon par le propriétaire, snapshot Neon, publication privée sur `main`, tag SemVer et journal de déploiement après READY. Aucune fusion de la release ni déploiement sur simple validation technique d'une PR.
+
+## Recette complémentaire v0.48.0-alpha (#214)
+- Vérifier sur desktop que chaque commande de modification du ruban (Accueil et Insertion, typographie, marques, tableaux, notes) possède une icône nette ; aucune flèche/emoji/glyphe improvisé comme substitut de bouton. Comparer la lisibilité et le groupement à l'exemple Word fourni, sans exiger de copie pixel à pixel.
+- Survol et clavier : nom FR/EN exact, focus visible, onglets via flèches/Home/End, Tab et Entrée/Espace, distinction actif/désactivé ; Undo/Redo indisponibles si historique vide, lecteur sans ruban. Vérifier états gras/italique/souligné, couleurs/exposants, alignements gauche/centre/droite/justifié et réinitialisation indépendante puis complète.
+- Tableaux : vérifier toutes les icônes ajout/suppression lignes/colonnes, fusion/scission, en-tête et suppression du tableau (confirmation). Notes/citations : ajout, liste des notes, modification/suppression et sauvegarde selon recette #212. Tester symboles, lien/suppression du lien, séparateur et saut de ligne.
+- Mobile 320/360/390 px, tablette et desktop avec panneaux : défilement horizontal propre au ruban, zones tactiles 44 px, pas de scroll global, pas de rognage ni perte de sélection, menu déroulant natif utilisable ; vérifier zoom 200 %, clair/sombre et FR/EN. Aucun nouveau bouton fictif.
+- Tests CI structurels dans tools/check-editor-ribbon.mjs, tests métiers/exécution E2E et build sur SHA final ; la recette visuelle sur navigateur/appareil est à effectuer par le propriétaire. Pas de déploiement de la branche.

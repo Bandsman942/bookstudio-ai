@@ -8,6 +8,7 @@ import {MAX_NOTE_TEXT,type EditorialNote} from '@bookstudio/domain';
 import {canInsertEditorialNote,listEditorNotes,noteTransaction} from '@/lib/editorial-note-extension';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
+import AppIcon from './AppIcon';
 
 type Draft={doc:PMNode;position:number|null;from:number;kind:EditorialNote['kind'];body:string;number?:number};
 export default function EditorialNoteTools({editor,canEdit}:{editor:Editor;canEdit:boolean}){
@@ -41,10 +42,10 @@ export default function EditorialNoteTools({editor,canEdit}:{editor:Editor;canEd
   }catch(e){setError(e instanceof Error&&e.message==='NOTE_STALE'?(fr?'Le manuscrit a changé. Fermez puis rouvrez cette note.':'The manuscript changed. Close and reopen this note.'):(fr?'Saisissez une note non vide de 2 000 caractères maximum, sur une seule ligne.':'Enter a nonempty one-line note of at most 2,000 characters.'));}
  }
  return <div className="ribbon-group"><div className="table-ribbon-controls">
- <button ref={trigger} type="button" disabled={!canEdit||!editor.isEditable||!state?.insert} onMouseDown={e=>e.preventDefault()} onClick={openNew}>{fr?'Ajouter une note':'Add note'}</button>
- <label>{fr?'Notes':'Notes'} ({state?.notes.length??0})<select aria-label={fr?'Consulter une note':'View a note'} value="" disabled={!state?.notes.length} onChange={e=>openExisting(e.target.value)}>
+ <button ref={trigger} type="button" className="ribbon-tool ribbon-primary-tool" aria-label={fr?'Ajouter une note':'Add note'} title={fr?'Ajouter une note':'Add note'} disabled={!canEdit||!editor.isEditable||!state?.insert} onMouseDown={e=>e.preventDefault()} onClick={openNew}><AppIcon name="noteAdd" size={23}/></button>
+ <label className="ribbon-select-label" title={fr?'Consulter une note':'View a note'}><AppIcon name="note" size={19}/><span className="ribbon-count">{state?.notes.length??0}</span><select aria-label={fr?'Consulter une note':'View a note'} value="" disabled={!state?.notes.length} onChange={e=>openExisting(e.target.value)}>
  <option value="">{fr?'Consulter…':'View…'}</option>{state?.notes.map(n=><option key={n.pos} value={n.pos}>{n.number}. {n.kind==='citation'?(fr?'Citation':'Citation'):(fr?'Note':'Note')} — {n.body.slice(0,45)}</option>)}</select></label>
- </div><small>{fr?'NOTES ET CITATIONS':'NOTES & CITATIONS'}</small>
+ </div><small title={fr?'Au curseur dans un paragraphe, titre principal, liste, citation ou cellule ; sans sélection.':'At the cursor in a paragraph, root heading, list, quotation or cell; without a selection.'}>{fr?'NOTES ET CITATIONS':'NOTES & CITATIONS'}</small>
  {draft&&createPortal(<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
  <form className="modal editorial-note-modal" role="dialog" aria-modal="true" aria-label={fr?'Note éditoriale':'Editorial note'} onSubmit={e=>{e.preventDefault();commit();}}>
  <button type="button" className="close" aria-label={fr?'Fermer':'Close'} onClick={close}>×</button>

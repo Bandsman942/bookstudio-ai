@@ -243,3 +243,26 @@ test('PDF with chapter notes and inline references renders without losing unsupp
  const bad=structuredClone(annotated);bad.content[0].content[1].attrs.body='\u{10FFFF}';
  await assert.rejects(()=>renderReadingPdf('Livre',[{title:'Notes',content:bad}]),/EXPORT_UNSUPPORTED_GLYPHS/);
 });
+
+test('structured notes retain all inline references in Word, Markdown and reading PDF',async()=>{
+ const n=(body)=>({type:'editorialNote',attrs:{kind:'note',body}});
+ const p=(text)=>({type:'paragraph',content:[{type:'text',text},n(text+' note')]});
+ const content={type:'doc',content:[
+  {type:'heading',attrs:{level:2},content:[{type:'text',text:'Titre'},n('Titre note')]},
+  {type:'blockquote',content:[p('Citation')]},
+  {type:'orderedList',content:[{type:'listItem',content:[p('Liste')]}]},
+  {type:'table',content:[{type:'tableRow',content:[{type:'tableHeader',content:[p('Entête')]},{type:'tableCell',content:[p('Cellule')]}]}]}
+ ]};
+ const chapters=[{title:'A',content}];
+ const before=JSON.stringify(content),zip=unzipSync(renderDocx('Livre',chapters));
+ const xml=strFromU8(zip['word/document.xml']),notes=strFromU8(zip['word/footnotes.xml']);
+ assert.deepEqual([...xml.matchAll(/w:footnoteReference w:id="(\d+)"/g)].map(m=>m[1]),['1','2','3','4','5']);
+ assert.match(xml,/<w:tbl>[\s\S]*w:footnoteReference w:id="4"[\s\S]*w:footnoteReference w:id="5"[\s\S]*<\/w:tbl>/);
+ for(const label of ['Titre','Citation','Liste','Entête','Cellule'])assert.ok(notes.includes(label+' note'));
+ const md=renderMarkdown('Livre',chapters);
+ for(let i=1;i<=5;i++)assert.ok(md.includes('<sup>['+i+']</sup>'));
+ assert.ok(md.includes('<th><p>Entête<sup>[4]</sup></p></th>'));
+ assert.ok(md.includes('<td><p>Cellule<sup>[5]</sup></p></td>'));
+ const pdf=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(pdf.subarray(0,5)).toString('ascii'),'%PDF-');
+ assert.equal(JSON.stringify(content),before);
+});
