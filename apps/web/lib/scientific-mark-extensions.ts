@@ -9,7 +9,7 @@ function paletteMark(name:'editorialColor'|'editorialHighlight',attribute:string
     parseHTML:el=>{const value=el.getAttribute(attribute);return value&&Object.hasOwn(palette,value)?value:null;},
     renderHTML:attrs=>typeof attrs.color==='string'&&Object.hasOwn(palette,attrs.color)?{[attribute]:attrs.color}:{}
   }}},
-  parseHTML(){return [{tag:'span['+attribute+']',getAttrs:el=>Object.hasOwn(palette,el.getAttribute(attribute)??'')?null:false}]},
+  parseHTML(){return [{tag:'span['+attribute+']',getAttrs:(el:HTMLElement)=>Object.hasOwn(palette,el.getAttribute(attribute)??'')?null:false}]},
   renderHTML({HTMLAttributes}){return ['span',HTMLAttributes,0]},
  });
 }
