@@ -5,6 +5,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 ## [Non publié]
 
 ## [0.48.0] — candidate privée, non déployée
+- #214 : ruban professionnel Accueil/Insertion en icônes SVG locales ; groupes compacts, alignements directs, sélecteurs utiles, état Undo/Redo, noms FR/EN, focus et cibles tactiles. Recette visuelle obligatoire.
 - BS-033d #212 : notes et citations ancrées dans titres principaux, paragraphes de listes, blocs de citation et cellules d'un tableau racine ; garde d'emplacement partagée éditeur/serveur.
 - Numérotation inchangée par occurrence et projections Word/PDF/Markdown ; tests de fusion/scission de cellules, validation, exports, historique, ACL et snapshots. Aucun changement de route, migration ou secret.
 - Limites : titres imbriqués et blocs de code non éligibles, notes sur une ligne, 200/ch., 2 000 caractères ; rendu des listes imbriquées et pagination des tableaux/notes PDF inchangés. Recette visuelle et CI obligatoires.

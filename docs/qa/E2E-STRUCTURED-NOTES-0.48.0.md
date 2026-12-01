@@ -6,3 +6,6 @@ Candidate privée non déployée. Tester sur environnement autorisé avec un liv
 4. Export Word/LibreOffice : vérifier vrai renvoi de note depuis titre/liste/citation/entête/cellule, ordre continu sur plusieurs chapitres, aucune réparation. PDF : repères présents dans les cellules et autres blocs, notes de fin de chapitre, pas de chevauchement ; Markdown : repères dans HTML table et autres blocs, notes échappées. Ne pas confondre ce test avec une certification des listes imbriquées ou des notes PDF de bas de page.
 5. Android 320/360/390 px et desktop, clair/sombre, clavier, faible connexion, anciennes révisions sans note et v0.47 racine. Vérifier qu'aucune note n'est perdue et que le lecteur ne peut pas modifier.
 Gate : CI complète au SHA final, release:check, tests domaine/ProseMirror/export, HTTP PostgreSQL, TypeScript/build ; puis E2E v0.48.0-alpha BON. Snapshot Neon avant fusion, Vercel production main-only Preview OFF, contrôles et journal. Ne jamais déployer la branche candidate.
+
+## Ajout obligatoire #214
+Exécuter également la recette complémentaire v0.48 dans docs/qa/E2E-EDITOR-RIBBON.md : toutes les icônes, groupes, sélecteurs, focus, états, navigation clavier, mobile et non-régression. La validation propriétaire porte sur les deux chantiers de la PR #213.

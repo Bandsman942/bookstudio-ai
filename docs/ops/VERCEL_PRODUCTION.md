@@ -204,3 +204,5 @@ Pas de migration ni secret. Nœud JSON editorialNote inline, attrs kind note/cit
 
 ## Candidate v0.48.0-alpha — notes structurées (#212)
 Sans nouvelle route, migration, dépendance, secret, worker ou variable. Le contrat partagé de validation accepte les emplacements inline documentés, sous les bornes JSON et tables existantes. Surveiller 400 DOCUMENT_NOTE_INVALID/LIMIT, 409 de sauvegarde, erreurs d'export et latences p95 sur manuscrits/tableaux longs ; ne jamais consigner le corps des notes. Ancien lecteur v0.47 peut refuser les nouvelles positions : en rollback bloquer l'écriture des manuscrits concernés, conserver les révisions/snapshots et restaurer uniquement via procédure approuvée. CI au SHA final, recette propriétaire BON, snapshot Neon puis fusion main, production Git-only, Preview OFF, contrôles health/version et journal postproduction. IA externe et ClamAV OFF.
+
+Complément #214 v0.48 : refonte UI du ruban sans changement serveur, variable, migration ni dépendance. Surveiller erreurs d'interaction et sauvegarde, mobile et thèmes. Relancer CI complète après intégration, vérifier la recette visuelle avant E2E BON ; verrou Vercel inchangé.

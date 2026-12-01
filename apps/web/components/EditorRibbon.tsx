@@ -65,9 +65,9 @@ export default function EditorRibbon({editor,canEdit}:Props){
     if(!editor||!canEdit||!editor.isEditable)return;
     const chain=editor.chain().focus();
     if(style==='normal')chain.setParagraph().run();
-    else if(style==='h1')chain.toggleHeading({level:1}).run();
-    else if(style==='h2')chain.toggleHeading({level:2}).run();
-    else if(style==='h3')chain.toggleHeading({level:3}).run();
+    else if(style==='h1')chain.setHeading({level:1}).run();
+    else if(style==='h2')chain.setHeading({level:2}).run();
+    else if(style==='h3')chain.setHeading({level:3}).run();
   }
   function execute(command:Command){
     if(!editor||!canEdit||!editor.isEditable)return;
@@ -157,13 +157,13 @@ export default function EditorRibbon({editor,canEdit}:Props){
         {item('strike',t('editor.toolbar.strike'),'strike',active.strike)}
         {item('code',t('editor.toolbar.code'),'code',active.code)}
       </div><small>{t('editor.toolbar.font')}</small></div>
+      {editor&&<ScientificMarkTools editor={editor}/>}
       <div className="ribbon-group"><div className="ribbon-tools ribbon-tools-grid">
         {item('bullet',t('editor.toolbar.bullet'),'bullet',active.bullet)}
         {item('ordered',t('editor.toolbar.ordered'),'ordered',active.ordered)}
         {item('quote',t('editor.toolbar.quote'),'quote',active.quote)}
         {item('codeBlock',t('editor.toolbar.codeBlock'),'codeBlock',active.codeBlock)}
       </div><small>{t('editor.toolbar.paragraph')}</small></div>
-      {editor&&<ScientificMarkTools editor={editor}/>}
       {editor&&<ParagraphLayoutTools editor={editor}/>}
       <div className="ribbon-group"><div className="ribbon-tools">
         {item('clear',t('editor.toolbar.clear'),'clear')}

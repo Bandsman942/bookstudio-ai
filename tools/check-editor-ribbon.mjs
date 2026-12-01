@@ -32,3 +32,29 @@ for(const pathName of [
   'apps/web/lib/editor-export.test.mjs'
 ])assert.ok(fs.existsSync(path.join(process.cwd(),pathName)),'Missing QA artifact '+pathName);
 console.log('Rich editor ribbon structural/security contracts passed.');
+
+/* v0.48 visual/accessibility contract: all actual toolbar actions use the
+ * shared icon dictionary, not emoji or text stand-ins. Browser QA is separate. */
+const iconSource=read('apps/web/components/AppIcon.tsx');
+const table=read('apps/web/components/TableTools.tsx');
+const layout=read('apps/web/components/ParagraphLayoutTools.tsx');
+const marks=read('apps/web/components/ScientificMarkTools.tsx');
+const notes=read('apps/web/components/EditorialNoteTools.tsx');
+for(const name of ['bold','italic','underline','strike','code','bullet','ordered','quote','codeBlock','clear','undo','redo','link','unlink','divider','hardBreak','styles','alignLeft','alignCenter','alignRight','alignJustify','indent','lineSpacing','textColor','highlight','superscript','subscript','symbol','table','rowAbove','rowBelow','columnLeft','columnRight','rowDelete','columnDelete','cellMerge','cellSplit','tableHeader','tableDelete','note','noteAdd'])
+ assert.ok(iconSource.includes('  '+name+':<>'),'Missing SVG icon '+name);
+assert.ok(iconSource.includes('aria-hidden="true"')&&iconSource.includes('focusable="false"'));
+for(const marker of ['<AppIcon name={glyph}','instance?.can().undo()','instance?.can().redo()','ArrowLeft','ArrowRight','tabIndex={tab===','!editor.isEditable','<AppIcon name="link"'])
+ assert.ok(ribbon.includes(marker),'Missing icon ribbon behavior '+marker);
+assert.ok(!ribbon.includes('🔗')&&!ribbon.includes('>{glyph}</button>'),'Old glyph/emoji button still present');
+for(const [cmd,icon] of Object.entries({addRowBefore:'rowAbove',addRowAfter:'rowBelow',addColumnBefore:'columnLeft',addColumnAfter:'columnRight',deleteRow:'rowDelete',deleteColumn:'columnDelete',mergeCells:'cellMerge',splitCell:'cellSplit',toggleHeaderRow:'tableHeader',deleteTable:'tableDelete'}))
+ assert.ok(table.includes("'"+icon+"',"+cmd),'Table command/icon pair missing '+cmd);
+for(const marker of ['aria-label={label}','title={label}','<AppIcon name={icon}','assertValidDocument','disabled={!editor.isEditable||!selected.inside}'])
+ assert.ok(table.includes(marker),'Missing table contract '+marker);
+for(const marker of ['PARAGRAPH_ALIGNMENTS.map','aria-pressed={layout?.textAlign===v}','textAlign:null','<AppIcon name={alignIcons[v]}','firstLineIndent','lineSpacing','Réinitialiser la typographie'])
+ assert.ok(layout.includes(marker),'Missing paragraph action '+marker);
+for(const marker of ['<AppIcon name="superscript"','<AppIcon name="subscript"','<AppIcon name="textColor"','<AppIcon name="highlight"','<AppIcon name="symbol"','data-swatch=','aria-pressed='])
+ assert.ok(marks.includes(marker),'Missing scientific mark icon '+marker);
+assert.ok(notes.includes('<AppIcon name="noteAdd"')&&notes.includes('aria-label={fr?\'Ajouter une note\':\'Add note\'}')&&notes.includes('noteTransaction'));
+for(const marker of ['.ribbon-tools-grid','grid-template-rows:repeat(2,32px)','grid-template-rows:repeat(2,44px)','(pointer:coarse)','overflow-x:auto','[aria-pressed="true"]','var(--menu-focus)','var(--surface-hover)'])
+ assert.ok(css.includes(marker),'Missing responsive icon ribbon style '+marker);
+console.log('Professional SVG ribbon coverage, accessible controls and responsive groups passed.');

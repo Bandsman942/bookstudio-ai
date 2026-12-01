@@ -940,3 +940,5 @@ paths:
 # tableCell/tableHeader d'un tableau racine. Code, titres imbriqués, chemins
 # malformés et notes directes hors conteneur inline : DOCUMENT_NOTE_INVALID.
 # Les limites et réponses historiques de v0.47 restent inchangées, ACL inchangées.
+
+# #214 v0.48 : refonte visuelle du ruban uniquement, sans changement API ni schéma.

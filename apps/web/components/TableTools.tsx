@@ -38,15 +38,15 @@ export default function TableTools({editor}:{editor:Editor}){
   <label>{fr?'Lignes':'Rows'}<input disabled={!editor.isEditable} type="number" min={1} max={10} value={rows} onChange={e=>setRows(Number(e.target.value))}/></label>
   <label>{fr?'Colonnes':'Columns'}<input disabled={!editor.isEditable} type="number" min={1} max={10} value={cols} onChange={e=>setCols(Number(e.target.value))}/></label>
   <button type="button" className="ribbon-tool ribbon-primary-tool" aria-label={fr?'Insérer tableau':'Insert table'} title={fr?'Insérer tableau':'Insert table'} onMouseDown={e=>e.preventDefault()} disabled={!editor.isEditable||!selected.insert} onClick={insert}><AppIcon name="table" size={23}/></button></div><div className="ribbon-tools ribbon-tools-grid">
-  {b(fr?'Ligne ↑':'Row above',addRowBefore)}
+  {b(fr?'Ligne ↑':'Row above','rowAbove',addRowBefore)}
   {b(fr?'Ligne ↓':'Row below','rowBelow',addRowAfter)}
-  {b(fr?'Colonne ←':'Column left',addColumnBefore)}
-  {b(fr?'Colonne →':'Column right',addColumnAfter)}
-  {b(fr?'Suppr. ligne':'Delete row',deleteRow,true)}
-  {b(fr?'Suppr. colonne':'Delete column',deleteColumn,true)}
-  {b(fr?'Fusionner':'Merge cells',mergeCells)}
-  {b(fr?'Scinder':'Split cell',splitCell)}
-  {b(fr?'En-tête':'Header row',toggleHeaderRow)}
-  {b(fr?'Suppr. tableau':'Delete table',deleteTable,true)}
+  {b(fr?'Colonne ←':'Column left','columnLeft',addColumnBefore)}
+  {b(fr?'Colonne →':'Column right','columnRight',addColumnAfter)}
+  {b(fr?'Suppr. ligne':'Delete row','rowDelete',deleteRow,true)}
+  {b(fr?'Suppr. colonne':'Delete column','columnDelete',deleteColumn,true)}
+  {b(fr?'Fusionner':'Merge cells','cellMerge',mergeCells)}
+  {b(fr?'Scinder':'Split cell','cellSplit',splitCell)}
+  {b(fr?'En-tête':'Header row','tableHeader',toggleHeaderRow)}
+  {b(fr?'Suppr. tableau':'Delete table','tableDelete',deleteTable,true)}
  </div></div><small>{fr?'TABLEAUX · Tab / Maj+Tab':'TABLES · Tab / Shift+Tab'}</small></div>;
 }

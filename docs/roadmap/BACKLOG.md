@@ -266,3 +266,6 @@ Notes/citations manuelles, ruban FR/EN, numérotation dérivée, historique, DOC
 
 ## Livraison v0.47.0-alpha et tranche v0.48.0-alpha (#212)
 Production vérifiée le 1er décembre : PR #209, CI #334, E2E BON, snapshot Neon snap-solitary-boat-bfsm7gvm, main 44cfc742, Vercel READY, health/version 200, journal #211 fusionné. Parent #74 ouvert. Tranche BS-033d candidate : notes inline dans titres principaux, listes, citations et cellules ; contrat partagé, exports et tests. Pas d'IA externe, migration ou nouvelle route ; limites de styles académiques, bibliographie et fidélité de mise en page maintenues. Ne pas fermer #73/#74 ni compter la candidate comme livrée avant recette et production. Baseline globale v0.42 non recalculée à ce stade.
+
+## v0.48 — complément UX #214 (PR #213)
+Refonte du ruban professionnel inspirée de Word, toutes les commandes existantes en SVG et sélecteurs de valeurs utiles conservés ; aucune commande métier nouvelle ou fictive. Tests structurels et recette visuelle sur desktop/mobile, FR/EN, thèmes, clavier et protections. Aucun changement de route, secret ou migration ; E2E propriétaire sur la candidate finale avant publication.

@@ -4,7 +4,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
-- **v0.48.0-alpha candidate, non déployée** : notes et citations dans titres principaux, listes, citations et cellules ; même garde serveur et numérotation à l'export. [Fiche](docs/releases/v0.48.0.md) · [Recette](docs/qa/E2E-STRUCTURED-NOTES-0.48.0.md).
+- **v0.48.0-alpha candidate, non déployée** : notes et citations dans titres principaux, listes, citations et cellules ; ruban professionnel à icônes SVG (issues #212/#214), même garde serveur et numérotation à l'export. [Fiche](docs/releases/v0.48.0.md) · [Recette](docs/qa/E2E-STRUCTURED-NOTES-0.48.0.md).
 
 - **v0.47.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.47.0-alpha.md)) : notes et citations manuelles ancrées, Word notes natives, PDF/Markdown notes de fin de chapitre. [Fiche](docs/releases/v0.47.0.md) · [Recette](docs/qa/E2E-EDITORIAL-NOTES-0.47.0.md).
 
