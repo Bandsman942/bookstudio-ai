@@ -4,7 +4,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.46.0] — candidate privée, non déployée
+## [0.46.0] — alpha privée livrée le 1er décembre 2026 (PR #207, CI #326)
 - BS-033b #74 : palettes de couleurs de texte et surlignages, exposants/indices exclusifs, insertion de 15 symboles grecs/mathématiques. Ruban FR/EN et contraste clair/sombre.
 - Validation stricte, révisions/snapshots immuables, DOCX w:color/w:shd/w:vertAlign, Markdown HTML échappé, PDF fonds et position des glyphes, y compris cellules.
 - Tests de domaine, commandes ProseMirror, export et HTTP E2E. Pas de migration ni secret ; palette fixe, notes/citations/équations complexes différées. Recette visuelle nécessaire.

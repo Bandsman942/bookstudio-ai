@@ -193,3 +193,7 @@ Pas de migration ni nouveau secret. Les marques JSON éditoriales sont bornées 
 ## Couverture mathématique PDF
 
 La CI #325 a révélé un glyphe absent des sous-ensembles WOFF. Le fallback Noto Sans Math complet (SIL OFL 1.1) est préparé **au build/test/dev uniquement**, depuis `google/fonts` au commit `dbd1ab6e65dc59bcda3ca8de9fd372f58f98e0af`, blob Git `7e505c9bad286732f4d6daf0165e6b6cbbe57079` (1 015 396 octets). Le script vérifie taille et empreinte Git avant toute écriture atomique ; cache vérifié et aucun téléchargement au runtime. Le fichier TTF et sa licence sont inclus dans le tracing Next pour les API d'export. Les 15 symboles du ruban sont vérifiés par FontKit dans les quatre styles ; refus explicite des autres glyphes non couverts, sans remplacement silencieux. Le build nécessite l'accès à raw.githubusercontent.com en absence de cache valide ; aucune donnée de manuscrit n'est transmise.
+
+## Production vérifiée v0.46.0-alpha
+
+E2E propriétaire BON ; CI #326 SUCCESS (157 Node, 37 Python) au SHA `0f393549d4c8a25526fd7acba0c8db720b26a246` ; snapshot Neon `snap-fragrant-moon-bfxqb9g3` avant fusion ; PR #207 main `ab3ad18464f7474e7fb6e8512cfd4c3d697a7289` ; Vercel `dpl_ZNaU2foro388rBTapDNXiSBvD7nL` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF.
