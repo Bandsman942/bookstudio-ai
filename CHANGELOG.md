@@ -4,7 +4,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.45.0] — candidate privée, non déployée
+## [0.45.0] — alpha privée livrée le 1er décembre 2026 (PR #205, CI #314)
 - BS-033a #74 : alignement gauche/centre/droite/justifié, retrait 0/12/24/36 pt, interligne 1/1,5/2, réinitialisation. Contrôles FR/EN du paragraphe ou titre principal actif, transaction validée, aucun changement de texte.
 - Validation serveur par listes fermées ; export DOCX propriétés natives, PDF alignement/retrait et espacement calculés, Markdown HTML échappé ; persistance, historique et restauration testés. Pas de migration ni nouveau secret.
 - Limites : un seul bloc racine à la fois, listes et cellules non formatables dans cette tranche, rendu PDF et Word à vérifier visuellement, pas de couleurs/exposants/notes/citations à ce stade. Ne pas éditer avec un ancien client incompatible.
