@@ -957,3 +957,8 @@ paths:
 # X-BookStudio-Revision, Cache-Control private,no-store ; aucun enregistrement.
 # PATCH chapitre : node pageBreak sans attrs ni contenu, racine seulement,
 # 200 maximum ; DOCUMENT_PAGE_BREAK_INVALID 400 ; ACL et révisions inchangées.
+
+# v0.50 #220 : aucune nouvelle route ou migration. PATCH chapitre accepte
+# editorialFontFamily {family: "plex"|"noto"} sur texte d'un paragraphe/titre racine.
+# Refuse code, doublon, attribut supplémentaire, valeur inconnue et bloc imbriqué
+# avec DOCUMENT_SCIENTIFIC_MARK_INVALID (400). Révisions et ACL inchangées.

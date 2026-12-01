@@ -28,3 +28,6 @@ La validation automatisée ne remplace pas un vrai essai en session utilisateur.
 
 ## Complément v0.49
 Vérifier le sélecteur de taille en points dans Police, les états Style/Mixte/taille commune et la disponibilité sur sélection de texte racine ; tester clavier/mobile 320–390 px et clair/sombre. Recette détaillée : docs/qa/E2E-FONT-SIZE-0.49.0.md.
+
+## Complément v0.50
+Vérifier sélecteur de famille à côté de la taille, FR/EN, état Mixte, retour à la police du style, clavier, mobile, clair/sombre et absence de modification de taille. Recette : docs/qa/E2E-FONT-FAMILY-0.50.0.md.

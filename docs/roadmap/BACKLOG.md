@@ -275,3 +275,6 @@ v0.48 production vérifiée : PR #213, CI #340, E2E BON, snapshot Neon snap-youn
 
 ## v0.49 — complément UX #218
 Panneaux compacts, priorité chapitres/sections, Affichage, aperçu PDF chapitre et pageBreak root, exports et ACL. Nouvelle route de lecture privée, aucune migration. PR #217 à recertifier intégralement après ce lot. Recette visuelle 320–390 px et desktop hauteur courte ; aucun changement de la production v0.48 avant E2E BON.
+
+## v0.49 livrée, v0.50 candidate (#220)
+v0.49 production vérifiée (PR #217, CI #347, E2E BON, snapshot Neon snap-cool-cloud-bflqbx7y, main 5500db74, Vercel READY, health/version 200). #216/#218 livrées ; #74 reste ouvert. BS-033f #220 : familles de polices contrôlées IBM Plex Sans/Noto Sans, tests et documentation. Pas de police personnalisée ni de pagination éditable. Aucun déploiement avant E2E propriétaire.
