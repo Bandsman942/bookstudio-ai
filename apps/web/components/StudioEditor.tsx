@@ -491,7 +491,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         ]}/>
       </div>
     </div>
-    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(state==='saved'&&!recovery&&!pendingRef.current&&!savingRef.current)setPaged(true);else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview'});},onEdit:()=>setPaged(false),focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}}/>
+    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(state==='saved'&&!recovery&&!pendingRef.current&&!savingRef.current)setPaged(true);else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview',detail:locale==='fr'?'Attendez la confirmation « Enregistré » pour calculer les pages de la révision sauvegardée.':'Wait for the Saved confirmation to calculate pages from the saved revision.',key:'chapter-preview-pending'});},onEdit:()=>setPaged(false),focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}}/>
     {recovery&&<div role="alert" className="editor-warning">{t('editor.draftRecovery')}
       <button onClick={()=>{try{editor?.commands.setContent(JSON.parse(recovery) as any);setRecovery(null);}catch{setErrorDetail(t('editor.draftUnreadable'));}}}>{t('editor.draftRestore')}</button>
       <button onClick={()=>{setRecovery(null);try{localStorage.removeItem(draftKey)}catch{}}}>{t('editor.draftIgnore')}</button>
