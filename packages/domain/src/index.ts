@@ -1,4 +1,4 @@
-import {editorialNote,MAX_EDITORIAL_NOTES} from './editorial-notes.ts';
+import {editorialNote,editorialNoteLocation,MAX_EDITORIAL_NOTES} from './editorial-notes.ts';
 export * from './editorial-notes.ts';
 import {SCIENTIFIC_MARKS,scientificStyle,type ScientificMarkName} from './scientific-marks.ts';
 export * from './scientific-marks.ts';
@@ -47,7 +47,7 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
   const json = JSON.stringify(value);
   if (new TextEncoder().encode(json).length > MAX_CHAPTER_BYTES) throw new Error('DOCUMENT_TOO_LARGE');
   let nodes = 0, tableSlots = 0, noteCount=0;
-  function visit(n: unknown, depth: number, parent?:string, insideCell=false) {
+  function visit(n: unknown, depth: number, parent?:string, insideCell=false, ancestors:readonly string[]=[]) {
     if (depth > 25 || ++nodes > 20000) throw new Error('DOCUMENT_TOO_COMPLEX');
     if (typeof n !== 'object' || n === null || Array.isArray(n)) throw new Error('DOCUMENT_INVALID');
     const item = n as Record<string, unknown>;
@@ -55,7 +55,7 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
     if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
     if(item.type==='editorialNote'){
-      if(parent!=='paragraph'||depth!==2||insideCell||item.content!==undefined||item.text!==undefined||item.marks!==undefined||
+      if(!editorialNoteLocation(ancestors)||item.content!==undefined||item.text!==undefined||item.marks!==undefined||
          Object.keys(item).some(k=>!['type','attrs'].includes(k)))throw new Error('DOCUMENT_NOTE_INVALID');
       editorialNote(item.attrs);
       if(++noteCount>MAX_EDITORIAL_NOTES)throw new Error('DOCUMENT_NOTE_LIMIT');
@@ -71,15 +71,15 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
     }
     if(item.type==='tableRow'&&parent!=='table')throw new Error('DOCUMENT_TABLE_INVALID');
     if((item.type==='tableCell'||item.type==='tableHeader')&&parent!=='tableRow')throw new Error('DOCUMENT_TABLE_INVALID');
-    if(insideCell&&!['paragraph','text','hardBreak'].includes(item.type))throw new Error('DOCUMENT_TABLE_INVALID');
-    if(insideCell&&parent==='paragraph'&&!['text','hardBreak'].includes(item.type))throw new Error('DOCUMENT_TABLE_INVALID');
+    if(insideCell&&!['paragraph','text','hardBreak','editorialNote'].includes(item.type))throw new Error('DOCUMENT_TABLE_INVALID');
+    if(insideCell&&parent==='paragraph'&&!['text','hardBreak','editorialNote'].includes(item.type))throw new Error('DOCUMENT_TABLE_INVALID');
     if(insideCell&&item.type==='paragraph'&&parent!=='tableCell'&&parent!=='tableHeader')throw new Error('DOCUMENT_TABLE_INVALID');
     if(insideCell&&(item.type==='text'||item.type==='hardBreak')&&item.content!==undefined)throw new Error('DOCUMENT_TABLE_INVALID');
     if(['table','tableRow','tableCell','tableHeader'].includes(item.type)&&item.marks!==undefined)throw new Error('DOCUMENT_TABLE_INVALID');
     if (item.text !== undefined && (item.type !== 'text' || typeof item.text !== 'string')) throw new Error('DOCUMENT_INVALID');
     if (item.content !== undefined) {
       if (!Array.isArray(item.content)) throw new Error('DOCUMENT_INVALID');
-      for (const c of item.content) visit(c, depth+1,item.type,insideCell||item.type==='tableCell'||item.type==='tableHeader');
+      for (const c of item.content) visit(c, depth+1,item.type,insideCell||item.type==='tableCell'||item.type==='tableHeader',[...ancestors,item.type]);
     }
     if (item.marks !== undefined) {
       if (!Array.isArray(item.marks)) throw new Error('DOCUMENT_INVALID');
