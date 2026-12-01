@@ -1,10 +1,11 @@
 'use client';
 import type {Editor} from '@tiptap/core';
 import {useEditorState} from '@tiptap/react';
-import {PARAGRAPH_ALIGNMENTS,PARAGRAPH_INDENTS,PARAGRAPH_LINE_SPACING,type ParagraphLayout,type ParagraphAlignment} from '@bookstudio/domain';
+import {PARAGRAPH_ALIGNMENTS,PARAGRAPH_INDENTS,PARAGRAPH_LINE_SPACING,type ParagraphLayout} from '@bookstudio/domain';
 import {changeParagraphLayout,selectedParagraphLayout} from '@/lib/paragraph-layout-extension';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
+import AppIcon,{type AppIconName} from './AppIcon';
 export default function ParagraphLayoutTools({editor}:{editor:Editor}){
  const {locale}=useAppPreferences(),{notify}=useToast(),fr=locale==='fr';
  const selection=useEditorState({editor,selector:({editor:e})=>e?selectedParagraphLayout(e.state):null});
@@ -19,10 +20,12 @@ export default function ParagraphLayoutTools({editor}:{editor:Editor}){
  };
  const labels=fr?{left:'Gauche',center:'Centré',right:'Droite',justify:'Justifié'}:{left:'Left',center:'Center',right:'Right',justify:'Justify'};
  const d=fr?'Par défaut':'Default';
- return <div className="ribbon-group"><div className="table-ribbon-controls">
-  <label>{fr?'Alignement':'Alignment'}<select disabled={!layout} value={layout?.textAlign??''} onChange={e=>update({textAlign:(e.target.value||null) as ParagraphAlignment|null})}><option value="">{d}</option>{PARAGRAPH_ALIGNMENTS.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select></label>
-  <label>{fr?'Retrait':'Indent'}<select disabled={!layout} value={layout?.firstLineIndent??''} onChange={e=>update({firstLineIndent:e.target.value===''?null:Number(e.target.value)})}><option value="">{d}</option>{PARAGRAPH_INDENTS.map(v=><option key={v} value={v}>{v} pt</option>)}</select></label>
-  <label>{fr?'Interligne':'Line spacing'}<select disabled={!layout} value={layout?.lineSpacing??''} onChange={e=>update({lineSpacing:e.target.value===''?null:Number(e.target.value)})}><option value="">{d}</option>{PARAGRAPH_LINE_SPACING.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
-  <button type="button" disabled={!layout} onMouseDown={e=>e.preventDefault()} onClick={()=>update({textAlign:null,firstLineIndent:null,lineSpacing:null})}>{fr?'Réinitialiser':'Reset'}</button>
+ const alignIcons={left:'alignLeft',center:'alignCenter',right:'alignRight',justify:'alignJustify'} as const satisfies Record<string,AppIconName>;
+ const enabled=!!layout&&editor.isEditable;
+ return <div className="ribbon-group"><div className="table-ribbon-controls ribbon-layout-controls">
+  <div className="ribbon-tools" role="group" aria-label={fr?'Alignement':'Alignment'}>{PARAGRAPH_ALIGNMENTS.map(v=><button key={v} type="button" className={'ribbon-tool'+(layout?.textAlign===v?' is-active':'')} aria-label={labels[v]} title={labels[v]} aria-pressed={layout?.textAlign===v} disabled={!enabled} onMouseDown={e=>e.preventDefault()} onClick={()=>update({textAlign:v})}><AppIcon name={alignIcons[v]} size={18}/></button>)}<button type="button" className="ribbon-tool" aria-label={fr?'Alignement par défaut':'Default alignment'} title={fr?'Alignement par défaut':'Default alignment'} aria-pressed={!!layout&&layout.textAlign===null} disabled={!enabled} onMouseDown={e=>e.preventDefault()} onClick={()=>update({textAlign:null})}><AppIcon name="refresh" size={16}/></button></div>
+  <label className="ribbon-select-label" title={fr?'Retrait':'Indent'}><AppIcon name="indent" size={19}/><span className="sr-only">{fr?'Retrait':'Indent'}</span><select disabled={!enabled} value={layout?.firstLineIndent??''} onChange={e=>update({firstLineIndent:e.target.value===''?null:Number(e.target.value)})}><option value="">{d}</option>{PARAGRAPH_INDENTS.map(v=><option key={v} value={v}>{v} pt</option>)}</select></label>
+  <label className="ribbon-select-label" title={fr?'Interligne':'Line spacing'}><AppIcon name="lineSpacing" size={19}/><span className="sr-only">{fr?'Interligne':'Line spacing'}</span><select disabled={!enabled} value={layout?.lineSpacing??''} onChange={e=>update({lineSpacing:e.target.value===''?null:Number(e.target.value)})}><option value="">{d}</option>{PARAGRAPH_LINE_SPACING.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
+  <button type="button" className="ribbon-tool" aria-label={fr?'Réinitialiser la typographie':'Reset typography'} title={fr?'Réinitialiser la typographie':'Reset typography'} disabled={!enabled} onMouseDown={e=>e.preventDefault()} onClick={()=>update({textAlign:null,firstLineIndent:null,lineSpacing:null})}><AppIcon name="clear" size={19}/></button>
  </div><small>{fr?'TYPOGRAPHIE · paragraphe actif':'TYPOGRAPHY · active paragraph'}</small></div>;
 }

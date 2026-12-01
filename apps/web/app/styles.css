@@ -1664,3 +1664,43 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 .editorial-note-modal{max-height:85dvh;overflow-y:auto}
 .editorial-note-history{margin:12px 0;padding-left:20px;overflow-wrap:anywhere}
 .editorial-note-history li{margin:6px 0}
+
+/* BS-UX #214: shared vector ribbon, compact groups and local horizontal scroll. */
+.ribbon-tabs button:focus-visible,.ribbon :is(select,input):focus-visible{outline:2px solid var(--menu-focus);outline-offset:1px}
+.ribbon-scroll{min-height:105px;padding:7px 12px 6px;scroll-padding-inline:12px}
+.ribbon-group{gap:4px;padding:2px 10px;justify-content:space-between;align-items:center}
+.ribbon-group small{font-size:9px;letter-spacing:.45px;font-weight:650}
+.ribbon-tools-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,32px);gap:2px}
+.ribbon-tool,.table-ribbon-controls .ribbon-tool{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;width:32px;height:32px;padding:5px;border:1px solid transparent;background:transparent;border-radius:5px;color:var(--ink);flex:0 0 auto;box-shadow:none}
+.ribbon-tool .app-icon{flex-shrink:0}
+.ribbon-tool:not(:disabled):hover,.table-ribbon-controls .ribbon-tool:not(:disabled):hover{background:var(--surface-hover);border-color:var(--line);color:var(--green)}
+.ribbon-tool.is-active,.table-ribbon-controls .ribbon-tool.is-active,.ribbon-tool[aria-pressed="true"]{background:var(--surface-hover);border-color:var(--green);color:var(--green)}
+.ribbon-tool:disabled,.table-ribbon-controls .ribbon-tool:disabled{opacity:.4;cursor:not-allowed}
+.ribbon-tool:focus-visible,.table-ribbon-controls .ribbon-tool:focus-visible{outline:2px solid var(--menu-focus);outline-offset:1px}
+.ribbon-danger:not(:disabled):hover{color:#b74545!important}
+.ribbon-style-label,.ribbon-select-label{display:flex;align-items:center;gap:4px;color:var(--ink)}
+.ribbon-style-label .app-icon,.ribbon-select-label .app-icon{flex-shrink:0}
+.ribbon-style{height:32px;width:130px;font-weight:600}
+.ribbon .table-ribbon-controls{gap:4px;align-items:center}
+.ribbon .table-ribbon-controls select{min-width:0;max-width:125px;height:30px;padding:3px 5px;font-size:11px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--input-surface)}
+.ribbon-layout-controls,.science-tools{display:grid;grid-template-columns:auto auto;grid-auto-rows:32px;gap:2px 5px}
+.ribbon-layout-controls>.ribbon-tools{grid-column:1/-1;gap:1px}
+.ribbon-layout-controls{grid-template-columns:auto auto auto}
+.ribbon-layout-controls>.ribbon-tool{justify-self:end}
+.ribbon-table-insert{display:grid;grid-template-columns:auto 36px;grid-template-rows:repeat(2,32px);gap:2px 4px;align-items:center}
+.ribbon-table-insert>.ribbon-primary-tool{grid-column:2;grid-row:1/3;justify-self:center;height:54px;width:36px}
+.ribbon-table-insert input{width:45px;height:28px}
+.ribbon-count{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ribbon-color-icon{--ribbon-swatch:#B84747}
+.ribbon-highlight-icon{--ribbon-swatch:#B58A20}
+.ribbon-explain{max-width:220px;white-space:normal}
+@media(max-width:760px),(pointer:coarse){
+ .ribbon-scroll{min-height:126px;padding:6px 8px;scroll-padding-inline:8px}
+ .ribbon-tools-grid{grid-template-rows:repeat(2,44px)}
+ .ribbon-tool,.table-ribbon-controls .ribbon-tool{width:44px;height:44px;min-width:44px;min-height:44px}
+ .ribbon-layout-controls,.science-tools{grid-auto-rows:44px}
+ .ribbon .table-ribbon-controls select,.ribbon-style{min-height:44px;height:auto}
+ .ribbon-table-insert{grid-template-columns:auto 44px;grid-template-rows:repeat(2,44px)}
+ .ribbon-table-insert>.ribbon-primary-tool{height:66px;width:44px}
+ .ribbon-table-insert input{height:44px}
+}
