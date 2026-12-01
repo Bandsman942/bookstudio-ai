@@ -4,7 +4,12 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.46.0] — candidate privée, non déployée
+## [0.47.0] — candidate privée, non déployée
+- BS-033c #74 : insertion, consultation, édition et suppression de notes/citations manuelles ancrées dans un paragraphe principal ; numérotation recalculée, aucune suppression du texte lors de l'insertion, refus des transactions non valides.
+- Word : notes de bas de page natives, package OOXML et numéros continus ; PDF/Markdown : références et notes de fin de chapitre. Aperçus historiques des notes, persistance JSON sans migration, tests de restauration et d'ACL.
+- Limites : note de texte simple (2 000 caractères sur une ligne, 200 notes par chapitre), pas de notes imbriquées, pas de vérification bibliographique ni de style CSL. Les notes ne sont pas comptées dans la prose ni indexées dans la recherche. Recette visuelle Word/PDF/mobile requise.
+
+## [0.46.0] — alpha privée livrée le 1er décembre 2026 (PR #207, CI #326)
 - BS-033b #74 : palettes de couleurs de texte et surlignages, exposants/indices exclusifs, insertion de 15 symboles grecs/mathématiques. Ruban FR/EN et contraste clair/sombre.
 - Validation stricte, révisions/snapshots immuables, DOCX w:color/w:shd/w:vertAlign, Markdown HTML échappé, PDF fonds et position des glyphes, y compris cellules.
 - Tests de domaine, commandes ProseMirror, export et HTTP E2E. Pas de migration ni secret ; palette fixe, notes/citations/équations complexes différées. Recette visuelle nécessaire.
