@@ -1968,20 +1968,35 @@ const ntBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{ti
 assert.equal(ntBook.status,201);
 const ntBase='/api/v1/books/'+ntBook.data.book.id,ntChapter=ntBase+'/chapters/'+ntBook.data.book.chapterId;
 const ntDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Texte scientifique'},{type:'editorialNote',attrs:{kind:'citation',body:'Auteur & titre <édition>'}},{type:'text',text:' suite.'},{type:'editorialNote',attrs:{kind:'note',body:'Commentaire initial'}}]}]};
+const ntExtra=(text)=>({type:'editorialNote',attrs:{kind:'note',body:text}});
+const ntPara=(text)=>({type:'paragraph',content:[{type:'text',text},ntExtra(text+' annotation')]});
+ntDoc.content.push(
+ {type:'heading',attrs:{level:2},content:[{type:'text',text:'Titre'},ntExtra('Titre annotation')]},
+ {type:'blockquote',content:[ntPara('Citation')]},
+ {type:'bulletList',content:[{type:'listItem',content:[ntPara('Liste')]}]},
+ {type:'table',content:[{type:'tableRow',content:[{type:'tableHeader',content:[ntPara('Entête')]},{type:'tableCell',content:[ntPara('Cellule')]}]}]}
+);
 assert.equal((await request(ntChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:ntDoc}})).status,200);
 assert.deepEqual((await request(ntChapter,{cookie:author})).data.chapter.content,ntDoc);
 const ntBad=structuredClone(ntDoc);ntBad.content[0].content[1].attrs.body='';
 const ntInvalid=await request(ntChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:ntBad}});
 assert.equal(ntInvalid.status,400);assert.equal(ntInvalid.data.error,'DOCUMENT_NOTE_INVALID');
+const ntIllegal={type:'doc',content:[{type:'codeBlock',content:[ntExtra('Interdit')]}]};
+const ntIllegalResult=await request(ntChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:ntIllegal}});
+assert.equal(ntIllegalResult.status,400);assert.equal(ntIllegalResult.data.error,'DOCUMENT_NOTE_INVALID');
+assert.deepEqual((await request(ntChapter,{cookie:author})).data.chapter.content,ntDoc);
 assert.equal((await request(ntChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:ntDoc}})).status,404);
 const ntRevision=await request(ntChapter+'/revisions/1',{cookie:author});
 assert.equal(ntRevision.status,200);assert.equal(ntRevision.data.revision.notes[1].body,'Commentaire initial');
+assert.deepEqual(ntRevision.data.revision.notes.slice(2).map(n=>[n.number,n.body]),[[3,'Titre annotation'],[4,'Citation annotation'],[5,'Liste annotation'],[6,'Entête annotation'],[7,'Cellule annotation']]);
 assert.equal((await request(ntChapter+'/revisions/1',{cookie:outsider})).status,404);
 const ntSnap=await request(ntBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Notes figées'}});
 assert.equal(ntSnap.status,201);
 const ntExport=ntBase+'/snapshots/'+ntSnap.data.snapshot.id+'/export';
 const ntMd=await fetch(base+ntExport+'?format=md',{headers:{Cookie:author}});assert.equal(ntMd.status,200);
 const ntFrozen=await ntMd.text();assert.ok(ntFrozen.includes('<sup>[1]</sup>')&&ntFrozen.includes('Auteur &amp; titre &lt;édition&gt;')&&ntFrozen.includes('Commentaire initial'));
+for(let n=1;n<=7;n++)assert.ok(ntFrozen.includes('<sup>['+n+']</sup>'));
+assert.ok(ntFrozen.includes('<th><p>Entête<sup>[6]</sup></p></th>')&&ntFrozen.includes('<td><p>Cellule<sup>[7]</sup></p></td>'));
 for(const format of ['docx','pdf']){
  const file=await fetch(base+ntExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
  const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
