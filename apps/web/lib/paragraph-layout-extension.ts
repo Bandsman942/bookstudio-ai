@@ -17,15 +17,18 @@ export function changeParagraphLayout(state:EditorState,patch:Partial<ParagraphL
  assertValidDocument(tr.doc.toJSON());
  return tr;
 }
+function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):ParagraphLayout[K]{
+ try{return paragraphLayout({[key]:value})[key];}catch{return null;}
+}
 export function paragraphLayoutExtension(onInvalid:()=>void){
  return Extension.create({
   name:'paragraphLayout',
   addGlobalAttributes(){return [{
     types:['paragraph','heading'],
     attributes:{
-      textAlign:{default:null,parseHTML:()=>null,renderHTML:attrs=>attrs.textAlign?{style:'text-align:'+paragraphLayout(attrs).textAlign}:{}},
-      firstLineIndent:{default:null,parseHTML:()=>null,renderHTML:attrs=>attrs.firstLineIndent!==null?{style:'text-indent:'+paragraphLayout(attrs).firstLineIndent+'pt'}:{}},
-      lineSpacing:{default:null,parseHTML:()=>null,renderHTML:attrs=>attrs.lineSpacing!==null?{style:'line-height:'+paragraphLayout(attrs).lineSpacing}:{}},
+      textAlign:{default:null,parseHTML:el=>readLayoutStyle('textAlign',el.style.textAlign||null),renderHTML:attrs=>attrs.textAlign?{style:'text-align:'+paragraphLayout(attrs).textAlign}:{}},
+      firstLineIndent:{default:null,parseHTML:el=>readLayoutStyle('firstLineIndent',/^\\d+pt$/.test(el.style.textIndent)?Number.parseInt(el.style.textIndent,10):null),renderHTML:attrs=>attrs.firstLineIndent!==null?{style:'text-indent:'+paragraphLayout(attrs).firstLineIndent+'pt'}:{}},
+      lineSpacing:{default:null,parseHTML:el=>readLayoutStyle('lineSpacing',el.style.lineHeight?Number(el.style.lineHeight):null),renderHTML:attrs=>attrs.lineSpacing!==null?{style:'line-height:'+paragraphLayout(attrs).lineSpacing}:{}},
     }
   }]},
   addProseMirrorPlugins(){return [new Plugin({
