@@ -239,3 +239,7 @@ E2E propriétaire BON, CI #292 SUCCESS au SHA `2f697b69e13fdf61573f1f0ce095f4fc7
 ## Candidate v0.44.0-alpha — tableaux éditoriaux BS-032 #73 / PR #204
 
 Socle : tableaux natifs, édition FR/EN, validation des spans et limites, sauvegarde/révisions, DOCX natif, Markdown HTML et PDF paginé. CI complète et E2E propriétaire requis. Ne pas clôturer #73 tant que redimensionnement manuel, recette réelle Word/LibreOffice et toutes limites documentaires ne sont pas traités. Prochain chantier #74 typographie avancée selon [roadmap v1.1](ROADMAP-v1.1.md). ClamAV OFF.
+
+## Livraison vérifiée v0.44.0-alpha
+
+E2E propriétaire BON ; CI #305 SUCCESS (144 Node, 37 Python) au SHA `7761d4df2c9cb0de9574e30187d7ca412c712fa5` ; snapshot Neon `snap-square-bird-bfru25c7` avant fusion ; PR #204 main `e6648f9a1563518ab4eb0bf15c07ac5cadf249a8` ; Vercel `dpl_5oDKKn39kbJA363RHnJEXXMqsFzU` READY ; health/version HTTP 200, DB ready. Verrou `exit 0`/Preview OFF réappliqué. Aucun secret ou migration supplémentaire ; ClamAV OFF. Prochain chantier #74 ; #73 reste ouvert pour limites résiduelles.

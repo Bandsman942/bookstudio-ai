@@ -4,10 +4,10 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
-- **v0.44.0-alpha candidate (non déployée)** : tableaux natifs dans le Studio, gestion lignes/colonnes, fusions, en-têtes, garde d'intégrité, exports et historique. [Fiche](docs/releases/v0.44.0.md) · [Recette](docs/qa/E2E-TABLES-0.44.0.md). Production reste v0.43.0-alpha jusqu'à CI complète et E2E propriétaire BON.
+- **v0.44.0-alpha livrée en production privée le 1er décembre 2026** : tableaux natifs, commandes de cellules, persistance et exports. [Fiche](docs/releases/v0.44.0.md) · [Journal](docs/deployments/2026-12-01T14-53-36Z_v0.44.0.md).
 
 - Version de production **à vérifier dynamiquement** par `GET /api/version` et `GET /api/health` sur `https://bookstudio-ai.dtsc-platform.com` ; ne jamais déduire le déploiement du fichier `release.json`.
-- Dernière production **v0.43.0-alpha vérifiée le 1er décembre 2026**, commit `4e69592a3da9`, Vercel READY, health/version HTTP 200, base ready ; [journal](docs/deployments/2026-12-01T14-25-33Z_v0.43.0.md).
+- Dernière production **v0.44.0-alpha vérifiée le 1er décembre 2026** : `e6648f9`, Vercel READY, health/version 200.
 - **v0.40.0-alpha livrée en production privée le 9 novembre 2026** : sommaire global du livre, sections H1–H3 sauvegardées consultables à la demande et navigation sûre vers le Studio (#189). E2E propriétaire BON, CI #274 SUCCESS, snapshot Neon avant fusion, déploiement Vercel READY depuis main `3ecb8c9`, health/version 200. [Fiche v0.40](docs/releases/v0.40.0.md) · [journal vérifié](docs/deployments/2026-11-09-v0.40.0-alpha.md).
 - **v0.41.0-alpha livrée en production privée** : parties persistantes de l'édition courante, affectation contiguë de chapitres, sommaire hiérarchique mobile/Studio, copie des parties dans les nouvelles éditions et livres dupliqués. Migration additive PostgreSQL, E2E BON, CI #280 SUCCESS, snapshot Neon préalable, Vercel READY depuis `main`. [Fiche v0.41](docs/releases/v0.41.0.md) · [recette](docs/qa/E2E-BOOK-PARTS-0.41.0.md).
 - **v0.42.0-alpha — livrée** : déplacement atomique de **parties entières** et correction du Studio plein écran : navigation à défilement indépendant, sections accessibles et fin du vide inférieur. Issues [#195](https://github.com/Bandsman942/bookstudio-ai/issues/195) et [#196](https://github.com/Bandsman942/bookstudio-ai/issues/196). E2E BON, CI #284 SUCCESS et Vercel READY ; [fiche](docs/releases/v0.42.0.md) · [journal](docs/deployments/2026-11-09-v0.42.0-alpha.md).
