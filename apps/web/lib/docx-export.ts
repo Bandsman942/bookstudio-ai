@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, editorialParagraphStyle, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
@@ -94,7 +94,7 @@ function tableXml(node:Node,links:Map<string,string>):string {
 }
 function paragraphs(node:Node,links:Map<string,string>):string {
   if(node.type==='table')return tableXml(node,links);
-  if(node.type==='paragraph')return paragraph(runs(node,links),undefined,node.attrs);
+  if(node.type==='paragraph'){const role=editorialParagraphStyle(node.attrs);return paragraph(runs(node,links),role?EDITORIAL_PARAGRAPH_STYLES[role].wordId:undefined,node.attrs);}
   if(node.type==='heading'){
     const level=Math.min(3,Math.max(1,Number(node.attrs?.level??1)));
     return paragraph(runs(node,links),'Heading'+level,node.attrs);
@@ -149,6 +149,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     '<w:style w:type="paragraph" w:styleId="TocPart"><w:name w:val="contents part"/><w:rPr><w:b/></w:rPr></w:style>'+
     '<w:style w:type="paragraph" w:styleId="TocChapter"><w:name w:val="contents chapter"/><w:pPr><w:ind w:left="360"/></w:pPr></w:style>'+
     '<w:style w:type="paragraph" w:styleId="TocUnassigned"><w:name w:val="contents unassigned chapter"/></w:style>'+
+    Object.values(EDITORIAL_PARAGRAPH_STYLES).map(s=>'<w:style w:type="paragraph" w:styleId="'+s.wordId+'"><w:name w:val="'+s.wordName+'"/><w:pPr><w:spacing w:after="'+(s.gap*20)+'"/></w:pPr><w:rPr><w:color w:val="'+s.color+'"/><w:sz w:val="'+(s.pt*2)+'"/><w:szCs w:val="'+(s.pt*2)+'"/></w:rPr></w:style>').join('')+
     '<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="quote"/><w:pPr><w:ind w:left="360"/></w:pPr></w:style>'+
     '<w:style w:type="paragraph" w:styleId="Code"><w:name w:val="code"/><w:rPr><w:rFonts w:ascii="Courier New"/></w:rPr></w:style>'+
     '</w:styles>';
@@ -236,10 +237,11 @@ function markdownTable(node:Node):string {
 }
 function styledMarkdownBlock(node:Node):string|null {
   const p=paragraphLayout(node.attrs);
-  const styles=[p.textAlign?'text-align:'+p.textAlign:null,p.firstLineIndent!==null?'text-indent:'+p.firstLineIndent+'pt':null,p.lineSpacing!==null?'line-height:'+p.lineSpacing:null].filter(Boolean);
+  const role=editorialParagraphStyle(node.attrs),preset=role?EDITORIAL_PARAGRAPH_STYLES[role]:null;
+  const styles=[preset?'font-size:'+preset.pt+'pt':null,preset?'color:#'+preset.color:null,preset?'margin-bottom:'+preset.gap+'pt':null,p.textAlign?'text-align:'+p.textAlign:null,p.firstLineIndent!==null?'text-indent:'+p.firstLineIndent+'pt':null,p.lineSpacing!==null?'line-height:'+p.lineSpacing:null].filter(Boolean);
   if(!styles.length)return null;
   const tag=node.type==='heading'?'h'+Math.min(6,Math.max(1,Number(node.attrs?.level??1))):'p';
-  return '<'+tag+' style="'+styles.join(';')+'">'+htmlInline(node)+'</'+tag+'>';
+  return '<'+tag+(role?' data-editorial-paragraph-style="'+role+'"':'')+' style="'+styles.join(';')+'">'+htmlInline(node)+'</'+tag+'>';
 }
 function markdownBlocks(node:Node):string[] {
   if(node.type==='paragraph'||node.type==='heading'){

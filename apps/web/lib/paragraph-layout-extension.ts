@@ -1,6 +1,6 @@
 import {Extension} from '@tiptap/core';
 import {Plugin,type EditorState,type Transaction} from '@tiptap/pm/state';
-import {assertValidDocument,paragraphLayout,type ParagraphLayout} from '@bookstudio/domain';
+import {assertValidDocument,paragraphLayout,editorialParagraphStyle,isEditorialParagraphStyle,type EditorialParagraphStyle,type ParagraphLayout} from '@bookstudio/domain';
 
 export function selectedParagraphLayout(state:EditorState):{pos:number;layout:ParagraphLayout}|null{
  const {$from,$to}=state.selection;
@@ -17,6 +17,20 @@ export function changeParagraphLayout(state:EditorState,patch:Partial<ParagraphL
  assertValidDocument(tr.doc.toJSON());
  return tr;
 }
+export function selectedEditorialStyle(state:EditorState):{pos:number;style:EditorialParagraphStyle|null}|null{
+ const selected=selectedParagraphLayout(state);
+ if(!selected||state.selection.$from.parent.type.name!=='paragraph')return null;
+ return {pos:selected.pos,style:editorialParagraphStyle(state.selection.$from.parent.attrs)};
+}
+export function changeEditorialStyle(state:EditorState,style:EditorialParagraphStyle|null):Transaction|null{
+ const selected=selectedEditorialStyle(state);
+ if(!selected)return null;
+ if(style!==null&&!isEditorialParagraphStyle(style))throw Error('DOCUMENT_TYPOGRAPHY_INVALID');
+ const node=state.doc.nodeAt(selected.pos);
+ if(!node)return null;
+ const tr=state.tr.setNodeMarkup(selected.pos,undefined,{...node.attrs,editorialStyle:style});
+ assertValidDocument(tr.doc.toJSON());return tr;
+}
 function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):ParagraphLayout[K]{
  try{return paragraphLayout({[key]:value})[key];}catch{return null;}
 }
@@ -30,13 +44,16 @@ export function paragraphLayoutExtension(onInvalid:()=>void){
       firstLineIndent:{default:null,parseHTML:el=>readLayoutStyle('firstLineIndent',/^\\d+pt$/.test(el.style.textIndent)?Number.parseInt(el.style.textIndent,10):null),renderHTML:attrs=>attrs.firstLineIndent!==null?{style:'text-indent:'+paragraphLayout(attrs).firstLineIndent+'pt'}:{}},
       lineSpacing:{default:null,parseHTML:el=>readLayoutStyle('lineSpacing',el.style.lineHeight?Number(el.style.lineHeight):null),renderHTML:attrs=>attrs.lineSpacing!==null?{style:'line-height:'+paragraphLayout(attrs).lineSpacing}:{}},
     }
-  }]},
+  },{types:['paragraph'],attributes:{editorialStyle:{default:null,
+    parseHTML:el=>{const v=el.getAttribute('data-editorial-paragraph-style');return isEditorialParagraphStyle(v)?v:null;},
+    renderHTML:attrs=>isEditorialParagraphStyle(attrs.editorialStyle)?{'data-editorial-paragraph-style':attrs.editorialStyle}:{}
+  }}}]},
   addProseMirrorPlugins(){return [new Plugin({
     filterTransaction(tr){
       if(!tr.docChanged)return true;
       let styled=false;
       tr.doc.descendants(n=>{
-        if(['paragraph','heading'].includes(n.type.name)&&['textAlign','firstLineIndent','lineSpacing'].some(k=>n.attrs[k]!=null))styled=true;
+        if(['paragraph','heading'].includes(n.type.name)&&['textAlign','firstLineIndent','lineSpacing','editorialStyle'].some(k=>n.attrs[k]!=null))styled=true;
         return !styled;
       });
       if(!styled)return true;

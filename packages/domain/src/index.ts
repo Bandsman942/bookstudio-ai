@@ -2,7 +2,7 @@ import {editorialNote,editorialNoteLocation,MAX_EDITORIAL_NOTES} from './editori
 export * from './editorial-notes.ts';
 import {SCIENTIFIC_MARKS,scientificStyle,editorialFontLocation,type ScientificMarkName} from './scientific-marks.ts';
 export * from './scientific-marks.ts';
-import {paragraphLayout} from './paragraph-layout.ts';
+import {paragraphLayout,editorialParagraphStyle} from './paragraph-layout.ts';
 export * from './paragraph-layout.ts';
 import {planTableGrid} from './table-contract.ts';
 export {planTableGrid, TABLE_LIMITS, tableColumnWidths} from './table-contract.ts';
@@ -63,6 +63,8 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
       editorialNote(item.attrs);
       if(++noteCount>MAX_EDITORIAL_NOTES)throw new Error('DOCUMENT_NOTE_LIMIT');
     }
+    const role=editorialParagraphStyle(item.attrs);
+    if(role!==null&&(item.type!=='paragraph'||depth!==1||parent!=='doc'))throw Error('DOCUMENT_TYPOGRAPHY_INVALID');
     const layout=paragraphLayout(item.attrs);
     if(Object.values(layout).some(v=>v!==null)&&
        (parent!=='doc'||!['paragraph','heading'].includes(item.type)))throw new Error('DOCUMENT_TYPOGRAPHY_INVALID');

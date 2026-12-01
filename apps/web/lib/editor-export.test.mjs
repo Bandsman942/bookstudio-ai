@@ -353,3 +353,19 @@ test('real PDF renders repeated header on each continuation page without duplica
  const md=renderMarkdown('Livre',chapters);assert.equal((md.match(/HeaderUnique/g)||[]).length,1);
  assert.equal(JSON.stringify(content),before);
 });
+
+test('named academic paragraphs export as native styles, bounded HTML and PDF without mutating prose',async()=>{
+ const p=(role,text)=>({type:'paragraph',attrs:{editorialStyle:role,textAlign:'center'},content:[{type:'text',text,marks:[{type:'bold'}]}]});
+ const content={type:'doc',content:[p('abstract','Résumé & <texte>'),p('caption','Légende'),{type:'paragraph',content:[{type:'text',text:'Normal'}]}]};
+ const chapters=[{title:'Styles',content}],before=JSON.stringify(content),zip=unzipSync(renderDocx('Livre',chapters));
+ const xml=strFromU8(zip['word/document.xml']),styles=strFromU8(zip['word/styles.xml']);
+ assert.match(xml,/<w:pStyle w:val="BookStudioAbstract"\/>/);assert.match(xml,/<w:pStyle w:val="BookStudioCaption"\/>/);
+ assert.match(xml,/Résumé &amp; &lt;texte&gt;/);assert.match(xml,/<w:jc w:val="center"\/>/);
+ assert.match(styles,/w:styleId="BookStudioAbstract"/);assert.match(styles,/w:styleId="BookStudioCaption"/);
+ const md=renderMarkdown('Livre',chapters);assert.ok(md.includes('data-editorial-paragraph-style="abstract"')&&md.includes('font-size:10.5pt')&&md.includes('Résumé &amp; &lt;texte&gt;')&&md.includes('data-editorial-paragraph-style="caption"'));
+ const {default:PDFDocument}=await import('pdfkit');const original=PDFDocument.prototype.fontSize,sizes=[];
+ PDFDocument.prototype.fontSize=function(v){sizes.push(v);return original.call(this,v);};
+ try{const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');}finally{PDFDocument.prototype.fontSize=original;}
+ assert.ok(sizes.includes(10.5)&&sizes.includes(10)&&sizes.includes(11.5));
+ assert.equal(JSON.stringify(content),before);
+});
