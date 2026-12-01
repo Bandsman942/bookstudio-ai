@@ -44,7 +44,7 @@ export default function EditorialNoteTools({editor,canEdit}:{editor:Editor;canEd
  <button ref={trigger} type="button" disabled={!canEdit||!editor.isEditable||!state?.insert} onMouseDown={e=>e.preventDefault()} onClick={openNew}>{fr?'Ajouter une note':'Add note'}</button>
  <label>{fr?'Notes':'Notes'} ({state?.notes.length??0})<select aria-label={fr?'Consulter une note':'View a note'} value="" disabled={!state?.notes.length} onChange={e=>openExisting(e.target.value)}>
  <option value="">{fr?'Consulter…':'View…'}</option>{state?.notes.map(n=><option key={n.pos} value={n.pos}>{n.number}. {n.kind==='citation'?(fr?'Citation':'Citation'):(fr?'Note':'Note')} — {n.body.slice(0,45)}</option>)}</select></label>
- </div><small>{fr?'NOTES ET CITATIONS':'NOTES & CITATIONS'}</small>
+ </div><small title={fr?'Au curseur dans un paragraphe, titre principal, liste, citation ou cellule ; sans sélection.':'At the cursor in a paragraph, root heading, list, quotation or cell; without a selection.'}>{fr?'NOTES ET CITATIONS':'NOTES & CITATIONS'}</small>
  {draft&&createPortal(<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
  <form className="modal editorial-note-modal" role="dialog" aria-modal="true" aria-label={fr?'Note éditoriale':'Editorial note'} onSubmit={e=>{e.preventDefault();commit();}}>
  <button type="button" className="close" aria-label={fr?'Fermer':'Close'} onClick={close}>×</button>
