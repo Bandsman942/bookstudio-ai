@@ -6,7 +6,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 - **v0.50.0-alpha candidate, non déployée** : familles de polices IBM Plex Sans et Noto Sans dans le ruban, validation et exports. [Fiche](docs/releases/v0.50.0.md) · [Recette](docs/qa/E2E-FONT-FAMILY-0.50.0.md).
 
-- **v0.49.0-alpha livrée le 1er décembre 2026** : tailles de caractères explicites (8–36 pt), Studio compact, Affichage, aperçu PDF A4 avec nombre de pages et sauts de page, validation et exports Word/PDF/Markdown. [Fiche](docs/releases/v0.49.0.md) · [Recette](docs/qa/E2E-FONT-SIZE-0.49.0.md).
+- **v0.49.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.49.0-alpha.md)) : tailles de caractères explicites (8–36 pt), Studio compact, Affichage, aperçu PDF A4 avec nombre de pages et sauts de page, validation et exports Word/PDF/Markdown. [Fiche](docs/releases/v0.49.0.md) · [Recette](docs/qa/E2E-FONT-SIZE-0.49.0.md).
 
 - **v0.48.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.48.0-alpha.md)) : notes et citations dans titres principaux, listes, citations et cellules ; ruban professionnel à icônes SVG (issues #212/#214), même garde serveur et numérotation à l'export. [Fiche](docs/releases/v0.48.0.md) · [Recette](docs/qa/E2E-STRUCTURED-NOTES-0.48.0.md).
 
