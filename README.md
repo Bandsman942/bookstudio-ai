@@ -6,7 +6,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 - **v0.53.0-alpha candidate, non déployée** : styles éditoriaux Résumé et Légende, Word natif et projections PDF/Markdown. [Fiche](docs/releases/v0.53.0.md) · [Recette](docs/qa/E2E-EDITORIAL-STYLES-0.53.0.md).
 
-- **v0.52.0-alpha livrée le 1er décembre 2026** : répétition des en-têtes éligibles et pagination des tableaux PDF. [Fiche](docs/releases/v0.52.0.md) · [Recette](docs/qa/E2E-TABLE-PAGINATION-0.52.0.md).
+- **v0.52.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.52.0-alpha.md)) : répétition des en-têtes éligibles et pagination des tableaux PDF. [Fiche](docs/releases/v0.52.0.md) · [Recette](docs/qa/E2E-TABLE-PAGINATION-0.52.0.md).
 
 - **v0.51.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.51.0-alpha.md)) : tailles et familles de polices dans les cellules et en-têtes de tableaux, géométrie PDF adaptée. [Fiche](docs/releases/v0.51.0.md) · [Recette](docs/qa/E2E-TABLE-TYPOGRAPHY-0.51.0.md).
 
