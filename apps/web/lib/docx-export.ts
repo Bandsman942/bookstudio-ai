@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
@@ -59,7 +59,28 @@ function toc(chapters:ExportChapter[]):string{
  return lines.join('')+paragraph('<w:r><w:br w:type="page"/></w:r>');
 }
 
+function tableXml(node:Node,links:Map<string,string>):string {
+  const grid=planTableGrid(node),widths=tableColumnWidths(grid,9026).map(w=>Math.max(1,Math.floor(w)));
+  const at=grid.anchors.map(a=>({a,cell:node.content![a.row].content![grid.anchors.filter(x=>x.row===a.row&&x.column<a.column).length]}));
+  const borders=['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:color="B0BBC1"/>').join('');
+  const rows=Array.from({length:grid.rows},(_,r)=>{
+    const visible=at.filter(({a})=>a.row<=r&&r<a.row+a.rowSpan).sort((x,y)=>x.a.column-y.a.column);
+    const header=r===0&&visible.every(({a})=>a.header&&a.rowSpan===1);
+    return '<w:tr>'+(header?'<w:trPr><w:tblHeader/></w:trPr>':'')+visible.map(({a,cell})=>{
+      const width=widths.slice(a.column,a.column+a.colSpan).reduce((x,y)=>x+y,0);
+      const props='<w:tcW w:w="'+width+'" w:type="dxa"/>'+
+        (a.colSpan>1?'<w:gridSpan w:val="'+a.colSpan+'"/>':'')+
+        (a.rowSpan>1?(a.row===r?'<w:vMerge w:val="restart"/>':'<w:vMerge/>'):'')+
+        (a.header?'<w:shd w:fill="E7EFF2"/>':'');
+      return '<w:tc><w:tcPr>'+props+'</w:tcPr>'+
+        (a.row===r?(cell.content??[]).map(p=>paragraph(runs(p,links))).join(''):'<w:p/>')+'</w:tc>';
+    }).join('')+'</w:tr>';
+  }).join('');
+  return '<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders>'+borders+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>'+
+    '<w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+rows+'</w:tbl>';
+}
 function paragraphs(node:Node,links:Map<string,string>):string {
+  if(node.type==='table')return tableXml(node,links);
   if(node.type==='paragraph')return paragraph(runs(node,links));
   if(node.type==='heading'){
     const level=Math.min(3,Math.max(1,Number(node.attrs?.level??1)));
@@ -81,7 +102,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
   if(!chapters.length)throw new Error('EXPORT_EMPTY');
   const links=new Map<string,string>();
   for(const chapter of chapters){
-    assertValidDocument(chapter.content);
+    assertValidDocument(chapter.content,true);
     collectLinks(chapter.content as Node,links);
   }
   const body=[
@@ -160,7 +181,30 @@ function markdownInline(node:Node):string {
   }
   return (node.content??[]).map(markdownInline).join('');
 }
+function htmlInline(node:Node):string {
+  if(node.type==='hardBreak')return '<br />';
+  if(node.type!=='text')return (node.content??[]).map(htmlInline).join('');
+  let value=escapeXml(node.text??'').replace(/\r\n|\r|\n/g,'<br />');
+  const flags=new Set((node.marks??[]).map(m=>m.type));
+  for(const [mark,tag] of [['code','code'],['bold','strong'],['italic','em'],['strike','s'],['underline','u']])
+    if(flags.has(mark))value='<'+tag+'>'+value+'</'+tag+'>';
+  const href=node.marks?.find(m=>m.type==='link')?.attrs?.href;
+  if(href&&safeExternalHref(href))value='<a href="'+escapeXml(href)+'">'+value+'</a>';
+  return value;
+}
+function markdownTable(node:Node):string {
+  const grid=planTableGrid(node);
+  return '<table>\n<tbody>\n'+Array.from({length:grid.rows},(_,r)=>{
+    const anchors=grid.anchors.filter(a=>a.row===r);
+    return '<tr>'+anchors.map((a,index)=>{
+      const cell=node.content![r].content![index],tag=a.header?'th':'td';
+      const attrs=(a.rowSpan>1?' rowspan="'+a.rowSpan+'"':'')+(a.colSpan>1?' colspan="'+a.colSpan+'"':'');
+      return '<'+tag+attrs+'>'+(cell.content??[]).map(p=>'<p>'+htmlInline(p)+'</p>').join('')+'</'+tag+'>';
+    }).join('')+'</tr>';
+  }).join('\n')+'\n</tbody>\n</table>';
+}
 function markdownBlocks(node:Node):string[] {
+  if(node.type==='table')return [markdownTable(node)];
   if(node.type==='paragraph')return [markdownInline(node)];
   if(node.type==='heading')return ['#'.repeat(Math.min(6,Math.max(1,Number(node.attrs?.level??1))))+' '+markdownInline(node)];
   if(node.type==='blockquote')return ['> '+markdownInline(node)];
@@ -179,7 +223,7 @@ export function renderMarkdown(title:string,chapters:ExportChapter[]):string {
     (chapter.withinPart?'  - ':'- ')+escapeMd(chapter.title)
   ]).join('\n')]:[];
   return ['# '+escapeMd(title),...contents,...chapters.flatMap(chapter=>{
-    assertValidDocument(chapter.content);
+    assertValidDocument(chapter.content,true);
     return [...(chapter.partTitle?['## '+escapeMd(chapter.partTitle)]:[]),
       (structured&&chapter.withinPart?'### ':'## ')+escapeMd(chapter.title),
       ...markdownBlocks(chapter.content as Node)];

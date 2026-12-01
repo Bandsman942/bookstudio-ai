@@ -37,3 +37,19 @@ test('bounds protect row, column and occupied slot counts',()=>{
  rejects(table(...Array.from({length:51},()=>row(cell({colspan:20})))),'DOCUMENT_TABLE_TOO_LARGE');
  assert.equal(planTableGrid(table(...Array.from({length:50},()=>row(cell({colspan:20}))))).columns,20);
 });
+
+import {assertValidDocument,tableColumnWidths} from '../src/index.ts';
+test('staged validation permits root tables but persistence default stays closed',()=>{
+ const doc={type:'doc',content:[table(row(cell(),cell()))]};
+ assert.throws(()=>assertValidDocument(doc),/DOCUMENT_UNSUPPORTED_NODE/);
+ assert.doesNotThrow(()=>assertValidDocument(doc,true));
+ assert.throws(()=>assertValidDocument({type:'doc',content:[{type:'blockquote',content:doc.content}]},true),/DOCUMENT_TABLE_INVALID/);
+ assert.throws(()=>assertValidDocument({type:'doc',content:[row(cell())]},true),/DOCUMENT_TABLE_INVALID/);
+ const unsafe=table(row({type:'tableCell',content:[{type:'paragraph',content:[{type:'text',text:'x',marks:[{type:'link',attrs:{href:'javascript:alert(1)'}}]}]}]}));
+ assert.throws(()=>assertValidDocument({type:'doc',content:[unsafe]},true),/DOCUMENT_UNSAFE_LINK/);
+});
+test('column width ratios are normalized without mutation',()=>{
+ const grid=planTableGrid(table(row(cell({colspan:2,colwidth:[100,200]}))));
+ assert.deepEqual(tableColumnWidths(grid,300),[100,200]);
+ assert.deepEqual(grid.anchors[0].colwidth,[100,200]);
+});

@@ -23,7 +23,7 @@ function span(value:unknown,limit:number):number {
  * This does not replace the existing recursive document/mark/byte validator. */
 export function planTableGrid(value:unknown):TableGrid {
   const table=record(value);
-  if(table.type!=='table')return invalid();
+  if(table.type!=='table'||(table.attrs!==undefined&&Object.keys(record(table.attrs)).length))return invalid();
   const rows=children(table);
   if(!rows.length)return invalid();
   if(rows.length>TABLE_LIMITS.rows)return tooLarge();
@@ -32,7 +32,7 @@ export function planTableGrid(value:unknown):TableGrid {
   let columns=0;
   for(let row=0;row<rows.length;row++){
     const rowNode=record(rows[row]);
-    if(rowNode.type!=='tableRow')return invalid();
+    if(rowNode.type!=='tableRow'||(rowNode.attrs!==undefined&&Object.keys(record(rowNode.attrs)).length))return invalid();
     const cells=children(rowNode);
     if(cells.length>TABLE_LIMITS.columns)return tooLarge();
     let column=0;
@@ -67,4 +67,16 @@ export function planTableGrid(value:unknown):TableGrid {
   }
   if(!columns||occupied.some(row=>row.slice(0,columns).some(slot=>!slot)))return invalid();
   return {rows:rows.length,columns,anchors};
+}
+
+/** Scale declared column widths to the available page width; unspecified widths use median/default. */
+export function tableColumnWidths(grid:TableGrid,available:number):number[]{
+  if(!Number.isFinite(available)||available<=0)throw new Error('DOCUMENT_TABLE_INVALID');
+  const weights=Array<number>(grid.columns).fill(0);
+  for(const anchor of grid.anchors)for(let i=0;i<anchor.colSpan;i++)
+    weights[anchor.column+i]=Math.max(weights[anchor.column+i],anchor.colwidth?.[i]??0);
+  const defined=weights.filter(w=>w>0).sort((a,b)=>a-b);
+  const fallback=defined.length?defined[Math.floor(defined.length/2)]:1;
+  const filled=weights.map(w=>w||fallback),sum=filled.reduce((a,b)=>a+b,0);
+  return filled.map(w=>available*w/sum);
 }

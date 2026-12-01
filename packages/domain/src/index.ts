@@ -1,3 +1,6 @@
+import {planTableGrid} from './table-contract.ts';
+export {planTableGrid, TABLE_LIMITS, tableColumnWidths} from './table-contract.ts';
+export type {TableGrid,TableAnchor} from './table-contract.ts';
 /** Core editorial invariants, safe for the browser. */
 export type WorkspaceRole = 'OWNER' | 'EDITOR' | 'REVIEWER' | 'VIEWER';
 export type BookStatus = 'DRAFT' | 'WRITING' | 'REVIEW' | 'APPROVED' | 'PRODUCTION' | 'PUBLISHED' | 'ARCHIVED';
@@ -31,23 +34,37 @@ export function safeExternalHref(value:unknown):string|null {
   }catch{return null;}
 }
 
-export function assertValidDocument(value: unknown): asserts value is Record<string, unknown> {
+export function assertValidDocument(value: unknown, allowTables=false): asserts value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('DOCUMENT_INVALID');
   const doc = value as Record<string, unknown>;
   if (doc.type !== 'doc' || !Array.isArray(doc.content)) throw new Error('DOCUMENT_INVALID');
   const json = JSON.stringify(value);
   if (new TextEncoder().encode(json).length > MAX_CHAPTER_BYTES) throw new Error('DOCUMENT_TOO_LARGE');
-  let nodes = 0;
-  function visit(n: unknown, depth: number) {
+  let nodes = 0, tableSlots = 0;
+  function visit(n: unknown, depth: number, parent?:string, insideCell=false) {
     if (depth > 25 || ++nodes > 20000) throw new Error('DOCUMENT_TOO_COMPLEX');
     if (typeof n !== 'object' || n === null || Array.isArray(n)) throw new Error('DOCUMENT_INVALID');
     const item = n as Record<string, unknown>;
     const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule']);
+    if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
+    if(item.type==='table'){
+      if(parent!=='doc')throw new Error('DOCUMENT_TABLE_INVALID');
+      const grid=planTableGrid(item);
+      tableSlots+=grid.rows*grid.columns;
+      if(tableSlots>4000)throw new Error('DOCUMENT_TABLE_TOO_LARGE');
+    }
+    if(item.type==='tableRow'&&parent!=='table')throw new Error('DOCUMENT_TABLE_INVALID');
+    if((item.type==='tableCell'||item.type==='tableHeader')&&parent!=='tableRow')throw new Error('DOCUMENT_TABLE_INVALID');
+    if(insideCell&&!['paragraph','text','hardBreak'].includes(item.type))throw new Error('DOCUMENT_TABLE_INVALID');
+    if(insideCell&&parent==='paragraph'&&!['text','hardBreak'].includes(item.type))throw new Error('DOCUMENT_TABLE_INVALID');
+    if(insideCell&&item.type==='paragraph'&&parent!=='tableCell'&&parent!=='tableHeader')throw new Error('DOCUMENT_TABLE_INVALID');
+    if(insideCell&&(item.type==='text'||item.type==='hardBreak')&&item.content!==undefined)throw new Error('DOCUMENT_TABLE_INVALID');
+    if(['table','tableRow','tableCell','tableHeader'].includes(item.type)&&item.marks!==undefined)throw new Error('DOCUMENT_TABLE_INVALID');
     if (item.text !== undefined && (item.type !== 'text' || typeof item.text !== 'string')) throw new Error('DOCUMENT_INVALID');
     if (item.content !== undefined) {
       if (!Array.isArray(item.content)) throw new Error('DOCUMENT_INVALID');
-      for (const c of item.content) visit(c, depth+1);
+      for (const c of item.content) visit(c, depth+1,item.type,insideCell||item.type==='tableCell'||item.type==='tableHeader');
     }
     if (item.marks !== undefined) {
       if (!Array.isArray(item.marks)) throw new Error('DOCUMENT_INVALID');
