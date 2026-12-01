@@ -4,12 +4,13 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.43.0] — alpha privée candidate, en attente CI et E2E propriétaire
+## [0.43.0] — alpha privée livrée le 1er décembre 2026 (PR #200, CI #292)
 ### BS-008f/BS-009c #199 — conservation des parties dans les versions et exports
+- Sécurité : filtrage des révisions à l'export par manuscrit historique, contrôle de chapitre, séquence et empreinte, refus de manifeste invalide ; test de non-substitution réussi.
 - Ajouté : manifests de snapshot signés **v2**, avec titres de parties, IDs et rattachements figés ; parseur strict v2 et compatibilité de hash/lecture totale v1. Aucune modification de `DocumentRevision`, d'ancienne version ni de source.
 - Ajouté : restauration non destructive **comme nouvelle édition** des parties d'un snapshot v2 avec nouveaux UUID et affectations d'origine ; v1 continue sa restauration plate.
 - Ajouté : tables des matières des **parties et chapitres** des snapshots structurés dans les exports DOCX (hyperliens internes), PDF (sommaire et intertitres) et Markdown. Exports historiques indépendants des renommages/déplacements ultérieurs.
-- Sécurité/QA : contrôle de l'intégrité du manifeste, nombres bornés, titres échappés, ACL, Origin, conflits et E2E HTTP PostgreSQL ; tests d'export PDF/Word et de hash v1/v2. **NON DÉPLOYÉ** en attente de CI SHA final + E2E propriétaire. Pas de migration/variable/activation IA ou ClamAV.
+- Sécurité/QA : contrôle de l'intégrité du manifeste, nombres bornés, titres échappés, ACL, Origin, conflits et E2E HTTP PostgreSQL ; tests d'export PDF/Word et de hash v1/v2. CI SHA final et E2E propriétaire validés, production vérifiée. Pas de migration/variable/activation IA ou ClamAV.
 - Limites : pas encore de sections H1–H3 dans la **table des matières exportée** ni de numéros de page PDF inventés. Restauration textuelle dans la même édition inchangée.
 
 ## [0.42.0] — alpha privée livrée le 9 novembre 2026 (PR #197, CI #284)
