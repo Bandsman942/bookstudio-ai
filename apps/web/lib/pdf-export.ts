@@ -1,10 +1,10 @@
 import PDFDocument from 'pdfkit';
-import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,scientificStyle} from '@bookstudio/domain';
+import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
 
-type Node = {type?:string;text?:string;attrs?:{level?:number};
+type Node = {type?:string;noteNumber?:number;text?:string;attrs?:{level?:number};
   marks?:Array<{type?:string;attrs?:{href?:string;color?:string}}> ;content?:Node[]};
 function plain(node:Node):string {
   if(node.type==='text')return node.text??'';
@@ -13,6 +13,7 @@ function plain(node:Node):string {
 }
 type TextSegment={text:string;marks:Node['marks']};
 function segments(node:Node):TextSegment[]{
+  if(node.type==='editorialNote')return [{text:'['+node.noteNumber+']',marks:[{type:'superscript'}]}];
   if(node.type==='text')return [{text:node.text??'',marks:node.marks}];
   if(node.type==='hardBreak')return [{text:'\n',marks:[]}];
   return (node.content??[]).flatMap(segments);
@@ -239,6 +240,7 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
       }
       doc.addPage();
     }else doc.moveDown(3);
+    let nextNote=1;
     for(let index=0;index<chapters.length;index++){
       const chapter=chapters[index];
       assertValidDocument(chapter.content,true);
@@ -247,7 +249,13 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
         if(chapter.partTitle)richLine(doc,{type:'text',text:chapter.partTitle},
           {font:'bold',size:21,color:'#2C7E73',gap:13},fontCache);
         richLine(doc,{type:'text',text:chapter.title},{font:'bold',size:18,color:'#142C39',gap:16},fontCache);
-        for(const item of ((chapter.content as Node).content??[]))writeBlocks(doc,item,fontCache);
+        const p=numberEditorialNotes(chapter.content,nextNote);nextNote=p.next;
+        for(const item of ((p.document as Node).content??[]))writeBlocks(doc,item,fontCache);
+        if(p.notes.length){
+          doc.moveDown(.7);
+          richLine(doc,{type:'text',text:'Notes'},{font:'bold',size:13,color:'#142C39',gap:8},fontCache);
+          for(const note of p.notes)richLine(doc,{type:'text',text:'['+note.number+'] '+note.body},{font:'regular',size:9.5,color:'#20252D',gap:6},fontCache);
+        }
       }catch(error){
         if(error instanceof UnsupportedPdfGlyph)error.chapterNumber=index+1;
         throw error;

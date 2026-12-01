@@ -1,3 +1,5 @@
+import {editorialNote,MAX_EDITORIAL_NOTES} from './editorial-notes.ts';
+export * from './editorial-notes.ts';
 import {SCIENTIFIC_MARKS,scientificStyle,type ScientificMarkName} from './scientific-marks.ts';
 export * from './scientific-marks.ts';
 import {paragraphLayout} from './paragraph-layout.ts';
@@ -44,14 +46,20 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
   if (doc.type !== 'doc' || !Array.isArray(doc.content)) throw new Error('DOCUMENT_INVALID');
   const json = JSON.stringify(value);
   if (new TextEncoder().encode(json).length > MAX_CHAPTER_BYTES) throw new Error('DOCUMENT_TOO_LARGE');
-  let nodes = 0, tableSlots = 0;
+  let nodes = 0, tableSlots = 0, noteCount=0;
   function visit(n: unknown, depth: number, parent?:string, insideCell=false) {
     if (depth > 25 || ++nodes > 20000) throw new Error('DOCUMENT_TOO_COMPLEX');
     if (typeof n !== 'object' || n === null || Array.isArray(n)) throw new Error('DOCUMENT_INVALID');
     const item = n as Record<string, unknown>;
-    const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule']);
+    const allowed = new Set(['doc','paragraph','text','heading','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','editorialNote']);
     if(allowTables)for(const type of ['table','tableRow','tableCell','tableHeader'])allowed.add(type);
     if (typeof item.type !== 'string' || !allowed.has(item.type)) throw new Error('DOCUMENT_UNSUPPORTED_NODE');
+    if(item.type==='editorialNote'){
+      if(parent!=='paragraph'||depth!==2||insideCell||item.content!==undefined||item.text!==undefined||item.marks!==undefined||
+         Object.keys(item).some(k=>!['type','attrs'].includes(k)))throw new Error('DOCUMENT_NOTE_INVALID');
+      editorialNote(item.attrs);
+      if(++noteCount>MAX_EDITORIAL_NOTES)throw new Error('DOCUMENT_NOTE_LIMIT');
+    }
     const layout=paragraphLayout(item.attrs);
     if(Object.values(layout).some(v=>v!==null)&&
        (parent!=='doc'||!['paragraph','heading'].includes(item.type)))throw new Error('DOCUMENT_TYPOGRAPHY_INVALID');
