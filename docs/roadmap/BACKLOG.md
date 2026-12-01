@@ -1,6 +1,6 @@
 # Backlog initial BookStudio AI
 
-> **Priorités actualisées au 1er décembre 2026 :** voir [Roadmap v1.1](ROADMAP-v1.1.md) et [issue de pilotage #201](https://github.com/Bandsman942/bookstudio-ai/issues/201). Cette feuille de route ordonne les lots restants ; le cahier des charges v1 demeure la référence. Les entrées ci-dessous conservent leur historique. Production de référence : v0.42.0-alpha ; candidate #200 non livrée.
+> **Priorités actualisées au 1er décembre 2026 :** voir [Roadmap v1.1](ROADMAP-v1.1.md) et [issue de pilotage #201](https://github.com/Bandsman942/bookstudio-ai/issues/201). Cette feuille de route ordonne les lots restants ; le cahier des charges v1 demeure la référence. Les entrées ci-dessous conservent leur historique. Baseline du 1er décembre : v0.42.0-alpha ; état après livraison : v0.43.0-alpha (voir journal).
 
 | ID | Priorité | Fonction | Validation |
 |---|---|---|---|
@@ -231,3 +231,7 @@ BS-005g #195 et BS-005h #196 ont été livrés via PR #197 : E2E propriétaire B
 - Exports DOCX/PDF/Markdown : table des matières parties/chapitres basée sur le snapshot signé, non sur les changements ultérieurs du livre. Liens internes Word, sommaire PDF visible sans faux numéros de page.
 - Tests de hash et corruption, E2E PostgreSQL / ACL / CSRF / historique, Word/PDF, compatibilité, 13 chapitres et non-régression navigation. Documentation complète dans PR avant CI.
 - **Candidate NON DÉPLOYÉE** : attendre CI dernier SHA et **E2E v0.43.0-alpha BON** propriétaire avant snapshot Neon/fusion main/Vercel. Limites encore ouvertes : sections H1–H3 dans sommaire exporté, vrais numéros de page PDF, sous-parties, IA éditoriale avec consentement, sécurité P0 ClamAV serveur dédié.
+
+## Livraison confirmée v0.43.0-alpha — 1er décembre 2026
+
+E2E propriétaire BON, CI #292 SUCCESS au SHA `2f697b69e13fdf61573f1f0ce095f4fc70f69778`, snapshot Neon `snap-silent-tooth-bfc5hmep` avant fusion, PR #200 fusionnée sur `main` `4e69592a3da93c371a7ae0d94fac96819dd7923d`, Vercel `dpl_GyW88mRDHkqf5dqBHLzSbqNDiVjT` READY, health/version HTTP 200, base ready. Verrou `exit 0` et Preview OFF demandés et mise à jour acceptée. ClamAV OFF. [Journal](../deployments/2026-12-01T14-25-33Z_v0.43.0.md). Roadmap v1.1 #201 et PR #202 fusionnée. Prochaine tranche : #73 contrat des tableaux, sans activer insertion avant validation complète des exports.

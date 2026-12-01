@@ -165,3 +165,7 @@ Le Studio utilise désormais `position:fixed;inset:0;height:100dvh` afin d'évit
 - **Risque de rollback** : v0.42 ne comprend pas les manifests v2 nouvellement créés. Un retour au code ancien peut temporairement rendre ces seules versions inaccessibles. Ne supprimer aucun snapshot, aucune révision ou partie pour corriger ce symptôme : restaurer une application compatible avec v2. Snapshot Neon de production **avant** fusion main.
 - Surveillance : refus `SNAPSHOT_CORRUPT` 409, limites d'export 413/PDF 25 MiB, échecs de nouvelle édition, temps de réponse sur 500 chapitres ; aucune journalisation des titres/paragraphes de manuscrits ou d'URL de fichiers privés.
 - Déploiement inchangé : verrou `commandForIgnoringBuildStep=exit 0`, Preview OFF ; après E2E BON seulement, sauvegarde Neon, squash vers `main`, déverrouillage temporaire contrôlé, Vercel production main-only, health/version 200 et `database=ready`, recherche d'erreurs, puis verrou restauré et journal réel après READY. **ClamAV OFF** sans serveur dédié.
+
+## Production vérifiée v0.43.0-alpha — 1er décembre 2026
+
+E2E propriétaire BON, CI #292 SUCCESS au SHA `2f697b69e13fdf61573f1f0ce095f4fc70f69778`, snapshot Neon `snap-silent-tooth-bfc5hmep` avant fusion, PR #200 fusionnée sur `main` `4e69592a3da93c371a7ae0d94fac96819dd7923d`, Vercel `dpl_GyW88mRDHkqf5dqBHLzSbqNDiVjT` READY, health/version HTTP 200, base ready. Verrou `exit 0` et Preview OFF demandés et mise à jour acceptée. ClamAV OFF. [Journal](../deployments/2026-12-01T14-25-33Z_v0.43.0.md).
