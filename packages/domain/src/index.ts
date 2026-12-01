@@ -1,3 +1,5 @@
+import {SCIENTIFIC_MARKS,scientificStyle,type ScientificMarkName} from './scientific-marks.ts';
+export * from './scientific-marks.ts';
 import {paragraphLayout} from './paragraph-layout.ts';
 export * from './paragraph-layout.ts';
 import {planTableGrid} from './table-contract.ts';
@@ -74,8 +76,9 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
     if (item.marks !== undefined) {
       if (!Array.isArray(item.marks)) throw new Error('DOCUMENT_INVALID');
       for (const mark of item.marks) {
-        if (!mark || typeof mark !== 'object' || !['bold','italic','code','strike','underline','link'].includes((mark as {type?:string}).type ?? '')) throw new Error('DOCUMENT_UNSUPPORTED_MARK');
+        if (!mark || typeof mark !== 'object' || !['bold','italic','code','strike','underline','link',...SCIENTIFIC_MARKS].includes((mark as {type?:string}).type ?? '')) throw new Error('DOCUMENT_UNSUPPORTED_MARK');
         const itemMark=mark as {type:string;attrs?:Record<string,unknown>};
+        if(SCIENTIFIC_MARKS.includes(itemMark.type as ScientificMarkName)&&(item.type!=='text'||!['paragraph','heading'].includes(parent??'')))throw new Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
         if(itemMark.type==='link'){
           const attrs=itemMark.attrs;
           if(!attrs||typeof attrs!=='object'||Array.isArray(attrs)||safeExternalHref(attrs.href)===null ||
@@ -83,6 +86,7 @@ export function assertValidDocument(value: unknown, allowTables=true): asserts v
             throw new Error('DOCUMENT_UNSAFE_LINK');
         }
       }
+      scientificStyle(item.marks as Array<{type:string;attrs?:Record<string,unknown>}>);
     }
     if (item.attrs !== undefined && (typeof item.attrs !== 'object' || item.attrs === null || Array.isArray(item.attrs))) throw new Error('DOCUMENT_INVALID');
   }
