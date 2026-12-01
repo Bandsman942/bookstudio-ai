@@ -1861,6 +1861,49 @@ assert.deepEqual(restoredChapters.data.chapters.map(c=>c.partId),
 assert.equal((await request(partForkUrl,{method:'POST',cookie:author,
  body:partForkBody})).status,409,'stale v2 snapshot fork cannot duplicate editions');
 
+// BS-032: table structure is persisted as part of the immutable chapter revision.
+const tb=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Tableaux QA',bookType:'SCIENCE',language:'fr'}});
+assert.equal(tb.status,201);
+const tbBase='/api/v1/books/'+tb.data.book.id,tbChapter=tbBase+'/chapters/'+tb.data.book.chapterId;
+const tbCell=(text,attrs={},type='tableCell')=>({type,attrs,content:[{type:'paragraph',content:[{type:'text',text}]}]});
+const tbDoc={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Avant tableau'}]},
+ {type:'table',content:[{type:'tableRow',content:[tbCell('En-tête',{colspan:2},'tableHeader')]},
+ {type:'tableRow',content:[tbCell('Alpha',{rowspan:2}),tbCell('Beta')]},
+ {type:'tableRow',content:[tbCell('Gamma')]}]},
+ {type:'paragraph',content:[{type:'text',text:'Après tableau'}]}]};
+const tbSave=await request(tbChapter,{method:'PATCH',cookie:author,body:{baseRevision:0,content:tbDoc}});
+assert.equal(tbSave.status,200,'validated merged table saves');
+const tbRead=await request(tbChapter,{cookie:author});
+assert.deepEqual(tbRead.data.chapter.content,tbDoc,'table JSON survives database round trip');
+assert.equal((await request(tbChapter,{method:'PATCH',cookie:outsider,body:{baseRevision:1,content:tbDoc}})).status,404);
+const malformed={type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[tbCell('X'),tbCell('Y')]},{type:'tableRow',content:[tbCell('Z')]}]}]};
+const badTable=await request(tbChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:malformed}});
+assert.equal(badTable.status,400,'ragged table rejected');
+assert.equal(badTable.data.error,'DOCUMENT_TABLE_INVALID');
+assert.deepEqual((await request(tbChapter,{cookie:author})).data.chapter.content,tbDoc,'invalid table cannot overwrite saved revision');
+const tbSnapshot=await request(tbBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Tableau figé'}});
+assert.equal(tbSnapshot.status,201);
+const tbExport=tbBase+'/snapshots/'+tbSnapshot.data.snapshot.id+'/export';
+const mdTable=await fetch(base+tbExport+'?format=md',{headers:{Cookie:author}});
+assert.equal(mdTable.status,200);
+const frozenTable=await mdTable.text();
+assert.ok(frozenTable.includes('<th colspan="2">')&&frozenTable.includes('<td rowspan="2">')&&frozenTable.includes('Gamma'));
+for(const format of ['docx','pdf']){
+ const artifact=await fetch(base+tbExport+'?format='+format,{headers:{Cookie:author}});
+ assert.equal(artifact.status,200,'table '+format+' export');
+ const bytes=Buffer.from(await artifact.arrayBuffer());
+ assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');
+}
+assert.equal((await request(tbExport+'?format=md',{cookie:outsider})).status,404);
+assert.equal((await request(tbChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Nouvelle révision sans tableau'}]}]}}})).status,200);
+const oldTable=await fetch(base+tbExport+'?format=md',{headers:{Cookie:author}});
+assert.equal(await oldTable.text(),frozenTable,'historical table export immutable');
+const tbBeforeFork=await request(tbBase+'/editions',{cookie:author});
+const tbFork=await request(tbBase+'/snapshots/'+tbSnapshot.data.snapshot.id+'/restore-as-edition',{method:'POST',cookie:author,body:{confirm:'RESTORE_SNAPSHOT_AS_NEW_EDITION',expectedEditionId:tbBeforeFork.data.editions[0].id,expectedUpdatedAt:tbBeforeFork.data.expectedUpdatedAt}});
+assert.equal(tbFork.status,201);
+const tbNew=await request(tbBase+'/chapters',{cookie:author});
+assert.deepEqual((await request(tbBase+'/chapters/'+tbNew.data.chapters[0].id,{cookie:author})).data.chapter.content,tbDoc,'restoration preserves the historical table');
+
 const noOrigin=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Ne doit pas exister'},omitOrigin:true});
 assert.equal(noOrigin.status,403,'CSRF prevents cross-origin writes');
 const logout=await request('/api/v1/auth/logout',{method:'POST',cookie:author});

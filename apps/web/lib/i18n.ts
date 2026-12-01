@@ -510,7 +510,7 @@ const en:Record<MessageKey,string>={
  'editor.toolbar.insertHelp':'Insert content into your document',
  'editor.toolbar.toolsHelp':'Choose a style or use keyboard shortcuts.',
  'editor.toolbar.tip':'Shortcuts Ctrl/Cmd+B, I, U',
- 'editor.toolbar.notWord':'Advanced features (tables, images, notes, track changes) are being developed',
+ 'editor.toolbar.notWord':'Images, notes and track changes are being developed',
  'book.chapterAdd':'Add a chapter',
  'book.versions':'Versions & history',
  'book.rename':'Rename this book',
