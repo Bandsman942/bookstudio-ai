@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, editorialParagraphStyle, numberTableCaptions, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, editorialParagraphStyle, numberTableCaptions, tableInventory, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
@@ -72,6 +72,15 @@ function toc(chapters:ExportChapter[]):string{
  return lines.join('')+paragraph('<w:r><w:br w:type="page"/></w:r>');
 }
 
+/** Separate front-matter index, never a mutation of chapter prose. */
+function docxTableIndex(chapters:ExportChapter[]):string{
+ const groups=chapters.map((chapter,index)=>({chapter,index,entries:tableInventory(chapter.content).entries})).filter(g=>g.entries.length);
+ if(!groups.length)return '';
+ return [paragraph(textRun('Liste des tableaux'),'TocTitle'),...groups.flatMap(g=>[
+  paragraph(textRun('Chapitre '+(g.index+1)+' — '+g.chapter.title),'TocPart'),
+  ...g.entries.map(e=>paragraph(textRun(e.number+' — '+e.description),'TocChapter'))
+ ]),paragraph('<w:r><w:br w:type="page"/></w:r>')].join('');
+}
 function tableXml(node:Node,links:Map<string,string>):string {
   const grid=planTableGrid(node),widths=tableColumnWidths(grid,9026).map(w=>Math.max(1,Math.floor(w)));
   const at=grid.anchors.map(a=>({a,cell:node.content![a.row].content![grid.anchors.filter(x=>x.row===a.row&&x.column<a.column).length]}));
@@ -124,6 +133,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
   const body=[
     paragraph(textRun(title),'Title'),
     toc(chapters),
+    docxTableIndex(chapters),
     ...projected.flatMap((chapter,index)=>[
       index>0?paragraph('<w:r><w:br w:type="page"/></w:r>'):'',
       chapter.partTitle?paragraph(textRun(chapter.partTitle),'PartHeading'):'',
@@ -266,8 +276,10 @@ export function renderMarkdown(title:string,chapters:ExportChapter[]):string {
     ...(chapter.partTitle?['- **'+escapeMd(chapter.partTitle)+'**']:[]),
     (chapter.withinPart?'  - ':'- ')+escapeMd(chapter.title)
   ]).join('\n')]:[];
+  const groups=chapters.map((chapter,index)=>{assertValidDocument(chapter.content,true);return {chapter,index,entries:tableInventory(chapter.content).entries};}).filter(g=>g.entries.length);
+  const tableIndex=groups.length?['## Liste des tableaux',...groups.flatMap(g=>['<p><strong>Chapitre '+(g.index+1)+' — '+escapeXml(g.chapter.title)+'</strong></p>',...g.entries.map(e=>'<p>'+e.number+' — '+escapeXml(e.description)+'</p>')])]:[];
   let nextNote=1;
-  return ['# '+escapeMd(title),...contents,...chapters.flatMap(chapter=>{
+  return ['# '+escapeMd(title),...contents,...tableIndex,...chapters.flatMap(chapter=>{
     assertValidDocument(chapter.content,true);
     const p=numberEditorialNotes(chapter.content,nextNote);nextNote=p.next;
     return [...(chapter.partTitle?['## '+escapeMd(chapter.partTitle)]:[]),

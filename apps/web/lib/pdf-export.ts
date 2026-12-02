@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,editorialParagraphStyle,numberTableCaptions,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
+import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,editorialParagraphStyle,numberTableCaptions,tableInventory,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
@@ -293,6 +293,15 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
       }
       doc.addPage();
     }else doc.moveDown(3);
+    const groups=chapters.map((chapter,index)=>{assertValidDocument(chapter.content,true);return {chapter,index,entries:tableInventory(chapter.content).entries};}).filter(g=>g.entries.length);
+    if(groups.length){
+      richLine(doc,{type:'text',text:'LISTE DES TABLEAUX'},{font:'bold',size:17,color:'#142C39',gap:16},fontCache);
+      for(const g of groups){try{
+        richLine(doc,{type:'text',text:'Chapitre '+(g.index+1)+' — '+g.chapter.title},{font:'bold',size:12,color:'#2C7E73',gap:8},fontCache);
+        for(const e of g.entries)richLine(doc,{type:'text',text:e.number+' — '+e.description},{font:'regular',size:10.5,color:'#263846',gap:7},fontCache);
+      }catch(error){if(error instanceof UnsupportedPdfGlyph)error.chapterNumber=g.index+1;throw error;}}
+      doc.addPage();
+    }
     }
     let nextNote=1;
     for(let index=0;index<chapters.length;index++){
