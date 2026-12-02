@@ -40,3 +40,6 @@ Vérifier un tableau sur plusieurs pages avec premier rang d'en-tête, cellules 
 
 ## Complément v0.53
 Vérifier le nouveau sélecteur éditorial dans Typographie, style Résumé/Légende, retour Texte courant et conservation de la mise en forme explicite, clavier/mobile et clair/sombre. Recette : docs/qa/E2E-EDITORIAL-STYLES-0.53.0.md.
+
+## Complément v0.54
+Vérifier le nouveau choix Légende de tableau numérotée, insertion après un tableau, réordonnancement, suppression et état orphelin, FR/EN, mobile, thèmes, export et snapshot. Recette : docs/qa/E2E-TABLE-CAPTIONS-0.54.0.md.

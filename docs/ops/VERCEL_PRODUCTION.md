@@ -224,3 +224,6 @@ Aucune migration, variable, dépendance ni route. Préflight de hauteur avant tr
 
 ## Candidate v0.53 — styles académiques
 Aucune migration, nouvelle dépendance, route, variable ou secret. Surveiller DOCUMENT_TYPOGRAPHY_INVALID et erreurs export. L'ancien client peut ignorer ou supprimer l'attribut editorialStyle lors d'une édition : interdire l'édition des révisions concernées en rollback, conserver les snapshots. CI finale au SHA, E2E BON, snapshot Neon, main-only Preview OFF, sondes et journal. IA externe/ClamAV OFF.
+
+## Candidate v0.54 — légendes de tableaux
+Aucune migration, nouvelle dépendance, route, variable ou secret. La projection de numérotation est pure, calculée d'après la révision figée. Surveiller DOCUMENT_TYPOGRAPHY_INVALID et erreurs export. En rollback vers v0.53 ou antérieur, ne pas éditer les documents portant tableCaption : ancienne validation peut rejeter le rôle. Conserver les snapshots. CI au SHA final, E2E BON, snapshot Neon, main-only Preview OFF, sondes et journal. ClamAV/IA externe OFF.

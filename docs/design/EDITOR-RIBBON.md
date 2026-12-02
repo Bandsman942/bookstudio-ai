@@ -48,3 +48,6 @@ Le bouton Tableau et les commandes d'en-tête existants sont inchangés. La rép
 
 ## v0.53 — Styles académiques
 Sélecteur Style éditorial dans Accueil/Typographie : Texte courant, Résumé, Légende. FR/EN, contrôle natif accessible, disponibilité uniquement sur un paragraphe racine ; transaction validée avant dispatch. Attribut editorialStyle distinct des marques et du layout explicite. Les presets sont finis et ne sont pas des gabarits personnalisables ; réinitialisation indépendante. Les titres restent dans le sélecteur de styles structurels existant.
+
+## v0.54 — Légende de tableau numérotée
+Nouveau choix FR/EN dans le sélecteur Style éditorial existant. Seul un paragraphe racine peut porter ce rôle. Les décorations dérivées des nœuds racine affichent un préfixe numérique neutre ou un avertissement d'absence de tableau adjacent, sans transaction de persistance. Recalcul uniquement en cas de changement de document. La projection des exports utilise le même calcul. Aucun nouveau bouton ou identifiant de tableau.

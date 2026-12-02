@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.53.0] — candidate privée, non déployée
+## [0.54.0] — candidate privée, non déployée
+- BS-033j #232 : style Légende de tableau numérotée ; association au tableau immédiatement précédent, numéro ordinal dans le chapitre (tableaux non légendés compris). Préfixe numérique dérivé en édition et Word/PDF/Markdown, sans persistance du numéro ni mutation du texte. Légendes orphelines conservées, avertissement en édition, export sans numéro. Les légendes manuelles restent inchangées. Pas de champ Word SEQ, identifiant stable, numérotation globale ou figure binaire. Tests domaine, éditeur, exports et HTTP ; aucune migration, route ni dépendance.
+
+## [0.53.0] — alpha privée livrée le 2 décembre 2026 (PR #230, CI #367)
 - BS-033i #229 : styles Résumé et Légende sur paragraphe racine, choix et retour au texte courant, conservation de la mise en forme explicite et du texte. Validation fermée client/serveur, Word styles natifs nommés, PDF taille/couleur/espacement, Markdown HTML échappé avec rôle. Tests domaine, éditeur, exports et HTTP. Légendes manuelles, pas d'association automatique, numérotation ou image binaire. Aucun changement de route, migration ou dépendance.
 
 ## [0.52.0] — alpha privée livrée le 1er décembre 2026 (PR #227, CI #362)
