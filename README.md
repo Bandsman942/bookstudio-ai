@@ -6,7 +6,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 - **v0.54.0-alpha candidate, non déployée** : légendes de tableaux associées par adjacence, numérotation automatique par chapitre en édition et export. [Fiche](docs/releases/v0.54.0.md) · [Recette](docs/qa/E2E-TABLE-CAPTIONS-0.54.0.md).
 
-- **v0.53.0-alpha livrée le 2 décembre 2026** : styles éditoriaux Résumé et Légende, Word natif et projections PDF/Markdown. [Fiche](docs/releases/v0.53.0.md) · [Recette](docs/qa/E2E-EDITORIAL-STYLES-0.53.0.md).
+- **v0.53.0-alpha livrée le 2 décembre 2026** ([journal](docs/deployments/2026-12-02-v0.53.0-alpha.md)) : styles éditoriaux Résumé et Légende, Word natif et projections PDF/Markdown. [Fiche](docs/releases/v0.53.0.md) · [Recette](docs/qa/E2E-EDITORIAL-STYLES-0.53.0.md).
 
 - **v0.52.0-alpha livrée le 1er décembre 2026** ([journal](docs/deployments/2026-12-01-v0.52.0-alpha.md)) : répétition des en-têtes éligibles et pagination des tableaux PDF. [Fiche](docs/releases/v0.52.0.md) · [Recette](docs/qa/E2E-TABLE-PAGINATION-0.52.0.md).
 
