@@ -1,6 +1,8 @@
 import {Extension} from '@tiptap/core';
 import {Plugin,type EditorState,type Transaction} from '@tiptap/pm/state';
-import {assertValidDocument,paragraphLayout,editorialParagraphStyle,isEditorialParagraphStyle,type EditorialParagraphStyle,type ParagraphLayout} from '@bookstudio/domain';
+import {Decoration,DecorationSet} from '@tiptap/pm/view';
+import type {Node as PMNode} from '@tiptap/pm/model';
+import {assertValidDocument,paragraphLayout,editorialParagraphStyle,isEditorialParagraphStyle,tableCaptionNumbers,tableCaptionPrefix,type EditorialParagraphStyle,type ParagraphLayout} from '@bookstudio/domain';
 
 export function selectedParagraphLayout(state:EditorState):{pos:number;layout:ParagraphLayout}|null{
  const {$from,$to}=state.selection;
@@ -34,6 +36,17 @@ export function changeEditorialStyle(state:EditorState,style:EditorialParagraphS
 function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):ParagraphLayout[K]{
  try{return paragraphLayout({[key]:value})[key];}catch{return null;}
 }
+/** Decoration-only labels: no changes to JSON, history, clipboard or revisions. */
+export function tableCaptionDecorations(doc:PMNode):DecorationSet{
+ const numbers=tableCaptionNumbers(doc.toJSON()),decorations:Decoration[]=[];
+ doc.forEach((node,offset,index)=>{
+  if(!numbers.has(index))return;
+  const number=numbers.get(index);
+  decorations.push(Decoration.node(offset,offset+node.nodeSize,
+   number==null?{'data-table-caption-orphan':'true'}:{'data-table-caption-number':tableCaptionPrefix(number)}));
+ });
+ return DecorationSet.create(doc,decorations);
+}
 export function paragraphLayoutExtension(onInvalid:()=>void){
  return Extension.create({
   name:'paragraphLayout',
@@ -59,6 +72,9 @@ export function paragraphLayoutExtension(onInvalid:()=>void){
       if(!styled)return true;
       try{assertValidDocument(tr.doc.toJSON());return true;}catch{onInvalid();return false;}
     }
+  }),new Plugin<DecorationSet>({
+    state:{init:(_config,state)=>tableCaptionDecorations(state.doc),apply:(tr,old)=>tr.docChanged?tableCaptionDecorations(tr.doc):old},
+    props:{decorations(state){return this.getState(state);}}
   })]}
  });
 }

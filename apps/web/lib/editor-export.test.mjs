@@ -369,3 +369,21 @@ test('named academic paragraphs export as native styles, bounded HTML and PDF wi
  assert.ok(sizes.includes(10.5)&&sizes.includes(10)&&sizes.includes(11.5));
  assert.equal(JSON.stringify(content),before);
 });
+
+test('numbered table captions project to all exports and reset per chapter without altering notes',async()=>{
+ const caption=text=>({type:'paragraph',attrs:{editorialStyle:'tableCaption'},content:[{type:'text',text},{type:'editorialNote',attrs:{kind:'note',body:'CaptionAnnotation'}}]});
+ const t={type:'table',content:[{type:'tableRow',content:[tableCell('Data')]}]};
+ const content={type:'doc',content:[t,t,caption('Description'),caption('Orphan')]},before=JSON.stringify(content);
+ const chapters=[{title:'First',content},{title:'Second',content:{type:'doc',content:[t,caption('SecondDescription')]}}];
+ const zip=unzipSync(renderDocx('Livre',chapters)),xml=strFromU8(zip['word/document.xml']);
+ assert.match(xml,/w:val="BookStudioTableCaption"/);
+ assert.equal((xml.match(/2 — /g)||[]).length,1);assert.equal((xml.match(/1 — /g)||[]).length,1);
+ assert.equal((xml.match(/w:footnoteReference /g)||[]).length,3);
+ const md=renderMarkdown('Livre',chapters);assert.ok(md.includes('2 — Description')&&md.includes('1 — SecondDescription'));
+ assert.equal((md.match(/2 — /g)||[]).length,1);assert.equal((md.match(/CaptionAnnotation/g)||[]).length,3);
+ const {default:PDFDocument}=await import('pdfkit');const original=PDFDocument.prototype.text,calls=[];
+ PDFDocument.prototype.text=function(value,...args){calls.push(String(value));return original.call(this,value,...args);};
+ try{const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');}finally{PDFDocument.prototype.text=original;}
+ assert.ok(calls.join('').includes('2 — Description')&&calls.join('').includes('1 — SecondDescription'));
+ assert.equal(JSON.stringify(content),before);
+});

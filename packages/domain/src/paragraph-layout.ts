@@ -17,7 +17,8 @@ export function paragraphLayout(attrs:unknown):ParagraphLayout {
 /** Named editorial roles, separate from explicit layout and inline marks. */
 export const EDITORIAL_PARAGRAPH_STYLES={
  abstract:{wordId:'BookStudioAbstract',wordName:'BookStudio Abstract',pt:10.5,color:'20252D',gap:12},
- caption:{wordId:'BookStudioCaption',wordName:'BookStudio Caption',pt:10,color:'596C73',gap:8}
+ caption:{wordId:'BookStudioCaption',wordName:'BookStudio Caption',pt:10,color:'596C73',gap:8},
+ tableCaption:{wordId:'BookStudioTableCaption',wordName:'BookStudio Table Caption',pt:10,color:'596C73',gap:8}
 } as const;
 export type EditorialParagraphStyle=keyof typeof EDITORIAL_PARAGRAPH_STYLES;
 export function isEditorialParagraphStyle(v:unknown):v is EditorialParagraphStyle{
@@ -29,4 +30,28 @@ export function editorialParagraphStyle(attrs:unknown):EditorialParagraphStyle|n
  if(v===undefined||v===null)return null;
  if(!isEditorialParagraphStyle(v))throw Error('DOCUMENT_TYPOGRAPHY_INVALID');
  return v;
+}
+
+type CaptionNode={type?:string;attrs?:unknown;content?:CaptionNode[];[key:string]:unknown};
+/** Association by immediate adjacency, ordinal counts all root tables.
+ * Null indicates a deliberately preserved, unassociated caption. */
+export function tableCaptionNumbers(document:unknown):Map<number,number|null>{
+ const children=(document as CaptionNode)?.content??[];
+ const numbers=new Map<number,number|null>();let ordinal=0;
+ for(const [index,node] of children.entries()){
+  if(node.type==='table')ordinal++;
+  if(node.type==='paragraph'&&editorialParagraphStyle(node.attrs)==='tableCaption')
+   numbers.set(index,children[index-1]?.type==='table'?ordinal:null);
+ }
+ return numbers;
+}
+export function tableCaptionPrefix(number:number){return String(number)+' — ';}
+/** Render-only projection, applied after document validation and note numbering.
+ * Never persist the generated prefix or change the original inline nodes. */
+export function numberTableCaptions(document:unknown):CaptionNode{
+ const doc=document as CaptionNode,numbers=tableCaptionNumbers(doc);
+ return {...doc,content:(doc.content??[]).map((node,i)=>{
+  const number=numbers.get(i);
+  return number==null?node:{...node,content:[{type:'text',text:tableCaptionPrefix(number)},...(node.content??[])]};
+ })};
 }

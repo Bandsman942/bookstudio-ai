@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {getSchema} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {EditorState,TextSelection} from '@tiptap/pm/state';
+import {editorialTableExtensions} from './editorial-table-extension.ts';
 import {assertValidDocument} from '@bookstudio/domain';
-import {paragraphLayoutExtension,selectedParagraphLayout,changeParagraphLayout,selectedEditorialStyle,changeEditorialStyle} from './paragraph-layout-extension.ts';
+import {paragraphLayoutExtension,selectedParagraphLayout,changeParagraphLayout,selectedEditorialStyle,changeEditorialStyle,tableCaptionDecorations} from './paragraph-layout-extension.ts';
 const schema=getSchema([StarterKit,paragraphLayoutExtension(()=>{})]);
 const original={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Alpha'}]},{type:'heading',attrs:{level:2},content:[{type:'text',text:'Beta'}]}]};
 test('layout command changes only selected top-level block and preserves content',()=>{
@@ -42,4 +43,21 @@ test('named editorial style preserves text, marks, explicit layout and neighbour
  state=state.apply(changeEditorialStyle(state,null));assert.equal(state.doc.firstChild.attrs.editorialStyle,null);
  assert.equal(state.doc.firstChild.attrs.textAlign,'center');
  state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,9)));assert.equal(changeEditorialStyle(state,'caption'),null);
+});
+
+test('caption labels update with table movement and deletion without mutating text',()=>{
+ const tableSchema=getSchema([StarterKit,...editorialTableExtensions(()=>{}),paragraphLayoutExtension(()=>{})]);
+ const p=(text,role)=>({type:'paragraph',...(role?{attrs:{editorialStyle:role}}:{}),content:[{type:'text',text}]});
+ const t={type:'table',content:[{type:'tableRow',content:[{type:'tableCell',content:[p('Data')]}]}]};
+ const json={type:'doc',content:[t,t,p('Caption','tableCaption'),p('Orphan','tableCaption')]};
+ let doc=tableSchema.nodeFromJSON(json);
+ const attrs=()=>tableCaptionDecorations(doc).find().map(d=>d.type.attrs);
+ assert.deepEqual(attrs().map(a=>a['data-table-caption-number']??a['data-table-caption-orphan']),['2 — ','true']);
+ assertValidDocument(doc.toJSON());assert.equal(doc.textContent,'DataDataCaptionOrphan');
+ let state=EditorState.create({schema:tableSchema,doc});
+ state=state.apply(state.tr.delete(0,doc.firstChild.nodeSize));doc=state.doc;
+ assert.equal(attrs()[0]['data-table-caption-number'],'1 — ');
+ state=state.apply(state.tr.delete(0,doc.firstChild.nodeSize));doc=state.doc;
+ assert.deepEqual(attrs().map(a=>a['data-table-caption-orphan']),['true','true']);
+ assert.equal(doc.textContent,'CaptionOrphan');assertValidDocument(doc.toJSON());
 });

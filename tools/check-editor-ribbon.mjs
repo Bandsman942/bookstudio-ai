@@ -69,3 +69,5 @@ console.log('Bounded font-size ribbon contract passed.');
 const familyTools=read('apps/web/components/FontFamilyTools.tsx');assert.ok(ribbon.includes('<FontFamilyTools editor={editor}/>'));for(const marker of ['EDITORIAL_FONT_FAMILIES','fontFamilyTransaction','selectedFontFamily','aria-label={label}','editor.isEditable'])assert.ok(familyTools.includes(marker));assert.ok(css.includes('[data-editorial-font-family="noto"]'));console.log('Bounded font-family ribbon contract passed.');
 
 for(const marker of ['EDITORIAL_PARAGRAPH_STYLES','selectedEditorialStyle','changeEditorialStyle','aria-label={roleLabel}'])assert.ok(layout.includes(marker),'Missing academic style control '+marker);assert.ok(css.includes('[data-editorial-paragraph-style="caption"]'));console.log('Named academic paragraph style contract passed.');
+
+assert.ok(layout.includes('Légende de tableau numérotée'));for(const marker of ['[data-table-caption-number]','[data-table-caption-orphan]'])assert.ok(css.includes(marker),'Missing table caption projection '+marker);console.log('Table caption decoration contract passed.');

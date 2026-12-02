@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, editorialParagraphStyle, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, editorialParagraphStyle, numberTableCaptions, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
@@ -120,7 +120,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     collectLinks(chapter.content as Node,links);
   }
   const notes:NumberedEditorialNote[]=[];
-  const projected=chapters.map(chapter=>{const p=numberEditorialNotes(chapter.content,notes.length+1);notes.push(...p.notes);return {...chapter,content:p.document};});
+  const projected=chapters.map(chapter=>{const p=numberEditorialNotes(chapter.content,notes.length+1);notes.push(...p.notes);return {...chapter,content:numberTableCaptions(p.document)};});
   const body=[
     paragraph(textRun(title),'Title'),
     toc(chapters),
@@ -272,7 +272,7 @@ export function renderMarkdown(title:string,chapters:ExportChapter[]):string {
     const p=numberEditorialNotes(chapter.content,nextNote);nextNote=p.next;
     return [...(chapter.partTitle?['## '+escapeMd(chapter.partTitle)]:[]),
       (structured&&chapter.withinPart?'### ':'## ')+escapeMd(chapter.title),
-      ...markdownBlocks(p.document as Node),
+      ...markdownBlocks(numberTableCaptions(p.document) as Node),
       ...(p.notes.length?['**Notes**',...p.notes.map(note=>'<p>['+note.number+'] '+escapeXml(note.body)+'</p>')]:[])];
   })].join('\n\n')+'\n';
 }
