@@ -38,7 +38,9 @@ function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):P
 }
 /** Decoration-only labels: no changes to JSON, history, clipboard or revisions. */
 export function tableCaptionDecorations(doc:PMNode):DecorationSet{
- const numbers=tableCaptionNumbers(doc.toJSON()),decorations:Decoration[]=[];
+ const blocks:{type:string;attrs:unknown}[]=[];
+ doc.forEach(node=>blocks.push({type:node.type.name,attrs:node.attrs}));
+ const numbers=tableCaptionNumbers({content:blocks}),decorations:Decoration[]=[];
  doc.forEach((node,offset,index)=>{
   if(!numbers.has(index))return;
   const number=numbers.get(index);

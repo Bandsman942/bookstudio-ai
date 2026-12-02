@@ -979,3 +979,9 @@ paths:
 # "abstract" | "caption" | null (ou absent). Valeurs non autorisées et emplacement
 # incompatible => DOCUMENT_TYPOGRAPHY_INVALID (400). Aucune route ou permission nouvelle.
 # Exports : styles Word BookStudioAbstract/BookStudioCaption, PDF et HTML Markdown.
+
+# v0.54 #232 : attrs.editorialStyle accepte également "tableCaption" sur
+# paragraphe racine. Les numéros ne sont pas stockés ; association par adjacence
+# immédiate au tableau précédent, préfixe dérivé uniquement dans les exports.
+# Orphelin autorisé et texte conservé sans numéro. Aucun changement de route,
+# permission ou schéma relationnel ; rôle inconnu => DOCUMENT_TYPOGRAPHY_INVALID.
