@@ -284,3 +284,6 @@ v0.50 production vérifiée (PR #221, CI #352, E2E BON, snapshot Neon snap-old-f
 
 ## v0.51 livrée, v0.52 candidate (#226)
 v0.51 production vérifiée (PR #224, CI #357, E2E BON, snapshot Neon snap-nameless-smoke-bfucg6uv, main 1fce107a, READY, health/version 200). #223 livrée ; #73/#74 restent ouverts. BS-033h : répétition des en-têtes PDF, préflight de pagination et conservation des groupes fusionnés. Pas de modification des données ni de migration. Recette avant publication.
+
+## v0.52 livrée, v0.53 candidate (#229)
+v0.52 production vérifiée (PR #227, CI #362, E2E BON, snapshot Neon snap-fancy-dust-bfo5lalx, main f0cc0715, READY, health/version 200). #226 livrée ; #73/#74 ouverts. BS-033i : Résumé et Légende, styles nommés Word et projection PDF/Markdown, garde serveur et tests. Figures, association et numérotation automatique reportées. Pas de migration. Recette avant publication.

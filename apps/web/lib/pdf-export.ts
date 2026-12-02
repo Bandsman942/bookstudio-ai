@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
+import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,editorialParagraphStyle,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
@@ -225,7 +225,8 @@ function writeBlocks(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,strin
   if(node.type==='pageBreak'){doc.addPage();return;}
   if(node.type==='table'){writeTable(doc,node,fontCache);return;}
   if(node.type==='paragraph'){
-    richLine(doc,node,{font:'regular',size:11.5,color:'#20252D',gap:10},fontCache);
+    const role=editorialParagraphStyle(node.attrs),preset=role?EDITORIAL_PARAGRAPH_STYLES[role]:null;
+    richLine(doc,node,{font:'regular',size:preset?.pt??11.5,color:preset?'#'+preset.color:'#20252D',gap:preset?.gap??10},fontCache);
   } else if(node.type==='heading') {
     const level=Math.max(1,Math.min(3,Number(node.attrs?.level??1)));
     const size=level===1?20:level===2?15:13;

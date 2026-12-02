@@ -1804,3 +1804,10 @@ html[lang="fr"] .prose-editor .tiptap [data-editorial-page-break]::after{content
 .prose-editor .tiptap [data-editorial-font-family="plex"]{font-family:"IBM Plex Sans",sans-serif}
 .prose-editor .tiptap [data-editorial-font-family="noto"]{font-family:"Noto Sans",sans-serif}
 @media(max-width:760px),(pointer:coarse){.ribbon-font-family select{min-height:44px}}
+
+/* BS-033i: named paragraph roles, independent of explicit layout and marks. */
+.prose-editor .tiptap p[data-editorial-paragraph-style="abstract"]{font-size:10.5pt;margin-bottom:12pt}
+.prose-editor .tiptap p[data-editorial-paragraph-style="caption"]{font-size:10pt;color:#596C73;margin-bottom:8pt}
+[data-theme="dark"] .prose-editor .tiptap p[data-editorial-paragraph-style="caption"]{color:var(--paper-ink)}
+.editorial-role-select select{min-width:110px}
+@media(max-width:760px),(pointer:coarse){.editorial-role-select select{min-height:44px}}

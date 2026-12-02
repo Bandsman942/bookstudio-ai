@@ -37,3 +37,6 @@ Sélectionner un mot dans un en-tête ou une cellule : taille et famille actives
 
 ## Complément v0.52
 Vérifier un tableau sur plusieurs pages avec premier rang d'en-tête, cellules fusionnées et notes : aperçu et PDF répètent l'en-tête éligible, sans modifier le manuscrit. Recette : docs/qa/E2E-TABLE-PAGINATION-0.52.0.md.
+
+## Complément v0.53
+Vérifier le nouveau sélecteur éditorial dans Typographie, style Résumé/Légende, retour Texte courant et conservation de la mise en forme explicite, clavier/mobile et clair/sombre. Recette : docs/qa/E2E-EDITORIAL-STYLES-0.53.0.md.

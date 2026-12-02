@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.52.0] — candidate privée, non déployée
+## [0.53.0] — candidate privée, non déployée
+- BS-033i #229 : styles Résumé et Légende sur paragraphe racine, choix et retour au texte courant, conservation de la mise en forme explicite et du texte. Validation fermée client/serveur, Word styles natifs nommés, PDF taille/couleur/espacement, Markdown HTML échappé avec rôle. Tests domaine, éditeur, exports et HTTP. Légendes manuelles, pas d'association automatique, numérotation ou image binaire. Aucun changement de route, migration ou dépendance.
+
+## [0.52.0] — alpha privée livrée le 1er décembre 2026 (PR #227, CI #362)
 - BS-033h #226 : répétition en PDF et aperçu du premier rang entièrement en-tête sans fusion verticale ; premier groupe de données solidaire de l'en-tête, groupes rowspan indivisibles. Préflight de hauteur avant tracé, refus explicite si un groupe et son en-tête ne tiennent pas sur une page. Rendu seulement, aucune duplication des lignes sources ni des notes. DOCX conserve w:tblHeader, Markdown inchangé. Pas de migration, route ou dépendance.
 
 ## [0.51.0] — alpha privée livrée le 1er décembre 2026 (PR #224, CI #357)

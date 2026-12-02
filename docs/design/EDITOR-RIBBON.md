@@ -45,3 +45,6 @@ Les sélecteurs existants partagent désormais editorialFontLocation avec le ser
 
 ## v0.52 — Pagination des tableaux
 Le bouton Tableau et les commandes d'en-tête existants sont inchangés. La répétition PDF est dérivée de la grille du manuscrit ; aucun nouveau bouton, attribut ni permission. Voir docs/design/TABLE-PAGINATION-0.52.0.md.
+
+## v0.53 — Styles académiques
+Sélecteur Style éditorial dans Accueil/Typographie : Texte courant, Résumé, Légende. FR/EN, contrôle natif accessible, disponibilité uniquement sur un paragraphe racine ; transaction validée avant dispatch. Attribut editorialStyle distinct des marques et du layout explicite. Les presets sont finis et ne sont pas des gabarits personnalisables ; réinitialisation indépendante. Les titres restent dans le sélecteur de styles structurels existant.

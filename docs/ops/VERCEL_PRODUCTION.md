@@ -221,3 +221,6 @@ Aucune migration, route, dépendance, variable ou secret. Le moteur PDF mesure l
 
 ## Candidate v0.52 — pagination des tableaux
 Aucune migration, variable, dépendance ni route. Préflight de hauteur avant tracé de chaque tableau ; surveillance de EXPORT_TABLE_LAYOUT_UNSUPPORTED et latence des PDF longs. La répétition est un changement de projection, sans nouvelles marques ni schéma : rollback ne nécessite pas de transformation des révisions. Conserver le snapshot Neon avant fusion et la publication main-only Preview OFF. CI finale, E2E BON, sondes et journal. ClamAV/IA externe OFF.
+
+## Candidate v0.53 — styles académiques
+Aucune migration, nouvelle dépendance, route, variable ou secret. Surveiller DOCUMENT_TYPOGRAPHY_INVALID et erreurs export. L'ancien client peut ignorer ou supprimer l'attribut editorialStyle lors d'une édition : interdire l'édition des révisions concernées en rollback, conserver les snapshots. CI finale au SHA, E2E BON, snapshot Neon, main-only Preview OFF, sondes et journal. IA externe/ClamAV OFF.
