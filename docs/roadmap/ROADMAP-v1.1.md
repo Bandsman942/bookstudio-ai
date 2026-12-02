@@ -32,7 +32,7 @@ v0.43–0.49 consolidation ~50% ; v0.50 MVP ~58% ; v0.60 IA/bibliographie ~75% ;
 ## Porte de livraison
 Issue → branche → PR et documentation complète → CI verte au SHA final → E2E propriétaire BON → snapshot Neon avant fusion → main → Vercel production uniquement, Preview OFF → sondes et journal. Ne jamais activer l'IA externe ou ClamAV sans prérequis et validation. Aucun déploiement public prématuré.
 
-Baseline historique : v0.42.0-alpha. Production vérifiée : v0.53.0-alpha le 02/12/2026 (PR #230, CI #367, E2E BON, snapshot Neon, Vercel READY, health/version 200). #232 v0.54 candidate : légendes de tableaux numérotées, parents #73/#74 ouverts. Estimations historiques conservées jusqu'à revue des critères de lots.
+Baseline historique : v0.42.0-alpha. Production vérifiée : v0.54.0-alpha le 02/12/2026 (PR #233, CI #374, E2E BON, snapshot Neon, Vercel READY, health/version 200). #235 v0.55 candidate : répertoire des tableaux et contrôle des légendes, parents #73/#74 ouverts. Estimations historiques conservées jusqu'à revue des critères de lots.
 
 ## Méthode de suivi
 Avancement global = somme des poids de lots multipliés par leurs taux d'accomplissement. Réviser les taux sur critères de recette, preuves d'intégration et limites documentées ; ne pas confondre progrès de code et disponibilité en production. Les jalons sont des objectifs d'ensemble et peuvent inclure des travaux transversaux anticipés. Une nouvelle estimation justifiée est requise à chaque version significative.

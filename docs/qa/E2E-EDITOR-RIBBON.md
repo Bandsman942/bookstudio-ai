@@ -43,3 +43,6 @@ Vérifier le nouveau sélecteur éditorial dans Typographie, style Résumé/Lég
 
 ## Complément v0.54
 Vérifier le nouveau choix Légende de tableau numérotée, insertion après un tableau, réordonnancement, suppression et état orphelin, FR/EN, mobile, thèmes, export et snapshot. Recette : docs/qa/E2E-TABLE-CAPTIONS-0.54.0.md.
+
+## Complément v0.55
+Vérifier les compteurs de tableaux et légendes, états vide/orphelin, répertoire repliable, FR/EN, mobile, thèmes et liste des tableaux exportée à partir du snapshot. Recette : docs/qa/E2E-TABLE-INDEX-0.55.0.md.
