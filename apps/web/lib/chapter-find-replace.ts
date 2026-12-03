@@ -1,6 +1,7 @@
 import type {Node as ProseMirrorNode} from '@tiptap/pm/model';
 import type {Transaction} from '@tiptap/pm/state';
 import {assertValidDocument} from '@bookstudio/domain';
+import {literalSearchPattern} from './book-search-occurrences.ts';
 
 export const FIND_MAX_QUERY_LENGTH=120;
 export const FIND_MAX_REPLACEMENT_LENGTH=1000;
@@ -75,4 +76,34 @@ export function applyChapterTextReplacements(
    throw new Error('REPLACE_DOCUMENT_INVALID');
  }
  return tr;
+}
+
+/** Read-only search may span adjacent marked text nodes. Replacement still
+ * uses the existing single-node engine and retains its 500-match cap. */
+export const READ_FIND_MAX_MATCHES=30030;
+export function findChapterReadMatches(doc:ProseMirrorNode,query:string,caseSensitive=false):ChapterFindResult{
+ if(!query.trim())return {matches:[],limited:false};
+ const pattern=literalSearchPattern(query,caseSensitive);
+ const matches:ChapterTextMatch[]=[];let limited=false;
+ function visit(parent:ProseMirrorNode,base:number){
+   let text='',start=0;
+   function flush(){
+     if(!text||limited)return;
+     pattern.lastIndex=0;
+     for(const hit of text.matchAll(pattern)){
+       if(matches.length>=READ_FIND_MAX_MATCHES){limited=true;break;}
+       matches.push({from:start+hit.index,to:start+hit.index+hit[0].length});
+     }
+     text='';
+   }
+   parent.forEach((node,offset)=>{
+     if(limited)return;
+     const pos=base+offset;
+     if(node.isText&&node.text){if(!text)start=pos;text+=node.text;}
+     else{flush();if(!node.isLeaf)visit(node,pos+1);}
+   });
+   flush();
+ }
+ visit(doc,0);
+ return {matches,limited};
 }
