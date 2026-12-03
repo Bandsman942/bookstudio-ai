@@ -153,7 +153,7 @@ export default function SearchClient({bookId=null,bookTitle=null}:{
        onFocus={()=>setActive(index)}
        aria-current={bookId&&index===active?'true':undefined}
        style={bookId&&index===active?{outline:'2px solid #ffab40',outlineOffset:-2}:undefined}
-       href={'/books/'+hit.bookId+'/chapters/'+hit.chapterId+(bookId&&hit.ordinal!==undefined?'#'+new URLSearchParams({find:lastQuery,revision:String(hit.revision),occurrence:String(hit.ordinal)}).toString():'')}>
+       href={'/books/'+hit.bookId+'/chapters/'+hit.chapterId+(bookId&&hit.ordinal!==undefined?'#'+new URLSearchParams({find:lastQuery,revision:String(hit.revision),occurrence:String(hit.ordinal),position:String(index)}).toString():'')}>
        {!bookId&&<span className="search-hit-book">{hit.bookTitle}</span>}
        <strong>{hit.chapterTitle}{hit.ordinal!==undefined?' · '+(locale==='fr'?'Occurrence ':'Match ')+(hit.ordinal+1):''}</strong>
        <span className="search-hit-snippet">{highlightedSnippet(hit.snippet,lastQuery)}</span>
