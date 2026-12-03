@@ -159,7 +159,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     '<w:style w:type="paragraph" w:styleId="TocPart"><w:name w:val="contents part"/><w:rPr><w:b/></w:rPr></w:style>'+
     '<w:style w:type="paragraph" w:styleId="TocChapter"><w:name w:val="contents chapter"/><w:pPr><w:ind w:left="360"/></w:pPr></w:style>'+
     '<w:style w:type="paragraph" w:styleId="TocUnassigned"><w:name w:val="contents unassigned chapter"/></w:style>'+
-    Object.values(EDITORIAL_PARAGRAPH_STYLES).map(s=>'<w:style w:type="paragraph" w:styleId="'+s.wordId+'"><w:name w:val="'+s.wordName+'"/><w:pPr><w:spacing w:after="'+(s.gap*20)+'"/></w:pPr><w:rPr><w:color w:val="'+s.color+'"/><w:sz w:val="'+(s.pt*2)+'"/><w:szCs w:val="'+(s.pt*2)+'"/></w:rPr></w:style>').join('')+
+    Object.values(EDITORIAL_PARAGRAPH_STYLES).map(s=>'<w:style w:type="paragraph" w:styleId="'+s.wordId+'"><w:name w:val="'+s.wordName+'"/><w:pPr><w:spacing w:after="'+(s.gap*20)+'"/>'+(s.wordId==='BookStudioEquation'?'<w:jc w:val="center"/>':'')+'</w:pPr><w:rPr><w:color w:val="'+s.color+'"/><w:sz w:val="'+(s.pt*2)+'"/><w:szCs w:val="'+(s.pt*2)+'"/></w:rPr></w:style>').join('')+
     '<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="quote"/><w:pPr><w:ind w:left="360"/></w:pPr></w:style>'+
     '<w:style w:type="paragraph" w:styleId="Code"><w:name w:val="code"/><w:rPr><w:rFonts w:ascii="Courier New"/></w:rPr></w:style>'+
     '</w:styles>';

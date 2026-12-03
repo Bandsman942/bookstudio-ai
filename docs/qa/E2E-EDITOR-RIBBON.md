@@ -46,3 +46,6 @@ Vérifier le nouveau choix Légende de tableau numérotée, insertion après un 
 
 ## Complément v0.55
 Vérifier les compteurs de tableaux et légendes, états vide/orphelin, répertoire repliable, FR/EN, mobile, thèmes et liste des tableaux exportée à partir du snapshot. Recette : docs/qa/E2E-TABLE-INDEX-0.55.0.md.
+
+## Complément v0.56
+Vérifier style équation textuelle, suffixes automatiques, alignement par défaut et override, suppression/réorganisation, notes et marques, retour texte courant, FR/EN, mobile, thèmes, snapshots et exports. Recette : docs/qa/E2E-TEXT-EQUATIONS-0.56.0.md.

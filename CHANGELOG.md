@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.55.0] — candidate privée, non déployée
+## [0.56.0] — candidate privée, non déployée
+- BS-033l #238 : style Équation textuelle numérotée sur paragraphe racine, 12 pt, centrage par défaut (alignement explicite prioritaire). Suffixe (n) calculé sur les équations non vides par chapitre ; décorations en édition et projection des exports Word/PDF/Markdown. Texte Unicode, marques existantes, notes et mise en forme préservés. Aucune évaluation ni interprétation LaTeX, fraction structurée, OMML ou renvoi stable. Numéro non persisté. Tests domaine, éditeur, exports et HTTP. Aucune migration, route ou dépendance.
+
+## [0.55.0] — alpha privée livrée le 3 décembre 2026 (PR #236, CI #379)
 - BS-033k #235 : inventaire local des tableaux, légendes numérotées renseignées/absentes/vides/orphelines, répertoire repliable. Liste automatique des tableaux légendés dans les exports de livre Word/PDF/Markdown, groupée par chapitre (ordinal et titre), depuis les révisions figées. Description textuelle abrégée à 160 caractères Unicode si nécessaire, notes non dupliquées, aucun numéro de page inventé. Aperçu A4 chapitre inchangé. Aucune mutation, migration, dépendance ou route. Tests domaine, exports et HTTP.
 
 ## [0.54.0] — alpha privée livrée le 2 décembre 2026 (PR #233, CI #374)

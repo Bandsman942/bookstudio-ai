@@ -293,3 +293,6 @@ v0.53 production vérifiée le 02/12/2026 (PR #230, CI #367, E2E BON, snapshot N
 
 ## v0.54 livrée, v0.55 candidate (#235)
 v0.54 production vérifiée le 02/12/2026 (PR #233, CI #374, E2E BON, snapshot Neon snap-wispy-star-bfusmxsk, main 8c03db1e, READY, health/version 200). #232 livrée ; #73/#74 ouverts. BS-033k : inventaire local des tableaux, contrôle des légendes, liste de tableaux dans les exports de livre. Figures binaires reportées jusqu'au contrat d'intégrité, stockage privé et validation des fichiers. Aucun nouveau schéma. Recette avant publication.
+
+## v0.55 livrée, v0.56 candidate (#238)
+v0.55 production vérifiée le 03/12/2026 (PR #236, CI #379, E2E BON, snapshot Neon snap-odd-term-bfslj54l, main 50dc507b, READY, health/version 200). #235 livrée ; #73/#74 ouverts. BS-033l : équation textuelle numérotée, centrage par défaut, export immuable. Équations structurées, références stables et figures binaires reportées. Aucune migration. Recette avant publication.

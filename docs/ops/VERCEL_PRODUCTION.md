@@ -230,3 +230,6 @@ Aucune migration, nouvelle dépendance, route, variable ou secret. La projection
 
 ## Candidate v0.55 — répertoire des tableaux
 Aucune migration, dépendance, route, variable ou secret. Contrôler les exports longs et l'éventuelle augmentation du nombre de pages des livres légendés ; aperçu de chapitre sans répertoire. La liste est une projection, rollback vers v0.54 compatible au niveau des données (pas de nouvel attribut), mais l'ancien export ne contient pas la liste. CI au SHA final, E2E BON, snapshot Neon, main-only Preview OFF, sondes et journal. ClamAV/IA externe OFF.
+
+## Candidate v0.56 — équations textuelles
+Aucune migration, dépendance, route, variable ou secret. Suffixes calculés à la lecture de la révision figée. Surveiller DOCUMENT_TYPOGRAPHY_INVALID, rendu Unicode et exports scientifiques. En rollback vers v0.55 ou antérieur, ne pas éditer les documents portant equation : ancienne validation peut rejeter le rôle. Préserver snapshots. CI au SHA final, E2E BON, snapshot Neon, main-only Preview OFF, sondes et journal. ClamAV/IA externe OFF.
