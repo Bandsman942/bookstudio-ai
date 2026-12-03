@@ -1584,6 +1584,31 @@ const v37GlobalSecond=await request('/api/v1/search?q='+v37ScopedWord+'&offset=3
  {cookie:author});
 assert.equal(v37GlobalSecond.status,200);
 assert.equal(v37GlobalSecond.data.hits.length,5);
+// v0.60 #250: occurrence-level search on the same synthetic saved manuscript.
+const v60Search='/api/v1/books/'+v37ScopedId+'/search?q='+v37ScopedWord;
+const v60Before=await request(v60Search,{cookie:author});
+assert.equal(v60Before.status,200);assert.equal(v60Before.data.total,35);
+const v60Split=await request('/api/v1/books/'+v37ScopedId+'/chapters/'+v37ScopedFirstId,{
+ method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'paragraph',content:[
+  {type:'text',text:v37ScopedWord.slice(0,6)},{type:'text',text:v37ScopedWord.slice(6),marks:[{type:'bold'}]},
+  {type:'text',text:' puis '+v37ScopedWord+' <img src=x>'}
+ ]}]}}
+});
+assert.equal(v60Split.status,200);
+const v60First=await request(v60Search,{cookie:author}),v60Second=await request(v60Search+'&offset=30',{cookie:author});
+assert.equal(v60First.status,200);assert.equal(v60Second.status,200);
+assert.equal(v60First.data.total,36);assert.equal(v60Second.data.total,36);
+assert.notEqual(v60Before.data.revisionToken,v60First.data.revisionToken);
+assert.equal(v60First.data.revisionToken,v60Second.data.revisionToken);
+assert.equal(v60First.data.hits.length,30);assert.equal(v60Second.data.hits.length,6);
+assert.equal(v60First.data.nextOffset,30);assert.equal(v60Second.data.nextOffset,null);
+const v60Hits=[...v60First.data.hits,...v60Second.data.hits];
+assert.equal(new Set(v60Hits.map(h=>h.chapterId+'/'+h.ordinal)).size,36);
+assert.deepEqual(v60Hits.filter(h=>h.chapterId===v37ScopedFirstId).map(h=>[h.revision,h.ordinal]),[[2,0],[2,1]]);
+assert.ok(v60Hits.every(h=>h.snippet.slice(h.matchStart,h.matchStart+h.matchLength)===v37ScopedWord));
+assert.equal((await request(v60Search,{cookie:outsider})).status,404);
+assert.equal((await request(v60Search)).status,401);
+assert.equal((await request(v60Search+'&offset=1',{cookie:author})).status,400);
 const v37ScopedMeta=await request('/api/v1/books?'+new URLSearchParams({
  q:'Ouvrage pour recherche multipage v37',limit:'10'
 }),{cookie:author});
@@ -1597,6 +1622,7 @@ const v37ArchivedScoped=await request('/api/v1/books/'+v37ScopedId,{
 assert.equal(v37ArchivedScoped.status,200);
 assert.equal((await request(v37ScopedBase,{cookie:author})).status,404,
  'archived book no longer accessible to scoped search');
+assert.equal((await request(v60Search,{cookie:author})).status,404,'archived book excluded from occurrence search');
 const v37SearchAfterArchive=await request('/api/v1/search?q='+v37ScopedWord,{cookie:author});
 assert.equal(v37SearchAfterArchive.data.hits.some(hit=>hit.bookId===v37ScopedId),false,
  'global search excludes archived sources');
