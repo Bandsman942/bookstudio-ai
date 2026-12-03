@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {Prisma} from '@prisma/client';
 import {prisma} from '@bookstudio/database';
 import {activeUser} from '@/lib/auth';
@@ -38,9 +39,10 @@ export async function GET(req:Request,{params}:{params:Promise<{bookId:string}>}
    `);
    if(!row?.allowed)return errorResponse('NOT_FOUND',404);
    if(row.tooLarge)return errorResponse('SEARCH_BOOK_TOO_LARGE',422);
+   const revisionToken=createHash('sha256').update(JSON.stringify(row.chapters.map(c=>[c.chapterId,c.chapterTitle,c.revision]))).digest('hex');
    const result=savedOccurrencePage(row.chapters,q,offset,SEARCH_PAGE_SIZE);
    const hasMore=offset+result.hits.length<result.total;
    const limitReached=hasMore&&offset>=SEARCH_MAX_OFFSET;
-   return Response.json({...result,query:q,bookId,offset,hasMore,limitReached,nextOffset:hasMore&&!limitReached?offset+SEARCH_PAGE_SIZE:null,scope:'saved-current-book-occurrences'},{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+   return Response.json({...result,revisionToken,query:q,bookId,offset,hasMore,limitReached,nextOffset:hasMore&&!limitReached?offset+SEARCH_PAGE_SIZE:null,scope:'saved-current-book-occurrences'},{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
  }catch{return errorResponse('SEARCH_TEMPORARILY_UNAVAILABLE',503);}
 }
