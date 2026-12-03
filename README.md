@@ -5,7 +5,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 ## Version et état réel
 
 - **v0.59.0-alpha candidate, non déployée** : registre privé des illustrations confirmées, métadonnées, crédit et texte alternatif, permissions et statut de scan. [Fiche](docs/releases/v0.59.0.md) · [Recette](docs/qa/E2E-MEDIA-REGISTRY-0.59.0.md).
-- **v0.58.0-alpha livrée le 3 décembre 2026** : prévol réel du PDF de lecture, nombre de pages et taille générés, blocages contextualisés. [Fiche](docs/releases/v0.58.0.md) · [Recette](docs/qa/E2E-PDF-PREFLIGHT-0.58.0.md).
+- **v0.58.0-alpha livrée le 3 décembre 2026** ([journal](docs/deployments/2026-12-03-v0.58.0-alpha.md)) : prévol réel du PDF de lecture, nombre de pages et taille générés, blocages contextualisés. [Fiche](docs/releases/v0.58.0.md) · [Recette](docs/qa/E2E-PDF-PREFLIGHT-0.58.0.md).
 - **v0.57.0-alpha livrée le 3 décembre 2026** ([journal](docs/deployments/2026-12-03-v0.57.0-alpha.md)) : contrôle éditorial de prépublication des snapshots, cinq diagnostics non bloquants et rapport privé par chapitre. [Fiche](docs/releases/v0.57.0.md) · [Recette](docs/qa/E2E-SNAPSHOT-PREFLIGHT-0.57.0.md).
 - **v0.56.0-alpha livrée le 3 décembre 2026** ([journal](docs/deployments/2026-12-03-v0.56.0-alpha.md)) : équations textuelles éditables, centrage par défaut et numéros calculés par chapitre dans les exports. [Fiche](docs/releases/v0.56.0.md) · [Recette](docs/qa/E2E-TEXT-EQUATIONS-0.56.0.md).
 
