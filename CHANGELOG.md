@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.59.0] — candidate privée, non déployée
+## [0.60.0] — candidate privée, non déployée
+- #250 : recherche exhaustive bornée dans un ouvrage sauvegardé, total des occurrences, extraits surlignés, navigation Studio par chapitre et page, sauts révision/ordinal, surlignages locaux temporaires ; recherche lecture à travers marques adjacentes, remplacement conservateur maintenu. Détection de pages périmées, FR/EN, mobile. Aucun schéma ni variable nouvelle.
+
+## [0.59.0] — alpha privée livrée (Vercel READY), 3 décembre 2026 (PR #248, CI #403)
 - BS-005i #249 : ruban Word-like à sept onglets, recherche/remplacement et historique via les panneaux déjà montés, accès direct aux commentaires et répertoire des tableaux, panneau central à chargement explicite pour sources/illustrations/snapshots et exports/prévols. Gel de l'éditeur pendant les opérations d'ouvrage, attente de sauvegarde, protection des formulaires et transferts, restauration globale depuis la fiche uniquement. Navigation clavier et scroll indépendant sur mobile. Aucune commande de rendu image ou IA fictive, aucune migration supplémentaire.
 - BS-033o #247 : registre privé des images PNG/JPEG/WebP confirmées par livre, pagination 50, métadonnées titre/texte alternatif/crédit modifiables OWNER/EDITOR, contrôle génération/révision, audit sans texte, statut scan vérifié, reconfirmation réinitialise les métadonnées. GET/PATCH media, UI FR/EN à chargement explicite. Migration Neon additive quatre colonnes ; aucun changement Supabase ou accès binaire nouveau. Insertion et export des images restent interdits même si statut clean jusqu'au contrat de promotion immuable, validation du décodage et snapshots. Tests domaine et HTTP.
 

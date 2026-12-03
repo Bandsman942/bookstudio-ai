@@ -1871,3 +1871,16 @@ html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{conte
 .studio-resource-panel .media-registry-list li{min-width:0}
 .studio-resource-header button:disabled{opacity:.5}
 .studio-resource-body .source-files,.studio-resource-body .versions-section{min-width:0;overflow-wrap:anywhere}
+
+/* Word-like book occurrence navigation */
+.studio-outline-tabs{flex-wrap:wrap}
+.studio-book-search{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:auto;padding:8px;gap:8px;overscroll-behavior:contain}
+.studio-book-search form,.studio-book-search label{display:grid;gap:6px;min-width:0}
+.studio-book-search input{min-width:0;width:100%}
+.studio-book-search-list{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.studio-book-search-heading{display:block;margin:8px 0 4px;font-size:12px}
+.studio-book-search-hit{display:grid;width:100%;gap:5px;text-align:start;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+.studio-book-search-hit.active{outline:2px solid #ffab40;outline-offset:-2px}
+.studio-book-search-hit.active mark{background:#ffab40!important;color:#17202a!important}
+.studio-book-search-hit:focus-visible{outline:2px solid var(--menu-focus)}
+@media(max-width:900px){.studio-book-search-hit,.studio-book-search button{min-height:44px}}

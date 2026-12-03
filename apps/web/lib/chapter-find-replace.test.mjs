@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Schema} from '@tiptap/pm/model';
 import {EditorState} from '@tiptap/pm/state';
 import {history,undo} from '@tiptap/pm/history';
-import {findChapterTextMatches,applyChapterTextReplacements,
+import {findChapterTextMatches,findChapterReadMatches,applyChapterTextReplacements,
  FIND_MAX_MATCHES,validateChapterReplacement} from './chapter-find-replace.ts';
 
 const schema=new Schema({
@@ -91,4 +91,12 @@ test('rejects unsafe replacement and oversize without dispatch',()=>{
  assert.equal(state.doc.textContent[0],'x');
  assert.equal(state.doc.textContent.length,2*1024*1024-119,
    'live editor state unchanged on validation failure');
+});
+
+test('read-only search crosses marks but not blocks and matches saved JSON ordinals',()=>{
+ const doc=make(p(schema.text('intel'),schema.text('ligence',[schema.marks.bold.create()])),p(schema.text('intelligence')),p(schema.text('intel')),p(schema.text('ligence')));
+ const result=findChapterReadMatches(doc,'intelligence');
+ assert.equal(result.matches.length,2);
+ assert.deepEqual(result.matches.map(hit=>doc.textBetween(hit.from,hit.to)),['intelligence','intelligence']);
+ assert.equal(findChapterTextMatches(doc,'intelligence').matches.length,1);
 });

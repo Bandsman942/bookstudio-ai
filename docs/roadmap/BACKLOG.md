@@ -308,3 +308,6 @@ v0.58 production vérifiée le 03/12/2026 (PR #245, CI #395, E2E BON, snapshot N
 
 ## v0.59 — complément ergonomie Studio (#249)
 À la demande du propriétaire, intégrer les commandes livrées dans un ruban Word-like à sept onglets et les panneaux centraux sources/média/versions sans quitter le chapitre. Réutilisation des moteurs et contrôles existants, garde sauvegarde/activité, ACL inchangée. Pas de nouvelle capacité binaire, LaTeX, bibliographie ou IA. PR #248 élargie ; recertification complète avant E2E BON. #247 et #249 ne seront clôturées qu'après production vérifiée. Suite P0 selon roadmap : sécurité des médias, import fidèle et corpus avant IA/bibliographie.
+
+## v0.59 READY, v0.60 candidate (#250)
+Vercel confirme READY pour main 6279f50f, E2E BON / PR #248 / CI #403, snapshot Neon préalable. Health/version à vérifier. Recherche Word-like par occurrence, navigation interchapitres, surlignages non persistants, lecture traversant les marques adjacentes ; CI et recette propriétaire requises. Import fidèle, exports, sécurité binaire et corpus restent ouverts ; aucun nouveau taux global calculé.

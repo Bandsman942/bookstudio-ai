@@ -1,17 +1,19 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {useEditor} from '@tiptap/react';
-import {TextSelection} from '@tiptap/pm/state';
+import {Plugin,PluginKey,TextSelection} from '@tiptap/pm/state';
+import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
 import {
- findChapterTextMatches,applyChapterTextReplacements,
+ findChapterTextMatches,findChapterReadMatches,applyChapterTextReplacements,
  type ChapterFindResult,FIND_MAX_MATCHES
 } from '@/lib/chapter-find-replace';
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;chapterTitle:string;canEdit:boolean;
- canReplaceNow:()=>boolean;available?:boolean;openRequest?:{sequence:number;replace:boolean}|null};
+ canReplaceNow:()=>boolean;available?:boolean;openRequest?:{sequence:number;replace:boolean;query?:string;ordinal?:number}|null};
+const findDecorationsKey=new PluginKey<DecorationSet>('bookstudio-find-decorations');
 type Confirmation={doc:Editor['state']['doc'];signature:string;count:number};
 
 /** Local, zero-network search. Replacement uses ONE prevalidated
@@ -34,9 +36,50 @@ export default function ChapterFindReplacePanel({
  const inputRef=useRef<HTMLInputElement>(null);
  const handled=useRef(0);
  useEffect(()=>{
+   if(!editor||editor.isDestroyed)return;
+   const plugin=new Plugin<DecorationSet>({
+     key:findDecorationsKey,
+     state:{init:()=>DecorationSet.empty,apply:(tr,previous)=>{
+       const next=tr.getMeta(findDecorationsKey) as DecorationSet|undefined;
+       return next??(tr.docChanged?DecorationSet.empty:previous);
+     }},
+     props:{decorations:state=>findDecorationsKey.getState(state)??DecorationSet.empty}
+   });
+   editor.registerPlugin(plugin);
+   return ()=>{if(!editor.isDestroyed)editor.unregisterPlugin(findDecorationsKey);};
+ },[editor]);
+ useEffect(()=>{
+   if(!editor||editor.isDestroyed||!findDecorationsKey.getState(editor.state))return;
+   let decorations=DecorationSet.empty;
+   if(available&&open&&!scanning&&query.trim()){
+     try{
+       const fresh=(replaceMode?findChapterTextMatches:findChapterReadMatches)(editor.state.doc,query,caseSensitive);
+       const first=Math.max(0,Math.min(index-250,fresh.matches.length-500));
+       decorations=DecorationSet.create(editor.state.doc,fresh.matches.slice(first,first+500).map((hit,i)=>
+         Decoration.inline(hit.from,hit.to,{class:i+first===index?'chapter-find-match chapter-find-match-active':'chapter-find-match',
+           style:'background-color:'+(i+first===index?'#ffab40':'#f8da62')+';color:#17202a;'})));
+     }catch{/* Invalid input never alters content or leaves stale highlights. */}
+   }
+   editor.view.dispatch(editor.state.tr.setMeta(findDecorationsKey,decorations).setMeta('addToHistory',false));
+ },[editor,available,open,scanning,query,caseSensitive,index,version,scan,replaceMode]);
+ useEffect(()=>{
    if(!available){setOpen(false);setConfirmation(null);return;}
-   if(openRequest&&openRequest.sequence!==handled.current){handled.current=openRequest.sequence;setOpen(true);setReplaceMode(openRequest.replace&&canEdit);setConfirmation(null);requestAnimationFrame(()=>inputRef.current?.focus());}
- },[available,openRequest,canEdit]);
+   if(openRequest&&openRequest.sequence!==handled.current&&editor){
+     handled.current=openRequest.sequence;setOpen(true);setReplaceMode(openRequest.replace&&canEdit);setConfirmation(null);
+     if(openRequest.query!==undefined&&openRequest.ordinal!==undefined){
+       setQuery(openRequest.query);setCaseSensitive(false);
+       try{
+         const fresh=findChapterReadMatches(editor.state.doc,openRequest.query,false);
+         const match=fresh.matches[openRequest.ordinal];
+         setScan(fresh);
+         if(match){
+           setIndex(openRequest.ordinal);
+           editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc,match.from,match.to)).scrollIntoView());
+         }else notify({tone:'warning',title:locale==='fr'?'Occurrence non ciblée':'Match not targeted',detail:locale==='fr'?'La cible a changé ou dépasse les 30 030 résultats navigables dans ce chapitre.':'The target changed or exceeds 30,030 navigable matches in this chapter.'});
+       }catch{setIndex(0);}
+     }else requestAnimationFrame(()=>inputRef.current?.focus());
+   }
+ },[available,openRequest,canEdit,editor,locale,notify]);
 
  useEffect(()=>{
    if(!editor)return;
@@ -69,7 +112,7 @@ export default function ChapterFindReplacePanel({
    setScanning(true);
    const timeout=setTimeout(()=>{
      try{
-       const result=findChapterTextMatches(editor.state.doc,query,caseSensitive);
+       const result=(replaceMode?findChapterTextMatches:findChapterReadMatches)(editor.state.doc,query,caseSensitive);
        setScan(result);setIndex(previous=>Math.min(previous,Math.max(0,result.matches.length-1)));
        setError('');
      }catch{
@@ -81,13 +124,13 @@ export default function ChapterFindReplacePanel({
      }finally{setScanning(false);}
    },130);
    return ()=>clearTimeout(timeout);
- },[open,editor,query,caseSensitive,version,locale]);
+ },[open,editor,query,caseSensitive,version,locale,replaceMode]);
  useEffect(()=>{setConfirmation(null);},[query,value,caseSensitive]);
 
  function showMatch(nextIndex:number){
    if(!editor||!query.trim())return;
    let fresh:ChapterFindResult;
-   try{fresh=findChapterTextMatches(editor.state.doc,query,caseSensitive);}
+   try{fresh=(replaceMode?findChapterTextMatches:findChapterReadMatches)(editor.state.doc,query,caseSensitive);}
    catch{return;}
    if(fresh.matches.length===0)return;
    const normalized=(nextIndex+fresh.matches.length)%fresh.matches.length;
@@ -231,8 +274,8 @@ export default function ChapterFindReplacePanel({
      <div className="chapter-find-nav" aria-live="polite" aria-busy={scanning}>
        <span>{!query.trim()?(locale==='fr'?'Saisir un texte':'Enter text'):
          scanning?(locale==='fr'?'Recherche…':'Searching…'):
-         over?(locale==='fr'?'Plus de 500 résultats (liste limitée)':
-           'Over 500 results (list limited)'):
+         over?(locale==='fr'?'Plus de '+(replaceMode?'500':'30 030')+' résultats (liste limitée)':
+           'Over '+(replaceMode?'500':'30,030')+' results (list limited)'):
          count?(index+1)+' / '+count:
            (locale==='fr'?'Aucun résultat':'No matches')}</span>
        <button className="button small secondary" type="button"
@@ -242,10 +285,11 @@ export default function ChapterFindReplacePanel({
          disabled={!count||scanning} onClick={()=>showMatch(index+1)}>
          {locale==='fr'?'Suivant':'Next'}</button>
        {canEdit&&<button className="text-button" type="button"
-         aria-expanded={replaceMode} onClick={()=>setReplaceMode(v=>!v)}>
+         aria-expanded={replaceMode} onClick={()=>{setReplaceMode(v=>!v);setConfirmation(null);setScan({matches:[],limited:false});setIndex(0);setScanning(true);}}>
          {replaceMode?(locale==='fr'?'Masquer remplacer':'Hide replace'):
            (locale==='fr'?'Remplacer…':'Replace…')}</button>}
      </div>
+     {!replaceMode&&count>500&&<p className="source-note">{locale==='fr'?'Surlignage limité à une fenêtre de 500 occurrences autour de la cible. La navigation couvre les résultats comptabilisés.':'Highlights limited to a 500-match window around the target. Navigation covers counted results.'}</p>}
      {replaceMode&&canEdit&&<div className="chapter-find-replace">
        <label>{locale==='fr'?'Remplacer par':'Replace with'}
          <input type="text" value={value} maxLength={1000}
@@ -268,8 +312,8 @@ export default function ChapterFindReplacePanel({
        </div>
      </div>}
      <p className="source-note chapter-find-note">{locale==='fr'?
-       'Recherche locale, sans IA ni réseau. Seuls les termes inclus dans un même segment de texte sont remplaçables : les styles, liens et blocs adjacents sont protégés. Une opération « tout remplacer » est atomique, annulable en une étape, limitée à 500 occurrences. La sauvegarde suit le mécanisme habituel.':
-       'Local search, no AI or network. Only matches within one text segment can be replaced, protecting adjacent styles, links and blocks. Replace all is atomic, one-step undoable and limited to 500 matches. Existing autosave applies.'}</p>
+       'Recherche locale, sans IA ni réseau. La lecture couvre les segments de texte adjacents ; seuls les termes inclus dans un même segment de texte sont remplaçables : les styles, liens et blocs adjacents sont protégés. Une opération « tout remplacer » est atomique, annulable en une étape, limitée à 500 occurrences. La sauvegarde suit le mécanisme habituel.':
+       'Local search, no AI or network. Reading spans adjacent text runs; only matches within one text segment can be replaced, protecting adjacent styles, links and blocks. Replace all is atomic, one-step undoable and limited to 500 matches. Existing autosave applies.'}</p>
      {error&&<p role="alert" className="form-error">{error}</p>}
    </section>}
  </div>;

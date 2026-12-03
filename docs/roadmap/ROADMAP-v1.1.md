@@ -39,3 +39,6 @@ Avancement global = somme des poids de lots multipliés par leurs taux d'accompl
 
 ### Complément v0.59 — BS-005i #249
 Le propriétaire demande un Studio Word-like intégrant toutes les commandes éditoriales existantes ; la candidate #248 inclut désormais le registre #247 et ce complément #249. Sept onglets et outils d'ouvrage à la demande dans le viewport du Studio ; mêmes moteurs et ACL ; restaurations globales via fiche. La sécurité des binaires demeure P0. La CI #400 du registre seul ne certifie pas le nouveau SHA ; refaire CI et E2E. Aucun recalcul du taux d'accomplissement global.
+
+### v0.60 — recherche Word-like (#250)
+Le lot de recherche demandé par le propriétaire ajoute les occurrences et la navigation Studio dans les révisions sauvegardées. Production v0.59 Vercel READY, contrôles health/version non confirmés ; v0.60 candidate non fusionnée. Import fidèle et sécurité des médias restent prioritaires, aucune activation IA ni hausse chiffrée automatique.

@@ -13,6 +13,51 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /books/{bookId}/search:
+    get:
+      summary: Recherche littérale par occurrence dans le manuscrit courant sauvegardé
+      description: Révisions actives et ACL membership ; ordre du manuscrit, 500 chapitres et 20 Mio maximum, réponse privée sans cache.
+      parameters:
+        - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: q, in: query, required: true, schema: {type: string, minLength: 2, maxLength: 80}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, maximum: 30000, multipleOf: 30}}
+      responses:
+        '200':
+          description: Total exact dans le périmètre, pages de 30, token des révisions et extraits.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [query, bookId, hits, total, revisionToken, offset, hasMore, limitReached, nextOffset, scope]
+                properties:
+                  query: {type: string}
+                  bookId: {type: string, format: uuid}
+                  total: {type: integer, minimum: 0}
+                  revisionToken: {type: string}
+                  offset: {type: integer}
+                  hasMore: {type: boolean}
+                  limitReached: {type: boolean}
+                  nextOffset: {type: [integer, 'null']}
+                  scope: {type: string, const: saved-current-book-occurrences}
+                  hits:
+                    type: array
+                    maxItems: 30
+                    items:
+                      type: object
+                      required: [chapterId, chapterTitle, revision, ordinal, snippet, matchStart, matchLength]
+                      properties:
+                        chapterId: {type: string, format: uuid}
+                        chapterTitle: {type: string}
+                        revision: {type: integer}
+                        ordinal: {type: integer, minimum: 0}
+                        snippet: {type: string}
+                        matchStart: {type: integer, minimum: 0}
+                        matchLength: {type: integer, minimum: 1}
+        '400': {description: Requête ou pagination invalide}
+        '401': {description: Session requise}
+        '404': {description: Ouvrage indisponible}
+        '422': {description: Budget de recherche dépassé sans résultat partiel}
+        '503': {description: Recherche temporairement indisponible}
   /books/{bookId}/media:
     get:
       summary: Registre privé des illustrations confirmées (métadonnées seules)
