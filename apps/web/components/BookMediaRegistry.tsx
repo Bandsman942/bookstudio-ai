@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
 type Media={id:string;name:string;size:number;mediaType:string;generation:string;revision:number;title:string|null;altText:string|null;credit:string|null;scanStatus:string;insertable:false};
@@ -7,7 +7,7 @@ const copy={
  fr:{heading:'Illustrations — registre éditorial',open:'Consulter les illustrations',refresh:'Actualiser',next:'Page suivante',first:'Première page',close:'Fermer',loading:'Chargement…',empty:'Aucune illustration confirmée sur cette page.',help:'Ajoutez des images PNG, JPEG ou WebP via Fichiers sources. Le registre présente uniquement les métadonnées confirmées, sans aperçu ni accès au binaire.',blocked:'Insertion et export des illustrations désactivés : intégrité et sécurité du rendu à valider.',title:'Titre éditorial',alt:'Texte alternatif',credit:'Crédit / attribution',edit:'Modifier les métadonnées',save:'Enregistrer',cancel:'Annuler',saved:'Métadonnées enregistrées',error:'Registre des illustrations indisponible.',conflict:'Les métadonnées ou la génération du fichier ont changé. Actualisez avant de modifier.',rejected:'Fichier rejeté : modification interdite.',invalid:'Métadonnées invalides ou trop longues.',noAlt:'Texte alternatif absent',noTitle:'Sans titre',status:{UNSCANNED:'Non analysé',QUEUED:'En attente',SCANNING:'Analyse en cours',SCAN_PENDING_PROMOTION:'Promotion en attente',SCANNED_CLEAN:'Analyse sans détection',REJECTED:'Rejeté',SCAN_UNAVAILABLE:'Analyse indisponible'}},
  en:{heading:'Illustrations — editorial registry',open:'View illustrations',refresh:'Refresh',next:'Next page',first:'First page',close:'Close',loading:'Loading…',empty:'No confirmed illustrations on this page.',help:'Add PNG, JPEG or WebP images through Source files. This registry shows confirmed metadata only, without previews or binary access.',blocked:'Illustration insertion and export disabled pending rendering integrity and security checks.',title:'Editorial title',alt:'Alternative text',credit:'Credit / attribution',edit:'Edit metadata',save:'Save',cancel:'Cancel',saved:'Metadata saved',error:'Illustration registry unavailable.',conflict:'Metadata or file generation changed. Refresh before editing.',rejected:'Rejected file: editing disabled.',invalid:'Invalid or oversized metadata.',noAlt:'Alternative text missing',noTitle:'Untitled',status:{UNSCANNED:'Not scanned',QUEUED:'Queued',SCANNING:'Scanning',SCAN_PENDING_PROMOTION:'Promotion pending',SCANNED_CLEAN:'Scan found no detection',REJECTED:'Rejected',SCAN_UNAVAILABLE:'Scan unavailable'}}
 } as const;
-export default function BookMediaRegistry({bookId,editable}:{bookId:string;editable:boolean}){
+export default function BookMediaRegistry({bookId,editable,autoOpen=false}:{bookId:string;editable:boolean;autoOpen?:boolean}){
  const {locale}=useAppPreferences(),t=copy[locale],{notify}=useToast();
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[items,setItems]=useState<Media[]>([]),[after,setAfter]=useState<string|null>(null),[next,setNext]=useState<string|null>(null),[error,setError]=useState('');
  const [draft,setDraft]=useState<{item:Media;title:string;altText:string;credit:string}|null>(null);
@@ -21,6 +21,7 @@ export default function BookMediaRegistry({bookId,editable}:{bookId:string;edita
    setItems(data.items);setNext(data.nextAfter??null);
   }catch{setError(t.error);notify({tone:'error',title:t.error,detail:locale==='fr'?'Impossible de charger ou enregistrer les métadonnées de cet ouvrage. Réessayez.':'Could not load or save this book’s media metadata. Please retry.'});}finally{setBusy(false);}
  }
+ useEffect(()=>{if(autoOpen)void load(null);},[bookId,autoOpen]);
  async function save(event:React.FormEvent){
   event.preventDefault();if(!draft||busy||!editable)return;
   setBusy(true);setError('');

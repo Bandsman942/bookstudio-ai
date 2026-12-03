@@ -11,7 +11,7 @@ import {
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;chapterTitle:string;canEdit:boolean;
- canReplaceNow:()=>boolean};
+ canReplaceNow:()=>boolean;available?:boolean;openRequest?:{sequence:number;replace:boolean}|null};
 type Confirmation={doc:Editor['state']['doc'];signature:string;count:number};
 
 /** Local, zero-network search. Replacement uses ONE prevalidated
@@ -19,7 +19,7 @@ type Confirmation={doc:Editor['state']['doc'];signature:string;count:number};
  * It does not rewrite mark boundaries, which are explicitly not searched.
  */
 export default function ChapterFindReplacePanel({
- editor,chapterTitle,canEdit,canReplaceNow
+ editor,chapterTitle,canEdit,canReplaceNow,available=true,openRequest
 }:Props){
  const {locale}=useAppPreferences(),{notify}=useToast();
  const [open,setOpen]=useState(false),[replaceMode,setReplaceMode]=useState(false);
@@ -32,6 +32,11 @@ export default function ChapterFindReplacePanel({
  const [confirmation,setConfirmation]=useState<Confirmation|null>(null);
  const [error,setError]=useState('');
  const inputRef=useRef<HTMLInputElement>(null);
+ const handled=useRef(0);
+ useEffect(()=>{
+   if(!available){setOpen(false);setConfirmation(null);return;}
+   if(openRequest&&openRequest.sequence!==handled.current){handled.current=openRequest.sequence;setOpen(true);setReplaceMode(openRequest.replace&&canEdit);setConfirmation(null);requestAnimationFrame(()=>inputRef.current?.focus());}
+ },[available,openRequest,canEdit]);
 
  useEffect(()=>{
    if(!editor)return;
@@ -41,6 +46,7 @@ export default function ChapterFindReplacePanel({
  },[editor]);
  useEffect(()=>{
    const key=(event:KeyboardEvent)=>{
+     if(!available)return;
      const mod=event.ctrlKey||event.metaKey;
      if(!mod||event.altKey||event.shiftKey)return;
      const letter=event.key.toLowerCase();
@@ -54,7 +60,7 @@ export default function ChapterFindReplacePanel({
    };
    document.addEventListener('keydown',key);
    return ()=>document.removeEventListener('keydown',key);
- },[canEdit,open]);
+ },[canEdit,open,available]);
  useEffect(()=>{
    if(open)window.requestAnimationFrame(()=>inputRef.current?.focus());
  },[open]);
@@ -192,10 +198,10 @@ export default function ChapterFindReplacePanel({
        'Find / replace (Ctrl+F / Ctrl+H)'}
      aria-label={locale==='fr'?'Rechercher ou remplacer dans le chapitre':
        'Find or replace in this chapter'}
-     aria-expanded={open} onClick={()=>{
+     aria-expanded={open} disabled={!available} onClick={()=>{
        setOpen(v=>!v);setConfirmation(null);
      }}>⌕</button>
-   {open&&<section className="chapter-find-panel" role="region"
+   {available&&open&&<section className="chapter-find-panel" role="region"
      aria-label={locale==='fr'?'Recherche dans le chapitre':'Find in chapter'}>
      <div className="chapter-find-heading">
        <strong>{locale==='fr'?'Rechercher dans le chapitre':'Find in chapter'}</strong>

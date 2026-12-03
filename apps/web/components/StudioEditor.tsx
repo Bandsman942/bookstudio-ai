@@ -4,7 +4,8 @@ import {useRouter} from 'next/navigation';
 import {EditorContent,useEditor} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {safeExternalHref,tableInventory} from '@bookstudio/domain';
-import EditorRibbon from './EditorRibbon';
+import EditorRibbon,{type ResourceKind} from './EditorRibbon';
+import StudioResourcePanel from './StudioResourcePanel';
 import ChapterPagePreview from './ChapterPagePreview';
 import {PageBreak} from '@/lib/page-break-extension';
 import {editorialNoteExtensions} from '@/lib/editorial-note-extension';
@@ -46,6 +47,8 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  const [tables,setTables]=useState(()=>tableInventory(initialContent));
  const [recovery,setRecovery]=useState<string|null>(null);
  const [leftPanel,setLeftPanel]=useState(true),[narrowNav,setNarrowNav]=useState(false),[paged,setPaged]=useState(false),[pageCount,setPageCount]=useState<number|null>(null);
+ const [resource,setResource]=useState<ResourceKind|null>(null);
+ const [findRequest,setFindRequest]=useState<{sequence:number;replace:boolean}|null>(null),[historyRequest,setHistoryRequest]=useState(0);
  const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'>('chapters');
  const partStarts=new Set(partBoundaryIndices(chapters));
  const revisionRef=useRef(revision),savedContentRef=useRef(JSON.stringify(initialContent)),pendingRef=useRef(false),savingRef=useRef(false),lastJson=useRef(JSON.stringify(initialContent));
@@ -185,7 +188,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
      },350);
    }
  });
- useEffect(()=>{if(editor)editor.setEditable(canEdit&&!paged,false);},[editor,canEdit,paged]);
+ useEffect(()=>{if(editor)editor.setEditable(canEdit&&!paged&&!resource,false);},[editor,canEdit,paged,resource]);
  useEffect(()=>{
    if(!editor)return;
    setWordCount(editor.getText().trim().split(/\s+/).filter(Boolean).length);
@@ -391,6 +394,22 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  function protectNavigation(event:React.MouseEvent){
    if(!canLeaveEditor())event.preventDefault();else setMobileNav(false);
  }
+ function chapterSettled(){return !pendingRef.current&&!savingRef.current&&!conflictRef.current&&!recovery&&(!canEdit||state==='saved');}
+ function openResource(kind:ResourceKind){
+   if(!chapterSettled()){
+     notify({tone:'warning',title:locale==='fr'?'Enregistrement du chapitre à terminer':'Finish saving the chapter',detail:locale==='fr'?'Enregistrez ou résolvez le brouillon avant d’ouvrir les outils de l’ouvrage.':'Save or resolve the chapter draft before opening book tools.'});return;
+   }
+   // Freeze the live editor before mounting a book-level panel. Do not navigate.
+   editor?.setEditable(false,false);setMobileNav(false);setMobilePanel(false);setResource(kind);
+ }
+ function closeResource(){setResource(null);if(!paged&&canEdit)editor?.setEditable(true,false);}
+ function revealEditorial(target:'comments'|'tables'){
+   if(resource)return;
+   if(focus)setFocus(false);
+   if(compact){setMobileNav(false);setMobilePanel(true);}else setRightPanel(true);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById(target==='comments'?'studio-comments-anchor':'studio-tables-anchor')?.scrollIntoView({block:'start',behavior:'auto'})));
+ }
+ function navigateBook(path:string){if(canLeaveEditor())router.push(path);}
  function toggleLeftPanel(){
    if(focus)setFocus(false);
    if(window.matchMedia('(max-width: 900px)').matches){setMobilePanel(false);setMobileNav(v=>!v);}else setLeftPanel(v=>!v);
@@ -465,16 +484,16 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
       </div>
       <div className="studio-actions">
         <span className={'save-state save-'+state}>{!canEdit?t('common.readOnly'):state==='saved'?'✓ '+t('editor.saved'):state==='editing'?'● '+t('editor.modified'):state==='saving'?'◌ '+t('editor.saving'):state==='conflict'?'⚠ '+t('editor.conflict'):state==='offline'?'◌ '+t('editor.offlineDraft'):'⚠ '+t('editor.unsaved')}</span>
-        <ChapterFindReplacePanel editor={editor} chapterTitle={chapterTitle} canEdit={canEdit&&!paged}
-          canReplaceNow={()=>canEdit&&!paged&&!conflictRef.current&&!recovery&&
+        <ChapterFindReplacePanel editor={editor} chapterTitle={chapterTitle} canEdit={canEdit&&!paged&&!resource} available={!paged&&!resource} openRequest={findRequest}
+          canReplaceNow={()=>canEdit&&!paged&&!resource&&!conflictRef.current&&!recovery&&
             state!=='conflict'&&state!=='offline'&&state!=='error'&&
             (typeof navigator==='undefined'||navigator.onLine)}/>
         <button type="button" className="studio-shortcuts-trigger" title={locale==='fr'?'Raccourcis clavier (?)':'Keyboard shortcuts (?)'}
           aria-label={locale==='fr'?'Aide des raccourcis clavier':'Keyboard shortcuts help'}
           onClick={()=>document.dispatchEvent(new Event('bookstudio-shortcuts-open'))}>?</button>
         <ChapterRevisionsPanel bookId={bookId} chapterId={chapterId}
-          canEdit={canEdit} getCurrentRevision={()=>revisionRef.current}
-          canRestoreNow={()=>canEdit&&!paged&&!pendingRef.current&&!savingRef.current&&
+          canEdit={canEdit&&!resource} available={!resource} openRequest={historyRequest} getCurrentRevision={()=>revisionRef.current}
+          canRestoreNow={()=>canEdit&&!paged&&!resource&&!pendingRef.current&&!savingRef.current&&
             !conflictRef.current&&state==='saved'&&!recovery}
           onRestored={()=>router.refresh()}/>
         <button type="button" className="studio-insights-toggle" ref={insightsToggleRef}
@@ -493,14 +512,15 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         ]}/>
       </div>
     </div>
-    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(state==='saved'&&!recovery&&!pendingRef.current&&!savingRef.current)setPaged(true);else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview',detail:locale==='fr'?'Attendez la confirmation « Enregistré » pour calculer les pages de la révision sauvegardée.':'Wait for the Saved confirmation to calculate pages from the saved revision.',key:'chapter-preview-pending'});},onEdit:()=>setPaged(false),focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}}/>
+    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(chapterSettled()){setResource(null);setPaged(true);}else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview',detail:locale==='fr'?'Attendez la confirmation « Enregistré » pour calculer les pages de la révision sauvegardée.':'Wait for the Saved confirmation to calculate pages from the saved revision.',key:'chapter-preview-pending'});},onEdit:()=>{setResource(null);setPaged(false);},focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}} workspace={{resource,onResource:openResource,onFind:replace=>{if(!paged&&!resource)setFindRequest(old=>({sequence:(old?.sequence??0)+1,replace}));},onBookSearch:()=>navigateBook('/search?bookId='+bookId),onHistory:()=>{if(!resource)setHistoryRequest(old=>old+1);},onComments:()=>revealEditorial('comments'),onOutline:()=>navigateBook('/books/'+bookId+'#book-outline'),onInventory:()=>revealEditorial('tables'),onShortcuts:()=>document.dispatchEvent(new Event('bookstudio-shortcuts-open'))}}/>
     {recovery&&<div role="alert" className="editor-warning">{t('editor.draftRecovery')}
       <button onClick={()=>{try{editor?.commands.setContent(JSON.parse(recovery) as any);setRecovery(null);}catch{setErrorDetail(t('editor.draftUnreadable'));}}}>{t('editor.draftRestore')}</button>
       <button onClick={()=>{setRecovery(null);try{localStorage.removeItem(draftKey)}catch{}}}>{t('editor.draftIgnore')}</button>
     </div>}
     {(state==='conflict'||state==='error'||state==='offline')&&<div className="editor-warning" role="alert">{errorDetail}</div>}
-    {paged&&<ChapterPagePreview bookId={bookId} chapterId={chapterId} revision={currentRevision} onCount={setPageCount} onClose={()=>setPaged(false)}/>}
-    <div className="editor-scroll" hidden={paged}><article className="editor-sheet"><span className="chapter-label">{t('editor.chapterTitle')}</span><h1>{chapterTitle}</h1><div className="editor-rule"/><EditorContent editor={editor} className="prose-editor"/></article></div>
+    {resource&&<StudioResourcePanel key={resource} kind={resource} bookId={bookId} editable={canEdit} canCreateNow={chapterSettled} onClose={closeResource} onManageVersions={()=>navigateBook('/books/'+bookId+'#book-versions')}/>}
+    {paged&&!resource&&<ChapterPagePreview bookId={bookId} chapterId={chapterId} revision={currentRevision} onCount={setPageCount} onClose={()=>setPaged(false)}/>}
+    <div className="editor-scroll" hidden={paged||!!resource}><article className="editor-sheet"><span className="chapter-label">{t('editor.chapterTitle')}</span><h1>{chapterTitle}</h1><div className="editor-rule"/><EditorContent editor={editor} className="prose-editor"/></article></div>
     <div className="editor-status"><span>{t('editor.wordCount',{count:wordCount.toLocaleString(locale==='fr'?'fr-FR':'en-US')})}</span><span>{t('editor.revision',{count:currentRevision})}</span>{pageCount!==null&&<span>{pageCount} {locale==='fr'?'pages PDF':'PDF pages'}</span>}<span>{t('editor.autosave')}</span></div>
   </main>
   {compact&&mobilePanel&&<button type="button" className="studio-insights-backdrop" aria-label={t('editor.panelClose')} onClick={()=>setMobilePanel(false)}/>}
@@ -525,7 +545,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         'Repères calculés sur ce chapitre, dans votre navigateur. Aucune transmission à un service IA ; les suggestions automatiques restent à venir.':
         'Indicators are calculated on this chapter in your browser. Nothing is sent to an AI service; automatic suggestions are not yet available.'}</p>
     </section>
-    <section className="insight-card studio-structure-card" aria-label={locale==='fr'?'Répertoire des tableaux':'Table inventory'}>
+    <section id="studio-tables-anchor" className="insight-card studio-structure-card" aria-label={locale==='fr'?'Répertoire des tableaux':'Table inventory'}>
       <span className="eyebrow">{locale==='fr'?'Tableaux et légendes':'Tables and captions'}</span>
       <div className="studio-structure-stats">
         <div><strong>{tables.tables}</strong><span>{locale==='fr'?'tableaux':'tables'}</span></div>
@@ -537,7 +557,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
       <p className="studio-structure-disclaimer">{locale==='fr'?'Calcul local du chapitre. Les légendes manuelles ne sont pas comptées. Les descriptions longues sont abrégées uniquement dans le répertoire.':'Calculated locally for this chapter. Manual captions are not counted. Long descriptions are shortened only in the index.'}</p>
     </section>
     <details className="studio-insights-help"><summary><AppIcon name="info" size={15}/>{t('editor.yourWriting')}</summary><p>{t('editor.editorialCopy')}</p></details>
-    <ChapterComments bookId={bookId} chapterId={chapterId} revision={currentRevision} saveState={state} canEdit={canEdit}/>
+    <div id="studio-comments-anchor"><ChapterComments bookId={bookId} chapterId={chapterId} revision={currentRevision} saveState={state} canEdit={canEdit}/></div>
     <details className="studio-insights-help"><summary><AppIcon name="sparkles" size={15}/>{t('editor.next')}</summary><p>{t('editor.style')} · {t('editor.suggestions')} · {t('editor.bibliography')}</p></details>
     <div className="insights-footer studio-compact-footer" title={t('editor.respects')}>{t('editor.respects')}</div>
   </aside>}

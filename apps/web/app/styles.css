@@ -1843,3 +1843,25 @@ html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{conte
 .media-metadata-form label{display:grid;gap:4px;font-size:12px}
 .media-metadata-form input{width:100%;min-width:0}
 @media(max-width:650px){.media-registry-actions button,.media-registry-list button{min-height:40px}}
+
+/* v0.59 Word-like command surface: tabs and command groups scroll independently. */
+.ribbon-tabs{overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;min-width:0}
+.ribbon-tabs button[role="tab"]{min-width:max-content;white-space:nowrap}
+.ribbon-command{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:72px;max-width:116px;min-height:66px;padding:6px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);text-align:center;font-size:11px;line-height:1.25}
+.ribbon-command span{max-width:104px;white-space:normal;overflow-wrap:anywhere}
+.ribbon-command:hover:not(:disabled),.ribbon-command.is-active{background:var(--surface-hover);border-color:var(--line);color:var(--green)}
+.ribbon-command:focus-visible{outline:2px solid var(--menu-focus);outline-offset:1px}
+.ribbon-command:disabled{opacity:.4;cursor:not-allowed}
+.studio-resource-panel{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--editor-canvas)}
+.studio-resource-header{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink);flex-wrap:wrap}
+.studio-resource-header strong,.studio-resource-header small{display:block;overflow-wrap:anywhere}
+.studio-resource-header small{color:var(--muted);font-size:11px;margin-top:4px}
+.studio-resource-body{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 18px 24px}
+.studio-resource-body>.source-files,.studio-resource-body>.versions-section,.studio-resource-note{max-width:900px;margin:0 auto 12px}
+.studio-resource-note{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:760px),(pointer:coarse){
+ .ribbon-tabs button[role="tab"]{min-height:44px;padding:8px 12px}
+ .ribbon-command{min-height:72px;min-width:76px}
+ .studio-resource-header,.studio-resource-body{padding:10px}
+ .studio-resource-header button{min-height:44px}
+}

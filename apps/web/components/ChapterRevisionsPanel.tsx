@@ -15,10 +15,10 @@ type Comparison={
   formattingMayDiffer:boolean;algorithm:string}
 };
 type Props={bookId:string;chapterId:string;canEdit:boolean;getCurrentRevision:()=>number;
- canRestoreNow:()=>boolean;onRestored:()=>void};
+ canRestoreNow:()=>boolean;onRestored:()=>void;available?:boolean;openRequest?:number};
 
 export default function ChapterRevisionsPanel({bookId,chapterId,canEdit,
- getCurrentRevision,canRestoreNow,onRestored}:Props){
+ getCurrentRevision,canRestoreNow,onRestored,available=true,openRequest=0}:Props){
  const {locale}=useAppPreferences(),{notify}=useToast(),fr=locale==='fr';
  const [open,setOpen]=useState(false),[mounted,setMounted]=useState(false);
  const [entries,setEntries]=useState<Entry[]>([]),[before,setBefore]=useState<number|null>(null);
@@ -34,6 +34,8 @@ export default function ChapterRevisionsPanel({bookId,chapterId,canEdit,
  const closeRef=useRef<HTMLButtonElement>(null);
  const triggerRef=useRef<HTMLButtonElement>(null);
  const wasOpen=useRef(false);
+ const handled=useRef(0);
+ useEffect(()=>{if(available&&openRequest!==handled.current){handled.current=openRequest;setOpen(true);}},[available,openRequest]);
  const base='/api/v1/books/'+bookId+'/chapters/'+chapterId+'/revisions';
  useEffect(()=>setMounted(true),[]);
  const load=useCallback(async(cursor:number|null)=>{
@@ -194,7 +196,7 @@ export default function ChapterRevisionsPanel({bookId,chapterId,canEdit,
    {dateStyle:'medium',timeStyle:'short'}).format(new Date(date));
  return <>
    <button ref={triggerRef} type="button" className="studio-history-trigger"
-     onClick={()=>setOpen(true)} aria-haspopup="dialog"
+     disabled={!available} onClick={()=>setOpen(true)} aria-haspopup="dialog"
      aria-label={fr?'Historique des révisions du chapitre':'Chapter revision history'}>
      {fr?'Historique':'History'}
    </button>

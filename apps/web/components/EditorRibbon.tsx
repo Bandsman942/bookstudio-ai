@@ -13,20 +13,19 @@ import {canInsertPageBreak,pageBreakTransaction} from '@/lib/page-break-extensio
 import EditorialNoteTools from './EditorialNoteTools';
 import ParagraphLayoutTools from './ParagraphLayoutTools';
 import {ScientificMarkTools,ScientificSymbolTools} from './ScientificMarkTools';
+import {availableRibbonTabs,visibleRibbonTab,nextRibbonTab,type RibbonTab} from '@/lib/ribbon-navigation';
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type ViewControls={paged:boolean;onPage:()=>void;onEdit:()=>void;focus:boolean;onFocus:()=>void;left:boolean;onLeft:()=>void;right:boolean;onRight:()=>void};
-type Props={editor:Editor|null;canEdit:boolean;view?:ViewControls};
-type RibbonTab='home'|'insert'|'view';
+export type ResourceKind='sources'|'media'|'versions';
+type WorkspaceControls={resource:ResourceKind|null;onResource:(kind:ResourceKind)=>void;onFind:(replace:boolean)=>void;onBookSearch:()=>void;onHistory:()=>void;onComments:()=>void;onOutline:()=>void;onInventory:()=>void;onShortcuts:()=>void};
+type Props={editor:Editor|null;canEdit:boolean;view?:ViewControls;workspace?:WorkspaceControls};
 type Command='bold'|'italic'|'underline'|'strike'|'code'|
   'bullet'|'ordered'|'quote'|'codeBlock'|'divider'|'hardBreak'|
   'clear'|'undo'|'redo'|'unlink';
 
-/** Word-inspired editing ribbon, using Tiptap v3 StarterKit only.
- * All commands preserve content through the existing autosave transaction.
- * Table commands rely on the validated document and export pipeline; images remain deferred.
- */
-export default function EditorRibbon({editor,canEdit,view}:Props){
+/** One Word-inspired command surface; reuse validated editor and book workflows. */
+export default function EditorRibbon({editor,canEdit,view,workspace}:Props){
   const {t,locale}=useAppPreferences(),fr=locale==='fr';
   const [tab,setTab]=useState<RibbonTab>(canEdit?'home':'view');
   const [linkDialog,setLinkDialog]=useState(false);
@@ -122,26 +121,33 @@ export default function EditorRibbon({editor,canEdit,view}:Props){
       onMouseDown={event=>event.preventDefault()}
       onClick={()=>execute(command)}><AppIcon name={glyph} size={19}/></button>;
 
-  if(!canEdit&&!view)return null;
-  const shownTab=(!canEdit||view?.paged)?'view':tab;
+  const tabs=availableRibbonTabs(canEdit,!!view?.paged,!!workspace?.resource,!!workspace,!!view);
+  const shownTab=visibleRibbonTab(tabs,tab);
+  if(!tabs.length)return null;
   const pageBreak=()=>{if(!editor||!canEdit||!editor.isEditable||view?.paged)return;try{editor.view.dispatch(pageBreakTransaction(editor.state));editor.view.focus();}catch{}};
   const viewTool=(name:AppIconName,label:string,action:()=>void,pressed?:boolean,disabled=false)=><button type="button" className={'ribbon-tool'+(pressed?' is-active':'')} title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={e=>e.preventDefault()} onClick={action}><AppIcon name={name} size={19}/></button>;
+  const tabInfo:Record<RibbonTab,{icon:AppIconName;label:string}>={
+    file:{icon:'files',label:fr?'Fichier':'File'},home:{icon:'edit',label:t('editor.toolbar.home')},insert:{icon:'plus',label:t('editor.toolbar.insert')},
+    layout:{icon:'page',label:fr?'Mise en page':'Layout'},references:{icon:'book',label:fr?'Références':'References'},review:{icon:'comment',label:fr?'Révision':'Review'},view:{icon:'view',label:fr?'Affichage':'View'}
+  };
+  const action=(name:AppIconName,label:string,run:()=>void,disabled=false,pressed?:boolean)=><button type="button" className={'ribbon-command'+(pressed?' is-active':'')} title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={e=>e.preventDefault()} onClick={run}><AppIcon name={name} size={23}/><span>{label}</span></button>;
+  const fileGroup=workspace&&<div className="ribbon-group"><div className="ribbon-tools">
+    {action('files',fr?'Fichiers sources':'Source files',()=>workspace.onResource('sources'),false,workspace.resource==='sources')}
+    {action('image',fr?'Illustrations':'Illustrations',()=>workspace.onResource('media'),false,workspace.resource==='media')}
+    {action('download',fr?'Versions et exports':'Versions and exports',()=>workspace.onResource('versions'),false,workspace.resource==='versions')}
+  </div><small>{fr?'Ouvrage':'Book'}</small></div>;
   return <div className="ribbon" aria-label={t('editor.editorTitle')}>
     <div className="ribbon-tabs" role="tablist" aria-label={t('editor.editorTitle')} onKeyDown={event=>{
-      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-      event.preventDefault();const tabs:RibbonTab[]=!canEdit||view?.paged?['view']:view?['home','insert','view']:['home','insert'];const i=tabs.indexOf(shownTab);const next=event.key==='Home'?tabs[0]:event.key==='End'?tabs[tabs.length-1]:tabs[(i+(event.key==='ArrowLeft'?tabs.length-1:1))%tabs.length];
-      setTab(next);document.getElementById('ribbon-tab-'+next)?.focus();
+      const next=nextRibbonTab(tabs,shownTab,event.key);
+      if(!next)return;
+      event.preventDefault();setTab(next);
+      document.getElementById('ribbon-tab-'+next)?.focus();
     }}>
-      {canEdit&&!view?.paged&&<><button type="button" role="tab" id="ribbon-tab-home"
-        tabIndex={tab==='home'?0:-1} aria-selected={tab==='home'} aria-controls="ribbon-panel-home"
-        className={tab==='home'?'is-active':''}
-        onClick={()=>setTab('home')}><AppIcon name="edit" size={15}/>{t('editor.toolbar.home')}</button>
-      <button type="button" role="tab" id="ribbon-tab-insert"
-        tabIndex={tab==='insert'?0:-1} aria-selected={tab==='insert'} aria-controls="ribbon-panel-insert"
-        className={tab==='insert'?'is-active':''}
-        onClick={()=>setTab('insert')}><AppIcon name="plus" size={15}/>{t('editor.toolbar.insert')}</button></>}
-      {view&&<button type="button" role="tab" id="ribbon-tab-view" tabIndex={shownTab==='view'?0:-1} aria-selected={shownTab==='view'} aria-controls="ribbon-panel-view" className={shownTab==='view'?'is-active':''} onClick={()=>setTab('view')}><AppIcon name="view" size={15}/>{fr?'Affichage':'View'}</button>}
-      <span className="ribbon-hint">{t('editor.toolbar.tip')}</span>
+      {tabs.map(id=><button key={id} type="button" role="tab" id={'ribbon-tab-'+id}
+        tabIndex={shownTab===id?0:-1} aria-selected={shownTab===id} aria-controls={'ribbon-panel-'+id}
+        className={shownTab===id?'is-active':''} onClick={()=>setTab(id)}>
+        <AppIcon name={tabInfo[id].icon} size={15}/>{tabInfo[id].label}
+      </button>)}
     </div>
     {shownTab==='home'?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-home" aria-labelledby="ribbon-tab-home">
       <div className="ribbon-group">
@@ -173,12 +179,17 @@ export default function EditorRibbon({editor,canEdit,view}:Props){
         {item('quote',t('editor.toolbar.quote'),'quote',active.quote)}
         {item('codeBlock',t('editor.toolbar.codeBlock'),'codeBlock',active.codeBlock)}
       </div><small>{t('editor.toolbar.paragraph')}</small></div>
-      {editor&&<ParagraphLayoutTools editor={editor}/>}
+      {editor&&<ParagraphLayoutTools editor={editor} mode="style"/>}
       <div className="ribbon-group"><div className="ribbon-tools">
         {item('clear',t('editor.toolbar.clear'),'clear')}
         {item('undo',t('editor.toolbar.undo'),'undo')}
         {item('redo',t('editor.toolbar.redo'),'redo')}
       </div><small>{t('editor.toolbar.history')}</small></div>
+      {workspace&&<div className="ribbon-group"><div className="ribbon-tools">
+        {action('search',fr?'Rechercher':'Find',()=>workspace.onFind(false),!editor)}
+        {action('refresh',fr?'Remplacer':'Replace',()=>workspace.onFind(true),!editor?.isEditable)}
+        {action('book',fr?'Rechercher dans le livre':'Search book',workspace.onBookSearch)}
+      </div><small>{fr?'Édition':'Editing'}</small></div>}
     </div>:shownTab==='insert'?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-insert" aria-labelledby="ribbon-tab-insert">
       <div className="ribbon-group"><div className="ribbon-tools ribbon-tools-grid">
         <button type="button" className={'ribbon-tool'+(active.link?' is-active':'')}
@@ -191,12 +202,48 @@ export default function EditorRibbon({editor,canEdit,view}:Props){
       </div><small>{t('editor.toolbar.insertHelp')}</small></div>
       {editor&&<TableTools editor={editor}/>}
       {editor&&<ScientificSymbolTools editor={editor}/>}
+      {workspace&&<div className="ribbon-group"><div className="ribbon-tools">
+        {action('image',fr?'Registre des illustrations':'Illustration registry',()=>workspace.onResource('media'))}
+        {action('upload',fr?'Fichiers sources':'Source files',()=>workspace.onResource('sources'))}
+      </div><small>{fr?'Illustrations · métadonnées':'Illustrations · metadata'}</small></div>}
+      <p className="ribbon-explain">{fr?'Insertion d’images binaires non disponible. Le registre ne donne accès qu’aux métadonnées.':'Binary image insertion is not available. The registry exposes metadata only.'}</p>
+    </div>:shownTab==='layout'?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-layout" aria-labelledby="ribbon-tab-layout">
+      {editor&&<ParagraphLayoutTools editor={editor} mode="layout"/>}
+      <div className="ribbon-group"><div className="ribbon-tools">
+        {action('pageBreak',fr?'Saut de page':'Page break',pageBreak,!active.pageBreak||!editor?.isEditable)}
+        {view&&action('page',fr?'Aperçu A4':'A4 preview',view.onPage)}
+      </div><small>{fr?'Pagination':'Pagination'}</small></div>
+      <p className="ribbon-explain">{fr?'L’aperçu utilise la révision enregistrée. Les gabarits et marges personnalisées restent à venir.':'Preview uses the saved revision. Custom templates and margins are not yet available.'}</p>
+    </div>:shownTab==='references'?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-references" aria-labelledby="ribbon-tab-references">
       {editor&&<EditorialNoteTools editor={editor} canEdit={canEdit}/>}
-      <p className="ribbon-explain">{t('editor.toolbar.notWord')}</p>
+      {editor&&<ParagraphLayoutTools editor={editor} mode="style"/>}
+      {editor&&<ScientificSymbolTools editor={editor}/>}
+      {workspace&&<div className="ribbon-group"><div className="ribbon-tools">
+        {action('manuscript',fr?'Sommaire global':'Book outline',workspace.onOutline)}
+        {action('table',fr?'Répertoire des tableaux':'Table inventory',workspace.onInventory)}
+      </div><small>{fr?'Repères et renvois':'Structure and lists'}</small></div>}
+      <p className="ribbon-explain">{fr?'Notes et citations manuelles ; légendes et équations textuelles numérotées via le style éditorial. Bibliographie structurée à venir.':'Manual notes and citations; numbered captions and linear equations via editorial style. Structured bibliography is not yet available.'}</p>
+    </div>:shownTab==='review'&&workspace?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-review" aria-labelledby="ribbon-tab-review">
+      <div className="ribbon-group"><div className="ribbon-tools">
+        {action('comment',fr?'Commentaires':'Comments',workspace.onComments,!!workspace.resource)}
+        {action('history',fr?'Historique et comparaison':'History and comparison',workspace.onHistory,!!workspace.resource)}
+        {action('sparkles',fr?'Repères éditoriaux':'Editorial insights',workspace.onInventory,!!workspace.resource)}
+      </div><small>{fr?'Révision du chapitre':'Chapter review'}</small></div>
+      <div className="ribbon-group"><div className="ribbon-tools">
+        {action('shield',fr?'Prépublication et PDF':'Publication and PDF checks',()=>workspace.onResource('versions'),false,workspace.resource==='versions')}
+      </div><small>{fr?'Version figée':'Saved snapshot'}</small></div>
+    </div>:shownTab==='file'&&workspace?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-file" aria-labelledby="ribbon-tab-file">
+      {fileGroup}
+      <p className="ribbon-explain">{fr?'Ouvrez un espace de travail sans quitter le chapitre. Les exports et contrôles portent sur une version figée.':'Open book tools without leaving your chapter. Exports and checks use a saved snapshot.'}</p>
     </div>:view?<div className="ribbon-scroll" role="tabpanel" id="ribbon-panel-view" aria-labelledby="ribbon-tab-view">
-      <div className="ribbon-group"><div className="ribbon-tools">{viewTool('edit',fr?'Édition continue':'Continuous editing',view.onEdit,!view.paged,!view.paged)}{viewTool('page',fr?'Aperçu paginé A4':'A4 page preview',view.onPage,view.paged,view.paged)}</div><small>{fr?'Vues':'Views'}</small></div>
+      <div className="ribbon-group"><div className="ribbon-tools">{viewTool('edit',fr?'Édition continue':'Continuous editing',view.onEdit,!view.paged&&!workspace?.resource,!view.paged&&!workspace?.resource)}{viewTool('page',fr?'Aperçu paginé A4':'A4 page preview',view.onPage,view.paged,view.paged&&!workspace?.resource)}</div><small>{fr?'Vues':'Views'}</small></div>
       <div className="ribbon-group"><div className="ribbon-tools">{viewTool('focus',fr?'Concentration':'Focus mode',view.onFocus,view.focus)}{viewTool('panelLeft',fr?'Navigation gauche':'Left navigation',view.onLeft,view.left)}{viewTool('panelRight',fr?'Intelligence éditoriale':'Editorial insights',view.onRight,view.right)}</div><small>{fr?'Panneaux':'Panels'}</small></div>
-      {canEdit&&<div className="ribbon-group"><div className="ribbon-tools">{viewTool('pageBreak',fr?'Saut de page (Ctrl/Cmd+Entrée)':'Page break (Ctrl/Cmd+Enter)',pageBreak,undefined,view.paged||!active.pageBreak||!editor?.isEditable)}</div><small>{fr?'Pagination':'Pagination'}</small></div>}
+      {canEdit&&<div className="ribbon-group"><div className="ribbon-tools">{viewTool('pageBreak',fr?'Saut de page (Ctrl/Cmd+Entrée)':'Page break (Ctrl/Cmd+Enter)',pageBreak,undefined,view.paged||!!workspace?.resource||!active.pageBreak||!editor?.isEditable)}</div><small>{fr?'Pagination':'Pagination'}</small></div>}
+      {workspace&&<div className="ribbon-group"><div className="ribbon-tools">
+        {action('search',fr?'Rechercher':'Find',()=>workspace.onFind(false),view.paged||!!workspace.resource||!editor)}
+        {action('manuscript',fr?'Sommaire global':'Book outline',workspace.onOutline)}
+        {action('info',fr?'Raccourcis':'Shortcuts',workspace.onShortcuts)}
+      </div><small>{fr?'Navigation':'Navigation'}</small></div>}
       <p className="ribbon-explain">{fr?'Aperçu PDF de la révision enregistrée · nombre réel de pages A4.':'Saved revision PDF preview · actual A4 page count.'}</p>
     </div>:null}
     {linkDialog&&<div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setLinkDialog(false);}}>

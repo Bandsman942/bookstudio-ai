@@ -34,7 +34,7 @@ const exportText={
   }
 } as const;
 
-export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable:boolean}){
+export default function SnapshotsPanel({bookId,editable,allowRestore=true,canCreateNow}:{bookId:string;editable:boolean;allowRestore?:boolean;canCreateNow?:()=>boolean}){
   const {t,locale}=useAppPreferences();
   const e=exportText[locale];
   const {notify}=useToast();
@@ -75,7 +75,8 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
 
   async function create(event:React.FormEvent){
     event.preventDefault();
-    if(!editable||!name.trim())return;
+    if(!editable||!name.trim()||busy)return;
+    if(canCreateNow&&!canCreateNow()){report('snapshot-create',t('snapshot.createError'),409);return;}
     setBusy(true);setError('');setMessage('');
     try{
       const response=await fetch('/api/v1/books/'+bookId+'/snapshots',{
@@ -180,7 +181,7 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
   }
 
   async function restore(version:Version){
-    if(!editable||busy)return;
+    if(!editable||!allowRestore||busy)return;
     setBusy(true);setError('');setMessage('');
     try{
       const current=await fetch('/api/v1/books/'+bookId+'/chapters',{cache:'no-store'});
@@ -206,7 +207,7 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
 
 
   async function restoreAsEdition(version:Version){
-    if(!editable||busy)return;
+    if(!editable||!allowRestore||busy)return;
     setBusy(true);setError('');setMessage('');
     const fr=locale==='fr';
     try{
@@ -275,7 +276,7 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
       <label htmlFor="snapshot-name" className="sr-only">{t('snapshot.name')}</label>
       <input id="snapshot-name" required minLength={2} maxLength={140} value={name}
         onChange={event=>setName(event.target.value)} placeholder={t('snapshot.placeholder')}/>
-      <button className="button small" type="submit" disabled={busy}>{busy?t('snapshot.creating'):'＋ '+t('snapshot.create')}</button>
+      <button className="button small" type="submit" disabled={busy||(!!canCreateNow&&!canCreateNow())}>{busy?t('snapshot.creating'):'＋ '+t('snapshot.create')}</button>
     </form>}
     {error&&<div className="form-error" role="alert">{error}</div>}
     {message&&<p role="status" className="versions-success">{message}</p>}
@@ -309,7 +310,7 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
             {label:t('snapshot.exportPdf'),onSelect:()=>{void download(version,'pdf');},group:t('snapshot.export')},
             {label:t('snapshot.exportDocx'),onSelect:()=>{void download(version,'docx');}},
             {label:t('snapshot.exportMarkdown'),onSelect:()=>{void download(version,'md');}},
-            ...(editable?[{label:locale==='fr'?'Restaurer dans une nouvelle édition':'Restore into a new edition',
+            ...(editable&&allowRestore?[{label:locale==='fr'?'Restaurer dans une nouvelle édition':'Restore into a new edition',
               separatorBefore:true,onSelect:()=>{setError('');setPendingFork(version);}},
               {label:t('snapshot.restore'),onSelect:()=>{setError('');setPendingRestore(version);}}]:[])
           ]}/>
