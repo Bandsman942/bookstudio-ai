@@ -18,7 +18,8 @@ export function paragraphLayout(attrs:unknown):ParagraphLayout {
 export const EDITORIAL_PARAGRAPH_STYLES={
  abstract:{wordId:'BookStudioAbstract',wordName:'BookStudio Abstract',pt:10.5,color:'20252D',gap:12},
  caption:{wordId:'BookStudioCaption',wordName:'BookStudio Caption',pt:10,color:'596C73',gap:8},
- tableCaption:{wordId:'BookStudioTableCaption',wordName:'BookStudio Table Caption',pt:10,color:'596C73',gap:8}
+ tableCaption:{wordId:'BookStudioTableCaption',wordName:'BookStudio Table Caption',pt:10,color:'596C73',gap:8},
+ equation:{wordId:'BookStudioEquation',wordName:'BookStudio Equation',pt:12,color:'20252D',gap:12}
 } as const;
 export type EditorialParagraphStyle=keyof typeof EDITORIAL_PARAGRAPH_STYLES;
 export function isEditorialParagraphStyle(v:unknown):v is EditorialParagraphStyle{
@@ -79,4 +80,29 @@ export function tableInventory(document:unknown):TableInventory{
  }
  result.unlabeled=result.tables-result.captioned-result.emptyCaptions;
  return result;
+}
+
+/** Equation role has a centered default, not a stored alignment override. */
+export function effectiveParagraphLayout(attrs:unknown):ParagraphLayout{
+ const layout=paragraphLayout(attrs);
+ return editorialParagraphStyle(attrs)==='equation'&&layout.textAlign===null?{...layout,textAlign:'center'}:layout;
+}
+/** Linear, authored Unicode equations. Count only nonempty root equations;
+ * notes and whitespace alone are not expressions. No evaluation or parsing. */
+export function equationNumbers(document:unknown):Map<number,number>{
+ const numbers=new Map<number,number>();
+ for(const [i,node] of ((document as CaptionNode)?.content??[]).entries()){
+  if(node.type==='paragraph'&&editorialParagraphStyle(node.attrs)==='equation'&&
+     (node.content??[]).some(n=>n.type==='text'&&typeof n.text==='string'&&n.text.trim()))numbers.set(i,numbers.size+1);
+ }
+ return numbers;
+}
+export function equationSuffix(number:number){return ' ('+number+')';}
+/** Export-only projection, never a new stored revision. */
+export function numberEquations(document:unknown):CaptionNode{
+ const doc=document as CaptionNode,numbers=equationNumbers(doc);
+ return {...doc,content:(doc.content??[]).map((node,i)=>{
+  const number=numbers.get(i);
+  return number===undefined?node:{...node,content:[...(node.content??[]),{type:'text',text:equationSuffix(number)}]};
+ })};
 }

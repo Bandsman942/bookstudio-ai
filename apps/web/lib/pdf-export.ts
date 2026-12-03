@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,paragraphLayout,editorialParagraphStyle,numberTableCaptions,tableInventory,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
+import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,effectiveParagraphLayout,editorialParagraphStyle,numberTableCaptions,numberEquations,tableInventory,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
@@ -21,7 +21,7 @@ function segments(node:Node):TextSegment[]{
 function richLine(doc:PDFKit.PDFDocument,node:Node,opts:{
   font:FontStyle;size:number;color:string;gap:number;indent?:number;prefix?:string
 },fontCache:Map<string,string>){
-  const layout=paragraphLayout(node.attrs);
+  const layout=effectiveParagraphLayout(node.attrs);
   const spans=segments(node).filter(span=>span.text.length>0);
   if(spans.some(span=>{const s=scientificStyle(span.marks);return s.color||s.highlight||s.script||s.fontSize!==null||s.fontFamily!==null;})){
     writeScientificLine(doc,spans,layout,opts,fontCache);return;
@@ -313,7 +313,7 @@ export async function renderReadingPdf(bookTitle:string,chapters:ExportChapter[]
           {font:'bold',size:21,color:'#2C7E73',gap:13},fontCache);
         richLine(doc,{type:'text',text:chapter.title},{font:'bold',size:18,color:'#142C39',gap:16},fontCache);
         const p=numberEditorialNotes(chapter.content,nextNote);nextNote=p.next;
-        for(const item of ((numberTableCaptions(p.document) as Node).content??[]))writeBlocks(doc,item,fontCache);
+        for(const item of ((numberEquations(numberTableCaptions(p.document)) as Node).content??[]))writeBlocks(doc,item,fontCache);
         if(p.notes.length){
           doc.moveDown(.7);
           richLine(doc,{type:'text',text:'Notes'},{font:'bold',size:13,color:'#142C39',gap:8},fontCache);

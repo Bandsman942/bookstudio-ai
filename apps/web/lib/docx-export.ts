@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
-import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, paragraphLayout, editorialParagraphStyle, numberTableCaptions, tableInventory, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
+import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, effectiveParagraphLayout, editorialParagraphStyle, numberTableCaptions, numberEquations, tableInventory, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
 
 type Node = {
   type?:string;
@@ -50,7 +50,7 @@ function runs(node:Node,links:Map<string,string>):string {
 }
 
 const paragraph=(inner:string,style?:string,attrs?:unknown)=>{
-  const p=paragraphLayout(attrs);
+  const p=effectiveParagraphLayout(attrs);
   const props=(style?'<w:pStyle w:val="'+style+'"/>':'')+
     (p.lineSpacing!==null?'<w:spacing w:line="'+Math.round(p.lineSpacing*240)+'" w:lineRule="auto"/>':'')+
     (p.firstLineIndent!==null?'<w:ind w:firstLine="'+p.firstLineIndent*20+'"/>':'')+
@@ -129,7 +129,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     collectLinks(chapter.content as Node,links);
   }
   const notes:NumberedEditorialNote[]=[];
-  const projected=chapters.map(chapter=>{const p=numberEditorialNotes(chapter.content,notes.length+1);notes.push(...p.notes);return {...chapter,content:numberTableCaptions(p.document)};});
+  const projected=chapters.map(chapter=>{const p=numberEditorialNotes(chapter.content,notes.length+1);notes.push(...p.notes);return {...chapter,content:numberEquations(numberTableCaptions(p.document))};});
   const body=[
     paragraph(textRun(title),'Title'),
     toc(chapters),
@@ -246,7 +246,7 @@ function markdownTable(node:Node):string {
   }).join('\n')+'\n</tbody>\n</table>';
 }
 function styledMarkdownBlock(node:Node):string|null {
-  const p=paragraphLayout(node.attrs);
+  const p=effectiveParagraphLayout(node.attrs);
   const role=editorialParagraphStyle(node.attrs),preset=role?EDITORIAL_PARAGRAPH_STYLES[role]:null;
   const styles=[preset?'font-size:'+preset.pt+'pt':null,preset?'color:#'+preset.color:null,preset?'margin-bottom:'+preset.gap+'pt':null,p.textAlign?'text-align:'+p.textAlign:null,p.firstLineIndent!==null?'text-indent:'+p.firstLineIndent+'pt':null,p.lineSpacing!==null?'line-height:'+p.lineSpacing:null].filter(Boolean);
   if(!styles.length)return null;
@@ -284,7 +284,7 @@ export function renderMarkdown(title:string,chapters:ExportChapter[]):string {
     const p=numberEditorialNotes(chapter.content,nextNote);nextNote=p.next;
     return [...(chapter.partTitle?['## '+escapeMd(chapter.partTitle)]:[]),
       (structured&&chapter.withinPart?'### ':'## ')+escapeMd(chapter.title),
-      ...markdownBlocks(numberTableCaptions(p.document) as Node),
+      ...markdownBlocks(numberEquations(numberTableCaptions(p.document)) as Node),
       ...(p.notes.length?['**Notes**',...p.notes.map(note=>'<p>['+note.number+'] '+escapeXml(note.body)+'</p>')]:[])];
   })].join('\n\n')+'\n';
 }

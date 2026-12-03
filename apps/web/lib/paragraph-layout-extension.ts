@@ -2,7 +2,7 @@ import {Extension} from '@tiptap/core';
 import {Plugin,type EditorState,type Transaction} from '@tiptap/pm/state';
 import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import type {Node as PMNode} from '@tiptap/pm/model';
-import {assertValidDocument,paragraphLayout,editorialParagraphStyle,isEditorialParagraphStyle,tableCaptionNumbers,tableCaptionPrefix,type EditorialParagraphStyle,type ParagraphLayout} from '@bookstudio/domain';
+import {assertValidDocument,paragraphLayout,editorialParagraphStyle,isEditorialParagraphStyle,tableCaptionNumbers,tableCaptionPrefix,equationNumbers,equationSuffix,type EditorialParagraphStyle,type ParagraphLayout} from '@bookstudio/domain';
 
 export function selectedParagraphLayout(state:EditorState):{pos:number;layout:ParagraphLayout}|null{
  const {$from,$to}=state.selection;
@@ -38,14 +38,23 @@ function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):P
 }
 /** Decoration-only labels: no changes to JSON, history, clipboard or revisions. */
 export function tableCaptionDecorations(doc:PMNode):DecorationSet{
- const blocks:{type:string;attrs:unknown}[]=[];
- doc.forEach(node=>blocks.push({type:node.type.name,attrs:node.attrs}));
- const numbers=tableCaptionNumbers({content:blocks}),decorations:Decoration[]=[];
+ const blocks:{type:string;attrs:unknown;content?:{type:string;text?:string}[]}[]=[];
+ doc.forEach(node=>{
+  const block:typeof blocks[number]={type:node.type.name,attrs:node.attrs};
+  if(node.type.name==='paragraph'&&node.attrs.editorialStyle==='equation'){
+   block.content=[];node.forEach(child=>{if(child.isText)block.content!.push({type:'text',text:child.text});});
+  }
+  blocks.push(block);
+ });
+ const numbers=tableCaptionNumbers({content:blocks}),equations=equationNumbers({content:blocks}),decorations:Decoration[]=[];
  doc.forEach((node,offset,index)=>{
-  if(!numbers.has(index))return;
-  const number=numbers.get(index);
-  decorations.push(Decoration.node(offset,offset+node.nodeSize,
-   number==null?{'data-table-caption-orphan':'true'}:{'data-table-caption-number':tableCaptionPrefix(number)}));
+  if(numbers.has(index)){
+   const number=numbers.get(index);
+   decorations.push(Decoration.node(offset,offset+node.nodeSize,
+    number==null?{'data-table-caption-orphan':'true'}:{'data-table-caption-number':tableCaptionPrefix(number)}));
+  }
+  const eq=equations.get(index);
+  if(eq!==undefined)decorations.push(Decoration.node(offset,offset+node.nodeSize,{'data-equation-number':equationSuffix(eq)}));
  });
  return DecorationSet.create(doc,decorations);
 }

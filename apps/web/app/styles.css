@@ -1818,3 +1818,7 @@ html[lang="fr"] .prose-editor .tiptap [data-editorial-page-break]::after{content
 .prose-editor .tiptap p[data-table-caption-number]::before{content:attr(data-table-caption-number);font-weight:600;user-select:none}
 .prose-editor .tiptap p[data-table-caption-orphan]::before{content:"[Unassociated table caption] ";font-weight:600;color:var(--muted);user-select:none}
 html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{content:"[Légende sans tableau adjacent] "}
+
+/* BS-033l: linear equation role, explicit inline alignment takes precedence. */
+.prose-editor .tiptap p[data-editorial-paragraph-style="equation"]{font-size:12pt;text-align:center;margin-bottom:12pt}
+.prose-editor .tiptap p[data-equation-number]::after{content:attr(data-equation-number);font-size:0.9em;font-weight:400;user-select:none;white-space:nowrap}
