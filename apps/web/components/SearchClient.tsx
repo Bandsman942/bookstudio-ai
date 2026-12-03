@@ -121,8 +121,8 @@ export default function SearchClient({bookId=null,bookTitle=null}:{
      <Link href="/search">{locale==='fr'?'Chercher dans tous mes livres':
        'Search all my books'}</Link>
      <p className="source-note">{locale==='fr'?
-       'Seules les dernières révisions enregistrées des chapitres actifs de ce livre sont recherchées. Les brouillons non sauvegardés et les anciennes éditions sont exclus. La recherche cible les segments de texte individuels (une correspondance ne traverse pas deux segments de mise en forme).':
-       'Only the latest saved revisions of active chapters of this book are searched. Unsaved drafts and historical editions are excluded. Matches do not cross formatting runs.'}</p>
+       'Seules les dernières révisions enregistrées des chapitres actifs de ce livre sont recherchées. Les brouillons non sauvegardés et les anciennes éditions sont exclus. La recherche traverse les mises en forme adjacentes, sans franchir les limites de bloc.':
+       'Only the latest saved revisions of active chapters of this book are searched. Unsaved drafts and historical editions are excluded. Matches span adjacent formatting runs, but not block boundaries.'}</p>
    </div>:<p>{t('search.intro')}</p>}
    <form onSubmit={search} className="search-form" role="search">
      <label htmlFor="search-query" className="sr-only">{t('search.label')}</label>
