@@ -4,11 +4,10 @@ import {useAppPreferences} from './AppPreferences';
 import {literalSearchPattern,type SavedOccurrence} from '@/lib/book-search-occurrences';
 export type BookSearchTarget=SavedOccurrence&{query:string;position:number};
 type Page={hits:SavedOccurrence[];total:number;offset:number;nextOffset:number|null;limitReached:boolean;query:string;bookId:string};
-export default function StudioBookSearch({bookId,chapterId,initial,onTarget}:{bookId:string;chapterId:string;initial:BookSearchTarget|null;onTarget:(target:BookSearchTarget)=>boolean}){
+export default function StudioBookSearch({bookId,chapterId,initial,onTarget}:{bookId:string;chapterId:string;initial:Pick<BookSearchTarget,'query'|'position'>|null;onTarget:(target:BookSearchTarget)=>boolean}){
  const {locale}=useAppPreferences(),fr=locale==='fr';
  const [query,setQuery]=useState(initial?.query??''),[page,setPage]=useState<Page|null>(null),[active,setActive]=useState(initial?.position??0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const request=useRef<AbortController|null>(null);
- const started=useRef(false);
  useEffect(()=>()=>request.current?.abort(),[]);
  async function load(term:string,position:number,jump=false){
    if(position<0||position>30029)return;
@@ -31,7 +30,6 @@ export default function StudioBookSearch({bookId,chapterId,initial,onTarget}:{bo
    finally{if(!controller.signal.aborted)setBusy(false);}
  }
  useEffect(()=>{
-   if(started.current)return;started.current=true;
    if(initial)void load(initial.query,initial.position);
    // The initial target belongs to this mounted chapter only.
    // eslint-disable-next-line react-hooks/exhaustive-deps
