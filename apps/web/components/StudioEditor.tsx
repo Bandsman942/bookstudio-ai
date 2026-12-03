@@ -50,11 +50,11 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  const [resource,setResource]=useState<ResourceKind|null>(null),[resourceBlocked,setResourceBlocked]=useState(false);
  const resourceBlockedRef=useRef(false);
  const onResourceActivity=useCallback((blocked:boolean)=>{resourceBlockedRef.current=blocked;setResourceBlocked(blocked);},[]);
- const [findRequest,setFindRequest]=useState<{sequence:number;replace:boolean}|null>(null),[historyRequest,setHistoryRequest]=useState(0);
+ const [findRequest,setFindRequest]=useState<{sequence:number;replace:boolean;query?:string;ordinal?:number}|null>(null),[historyRequest,setHistoryRequest]=useState(0);
  const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'>('chapters');
  const partStarts=new Set(partBoundaryIndices(chapters));
  const revisionRef=useRef(revision),savedContentRef=useRef(JSON.stringify(initialContent)),pendingRef=useRef(false),savingRef=useRef(false),lastJson=useRef(JSON.stringify(initialContent));
- const outlineHandledRef=useRef<string|null>(null);
+ const outlineHandledRef=useRef<string|null>(null),searchHandledRef=useRef<string|null>(null);
  const serializeTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
  const retryCountRef=useRef(0),retryAtRef=useRef(0),conflictRef=useRef(false);
 
@@ -198,6 +198,20 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
    try{const draft=localStorage.getItem(draftKey);
      if(draft&&draft!==savedContentRef.current){unsavedDraft=true;JSON.parse(draft);setRecovery(draft);}
    }catch{}
+   const fragment=new URLSearchParams(window.location.hash.slice(1));
+   const term=fragment.get('find'),rev=fragment.get('revision'),ordinal=fragment.get('occurrence');
+   if(term!==null&&searchHandledRef.current!==window.location.hash){
+     searchHandledRef.current=window.location.hash;
+     const valid=term.trim().length>=2&&term.length<=80&&!/[\u0000-\u001f\u007f]/.test(term)&&
+       rev!==null&&/^(0|[1-9]\d*)$/.test(rev)&&Number(rev)===revisionRef.current&&
+       ordinal!==null&&/^(0|[1-9]\d*)$/.test(ordinal)&&Number.isSafeInteger(Number(ordinal));
+     if(valid&&!unsavedDraft&&!pendingRef.current&&!savingRef.current){
+       setFindRequest(old=>({sequence:(old?.sequence??0)+1,replace:false,query:term,ordinal:Number(ordinal)}));
+     }else{
+       notify({tone:'warning',title:locale==='fr'?'Recherche à actualiser':'Refresh search',
+         detail:locale==='fr'?'Le chapitre a changé, possède un brouillon ou la cible est invalide. Relancez la recherche.':'The chapter changed, has a draft, or the target is invalid. Search again.'});
+     }
+   }
    if(!outlineTarget)return;
    const target=outlineTarget;
    const targetKey=target.revision+':'+target.ordinal;
