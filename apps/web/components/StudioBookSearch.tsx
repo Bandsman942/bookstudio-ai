@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useAppPreferences} from './AppPreferences';
 import {literalSearchPattern,type SavedOccurrence} from '@/lib/book-search-occurrences';
 export type BookSearchTarget=SavedOccurrence&{query:string;position:number};
-type Page={hits:SavedOccurrence[];total:number;offset:number;nextOffset:number|null;limitReached:boolean;query:string;bookId:string};
+type Page={hits:SavedOccurrence[];total:number;offset:number;nextOffset:number|null;limitReached:boolean;query:string;bookId:string;revisionToken:string};
 export default function StudioBookSearch({bookId,chapterId,initial,onTarget}:{bookId:string;chapterId:string;initial:Pick<BookSearchTarget,'query'|'position'>|null;onTarget:(target:BookSearchTarget)=>boolean}){
  const {locale}=useAppPreferences(),fr=locale==='fr';
  const [query,setQuery]=useState(initial?.query??''),[page,setPage]=useState<Page|null>(null),[active,setActive]=useState(initial?.position??0),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -19,13 +19,14 @@ export default function StudioBookSearch({bookId,chapterId,initial,onTarget}:{bo
      const response=await fetch('/api/v1/books/'+bookId+'/search?'+new URLSearchParams({q:term,offset:String(offset)}),{cache:'no-store',signal:controller.signal});
      const data=await response.json() as Page;
      if(controller.signal.aborted)return;
-     if(!response.ok||data.bookId!==bookId||data.query!==term||!Array.isArray(data.hits)||data.offset!==offset){
+     if(!response.ok||data.bookId!==bookId||data.query!==term||!Array.isArray(data.hits)||data.offset!==offset||typeof data.revisionToken!=='string'){
        setError(response.status===422?(fr?'Ouvrage trop volumineux pour cette recherche (500 chapitres / 20 Mio).':'Book exceeds search limits (500 chapters / 20 MiB).'):(fr?'Recherche indisponible.':'Search unavailable.'));return;
      }
+     if(page&&page.query===term&&page.revisionToken!==data.revisionToken){setPage(null);setError(fr?'Le manuscrit a changé. Relancez la recherche pour actualiser les résultats.':'The manuscript changed. Search again to refresh results.');return;}
      setPage(data);
      const hit=data.hits[position-offset];
      if(hit&&(!jump||onTarget({...hit,query:term,position})))setActive(position);
-     else if(!jump)setActive(offset);
+     else setActive(offset);
    }catch{if(!controller.signal.aborted)setError(fr?'Recherche interrompue.':'Search interrupted.');}
    finally{if(!controller.signal.aborted)setBusy(false);}
  }
@@ -50,7 +51,7 @@ export default function StudioBookSearch({bookId,chapterId,initial,onTarget}:{bo
    output.push(value.slice(start));return output;
  }
  return <section className="studio-book-search" aria-label={fr?'Recherche dans le livre':'Find in book'}>
-   <form onSubmit={e=>{e.preventDefault();setPage(null);void load(query.trim(),0);}}>
+   <form onSubmit={e=>{e.preventDefault();setPage(null);void load(query.trim(),0,true);}}>
      <label>{fr?'Rechercher dans le livre':'Find in book'}<input type="search" value={query} minLength={2} maxLength={80} required autoComplete="off" onChange={e=>setQuery(e.target.value)}/></label>
      <button type="submit" className="button small" disabled={busy}>{fr?'Rechercher':'Search'}</button>
    </form>
