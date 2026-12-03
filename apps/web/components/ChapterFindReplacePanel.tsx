@@ -1,7 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import type {useEditor} from '@tiptap/react';
-import {TextSelection} from '@tiptap/pm/state';
+import {Plugin,PluginKey,TextSelection} from '@tiptap/pm/state';
+import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
 import {
@@ -12,6 +13,7 @@ import {
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;chapterTitle:string;canEdit:boolean;
  canReplaceNow:()=>boolean;available?:boolean;openRequest?:{sequence:number;replace:boolean}|null};
+const findDecorationsKey=new PluginKey<DecorationSet>('bookstudio-find-decorations');
 type Confirmation={doc:Editor['state']['doc'];signature:string;count:number};
 
 /** Local, zero-network search. Replacement uses ONE prevalidated
@@ -33,6 +35,32 @@ export default function ChapterFindReplacePanel({
  const [error,setError]=useState('');
  const inputRef=useRef<HTMLInputElement>(null);
  const handled=useRef(0);
+ useEffect(()=>{
+   if(!editor||editor.isDestroyed)return;
+   const plugin=new Plugin<DecorationSet>({
+     key:findDecorationsKey,
+     state:{init:()=>DecorationSet.empty,apply:(tr,previous)=>{
+       const next=tr.getMeta(findDecorationsKey) as DecorationSet|undefined;
+       return next??(tr.docChanged?DecorationSet.empty:previous);
+     }},
+     props:{decorations:state=>findDecorationsKey.getState(state)??DecorationSet.empty}
+   });
+   editor.registerPlugin(plugin);
+   return ()=>{if(!editor.isDestroyed)editor.unregisterPlugin(findDecorationsKey);};
+ },[editor]);
+ useEffect(()=>{
+   if(!editor||editor.isDestroyed||!findDecorationsKey.getState(editor.state))return;
+   let decorations=DecorationSet.empty;
+   if(available&&open&&!scanning&&query.trim()){
+     try{
+       const fresh=findChapterTextMatches(editor.state.doc,query,caseSensitive);
+       decorations=DecorationSet.create(editor.state.doc,fresh.matches.map((hit,i)=>
+         Decoration.inline(hit.from,hit.to,{class:i===index?'chapter-find-match chapter-find-match-active':'chapter-find-match',
+           style:'background-color:'+(i===index?'#ffab40':'#f8da62')+';color:#17202a;'})));
+     }catch{/* Invalid input never alters content or leaves stale highlights. */}
+   }
+   editor.view.dispatch(editor.state.tr.setMeta(findDecorationsKey,decorations).setMeta('addToHistory',false));
+ },[editor,available,open,scanning,query,caseSensitive,index,version,scan]);
  useEffect(()=>{
    if(!available){setOpen(false);setConfirmation(null);return;}
    if(openRequest&&openRequest.sequence!==handled.current){handled.current=openRequest.sequence;setOpen(true);setReplaceMode(openRequest.replace&&canEdit);setConfirmation(null);requestAnimationFrame(()=>inputRef.current?.focus());}
