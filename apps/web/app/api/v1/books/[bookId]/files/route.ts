@@ -121,7 +121,8 @@ export async function POST(request:Request,{params}:Ctx){
           update:{
             byteSize:payload.size,mediaType:normalized.contentType,
             confirmedById:auth.user.id,status,sourceGeneration:generation,
-            sha256:null,scannerVersion:null,scannedAt:null
+            sha256:null,scannerVersion:null,scannedAt:null,
+            editorialTitle:null,altText:null,credit:null,mediaRevision:0
           }
         });
         if(queued)await tx.sourceScanJob.create({data:{

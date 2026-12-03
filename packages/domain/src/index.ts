@@ -156,3 +156,5 @@ export function editorialPreflight(chapters:readonly {title:string;content:unkno
  }
  return report;
 }
+
+export * from './editorial-media.ts';

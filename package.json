@@ -1,6 +1,6 @@
 {
   "name": "bookstudio-ai",
-  "version": "0.58.0",
+  "version": "0.59.0",
   "private": true,
   "description": "BookStudio AI by DTSC — independent editorial workspace",
   "packageManager": "pnpm@10.20.0",
@@ -22,7 +22,7 @@
     "perf:check": "node tools/check-performance.mjs",
     "prefs:check": "node tools/check-preferences.mjs",
     "test:export": "pnpm fonts:prepare && pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editor-export.test.mjs",
-    "editor:check": "node tools/check-editor-ribbon.mjs",
+    "editor:check": "node tools/check-editor-ribbon.mjs && node --experimental-strip-types --test apps/web/lib/ribbon-navigation.test.mjs",
     "storage:check": "node --experimental-strip-types --test apps/web/lib/supabase-storage.test.mjs",
     "manuscript-ui:check": "node tools/check-manuscript-ui.mjs",
     "docx:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/docx-preview.test.mjs",

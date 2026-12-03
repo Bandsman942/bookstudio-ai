@@ -279,6 +279,10 @@ model SourceSecurityRecord {
   confirmedById String @map("confirmed_by_id") @db.Uuid
   status SourceScanStatus @default(UNSCANNED)
   sourceGeneration String @default(uuid()) @map("source_generation") @db.Uuid
+  editorialTitle String? @map("editorial_title") @db.VarChar(180)
+  altText String? @map("alt_text") @db.VarChar(500)
+  credit String? @db.VarChar(300)
+  mediaRevision Int @default(0) @map("media_revision")
   sha256 String? @db.Char(64)
   scannerVersion String? @map("scanner_version") @db.VarChar(100)
   scannedAt DateTime? @map("scanned_at")
