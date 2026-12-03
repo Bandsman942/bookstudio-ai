@@ -12,7 +12,7 @@ import {
 
 type Editor=NonNullable<ReturnType<typeof useEditor>>;
 type Props={editor:Editor|null;chapterTitle:string;canEdit:boolean;
- canReplaceNow:()=>boolean;available?:boolean;openRequest?:{sequence:number;replace:boolean}|null};
+ canReplaceNow:()=>boolean;available?:boolean;openRequest?:{sequence:number;replace:boolean;query?:string;ordinal?:number}|null};
 const findDecorationsKey=new PluginKey<DecorationSet>('bookstudio-find-decorations');
 type Confirmation={doc:Editor['state']['doc'];signature:string;count:number};
 
@@ -63,8 +63,22 @@ export default function ChapterFindReplacePanel({
  },[editor,available,open,scanning,query,caseSensitive,index,version,scan]);
  useEffect(()=>{
    if(!available){setOpen(false);setConfirmation(null);return;}
-   if(openRequest&&openRequest.sequence!==handled.current){handled.current=openRequest.sequence;setOpen(true);setReplaceMode(openRequest.replace&&canEdit);setConfirmation(null);requestAnimationFrame(()=>inputRef.current?.focus());}
- },[available,openRequest,canEdit]);
+   if(openRequest&&openRequest.sequence!==handled.current&&editor){
+     handled.current=openRequest.sequence;setOpen(true);setReplaceMode(openRequest.replace&&canEdit);setConfirmation(null);
+     if(openRequest.query!==undefined&&openRequest.ordinal!==undefined){
+       setQuery(openRequest.query);setCaseSensitive(false);
+       try{
+         const fresh=findChapterTextMatches(editor.state.doc,openRequest.query,false);
+         const match=fresh.matches[openRequest.ordinal];
+         setScan(fresh);
+         if(match){
+           setIndex(openRequest.ordinal);
+           editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc,match.from,match.to)).scrollIntoView());
+         }else notify({tone:'warning',title:locale==='fr'?'Occurrence non ciblée':'Match not targeted',detail:locale==='fr'?'La cible a changé ou dépasse les 500 résultats navigables dans ce chapitre.':'The target changed or exceeds 500 navigable matches in this chapter.'});
+       }catch{setIndex(0);}
+     }else requestAnimationFrame(()=>inputRef.current?.focus());
+   }
+ },[available,openRequest,canEdit,editor,locale,notify]);
 
  useEffect(()=>{
    if(!editor)return;
