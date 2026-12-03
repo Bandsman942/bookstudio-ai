@@ -1,4 +1,5 @@
 import { prisma } from '@bookstudio/database';
+import { editorialPreflight } from '@bookstudio/domain';
 import { activeUser, accessToBook } from '@/lib/auth';
 import { errorResponse } from '@/lib/security';
 import { manifestHash, parseSnapshotManifest, snapshotRevisionMatches } from '@/lib/snapshots';
@@ -16,7 +17,7 @@ export async function GET(req:Request,{params}:Ctx) {
   const book=await accessToBook(bookId,user.id);
   if(!book)return errorResponse('NOT_FOUND',404);
   const format=new URL(req.url).searchParams.get('format');
-  if(format!=='docx' && format!=='md' && format!=='pdf')return errorResponse('EXPORT_FORMAT_UNSUPPORTED',400);
+  if(format!=='docx' && format!=='md' && format!=='pdf' && format!=='preflight')return errorResponse('EXPORT_FORMAT_UNSUPPORTED',400);
 
   const snapshot=await prisma.bookSnapshot.findFirst({
     where:{id:snapshotId,bookId},select:{revisionManifest:true,contentHash:true}
@@ -52,6 +53,7 @@ export async function GET(req:Request,{params}:Ctx) {
         ...(partId&&partId!==previousPart?{partTitle:partTitles.get(partId)}:{})});
       previousPart=partId;
     }
+    if(format==='preflight')return Response.json({report:editorialPreflight(chapters)},{headers:{'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'}});
     const bytes = format==='pdf' ? await renderReadingPdf(book.title,chapters) : format==='docx' ? renderDocx(book.title,chapters) : new TextEncoder().encode(renderMarkdown(book.title,chapters));
     return new Response(new Uint8Array(bytes),{
       status:200,

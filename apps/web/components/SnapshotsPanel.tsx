@@ -1,6 +1,7 @@
 'use client';
 
 import {useCallback,useEffect,useState} from 'react';
+import type {PreflightReport,PreflightWarningCode} from '@bookstudio/domain';
 import {useRouter} from 'next/navigation';
 import ActionMenu from './ActionMenu';
 import AppIcon from './AppIcon';
@@ -48,6 +49,9 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
   const [pendingRestore,setPendingRestore]=useState<Version|null>(null);
   const [pendingFork,setPendingFork]=useState<Version|null>(null);
   const [message,setMessage]=useState('');
+  const [preflight,setPreflight]=useState<{version:Version;report:PreflightReport}|null>(null);
+  const fr=locale==='fr';
+  const warningNames:Record<PreflightWarningCode,string>=fr?{EMPTY_CHAPTER:'Chapitre sans texte',TABLE_WITHOUT_CAPTION:'Tableaux sans légende numérotée',EMPTY_TABLE_CAPTION:'Légendes de tableau vides',ORPHAN_TABLE_CAPTION:'Légendes de tableau orphelines',EMPTY_EQUATION:'Équations vides'}:{EMPTY_CHAPTER:'Chapter without text',TABLE_WITHOUT_CAPTION:'Tables without numbered captions',EMPTY_TABLE_CAPTION:'Empty table captions',ORPHAN_TABLE_CAPTION:'Orphan table captions',EMPTY_EQUATION:'Empty equations'};
   const [error,setError]=useState('');
   const router=useRouter();
   const refresh=useCallback(async()=>{
@@ -85,6 +89,24 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
       await refresh();
     }catch{report('snapshot-create',t('snapshot.createError'),0);}
     finally{setBusy(false);}
+  }
+
+  async function runPreflight(version:Version){
+    if(busy)return;
+    setBusy(true);setError('');setMessage('');setPreflight(null);
+    try{
+      const response=await fetch('/api/v1/books/'+bookId+'/snapshots/'+version.id+'/export?format=preflight',{credentials:'same-origin',cache:'no-store'});
+      if(!response.ok)throw Error(String(response.status));
+      const payload=await response.json() as {report?:PreflightReport};
+      if(payload.report?.scope!=='editorial-structure')throw Error('INVALID_REPORT');
+      setPreflight({version,report:payload.report});
+      setMessage(fr?'Contrôle éditorial terminé pour « '+version.name+' ».':'Editorial checks completed for “'+version.name+'”.');
+    }catch(error){
+      const code=error instanceof Error?error.message:'';
+      const detail=code==='409'?e.corrupt:code==='413'?e.large:code==='404'||code==='401'?(fr?'Cette version n’est plus accessible.':'This version is no longer accessible.'):(fr?'Impossible de contrôler cette version. Réessayez.':'Could not check this version. Please retry.');
+      setError(detail);
+      notify({tone:'error',title:fr?'Contrôle éditorial interrompu':'Editorial check interrupted',detail});
+    }finally{setBusy(false);}
   }
 
   async function download(version:Version,format:ExportFormat){
@@ -234,6 +256,15 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
     </form>}
     {error&&<div className="form-error" role="alert">{error}</div>}
     {message&&<p role="status" className="versions-success">{message}</p>}
+    {preflight&&<section className="snapshot-preflight" aria-label={fr?'Contrôle éditorial':'Editorial checks'}>
+      <div className="snapshot-preflight-header"><h3>{fr?'Contrôle éditorial':'Editorial checks'} · {preflight.version.name}</h3>
+        <button type="button" className="text-button" onClick={()=>setPreflight(null)} aria-label={fr?'Fermer le rapport':'Close report'}>{t('common.close')}</button></div>
+      <p>{fr?`${preflight.report.chapterCount} chapitre(s) vérifié(s) · ${preflight.report.affectedChapters} concerné(s) · ${preflight.report.warningCount} avertissement(s)`:`${preflight.report.chapterCount} chapter(s) checked · ${preflight.report.affectedChapters} affected · ${preflight.report.warningCount} warning(s)`}</p>
+      {preflight.report.warningCount===0?<p>{fr?'Aucune anomalie parmi les cinq contrôles effectués.':'No issues among the five checks performed.'}</p>:
+        <ul className="snapshot-preflight-totals">{(Object.keys(preflight.report.totals) as PreflightWarningCode[]).filter(code=>preflight.report.totals[code]>0).map(code=><li key={code}>{warningNames[code]} : <strong>{preflight.report.totals[code]}</strong></li>)}</ul>}
+      {preflight.report.chapters.map(chapter=><details key={chapter.number}><summary>{fr?'Chapitre':'Chapter'} {chapter.number} — {chapter.title}</summary><ul>{chapter.warnings.map(w=><li key={w.code}>{warningNames[w.code]} : {w.count}</li>)}</ul></details>)}
+      <small>{fr?'Contrôle de la version figée uniquement. Avertissements non bloquants ; ne valide ni la mise en page PDF, ni les images, ni les citations, ni la qualité scientifique.':'Checks the saved snapshot only. Non-blocking warnings; does not certify PDF layout, images, citations or scientific quality.'}</small>
+    </section>}
     <div className="versions-list">
       {versions.length===0?<p className="versions-empty">{t('snapshot.none')}</p>:
         versions.map(version=><div className="version-row" key={version.id}>
@@ -243,6 +274,7 @@ export default function SnapshotsPanel({bookId,editable}:{bookId:string;editable
              {version.editionNumber!=null?' · '+(locale==='fr'?'Édition ':'Edition ')+version.editionNumber:''}</small>
           </div>
           <ActionMenu label={t('snapshot.for',{name:version.name})} disabled={busy} actions={[
+            {label:fr?'Contrôler avant publication':'Check before publication',onSelect:()=>{void runPreflight(version);}},
             {label:t('snapshot.exportPdf'),onSelect:()=>{void download(version,'pdf');},group:t('snapshot.export')},
             {label:t('snapshot.exportDocx'),onSelect:()=>{void download(version,'docx');}},
             {label:t('snapshot.exportMarkdown'),onSelect:()=>{void download(version,'md');}},

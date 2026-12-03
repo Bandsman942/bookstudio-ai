@@ -1822,3 +1822,13 @@ html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{conte
 /* BS-033l: linear equation role, explicit inline alignment takes precedence. */
 .prose-editor .tiptap p[data-editorial-paragraph-style="equation"]{font-size:12pt;text-align:center;margin-bottom:12pt}
 .prose-editor .tiptap p[data-equation-number]::after{content:attr(data-equation-number);font-size:0.9em;font-weight:400;user-select:none;white-space:nowrap}
+
+.snapshot-preflight{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+.snapshot-preflight-header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.snapshot-preflight-header h3{margin:0;font-size:14px}
+.snapshot-preflight p,.snapshot-preflight li,.snapshot-preflight summary{font-size:13px;line-height:1.5}
+.snapshot-preflight-totals{padding:10px 10px 10px 30px;border:1px solid var(--line);border-radius:8px}
+.snapshot-preflight details{padding:6px 0;border-top:1px solid var(--line)}
+.snapshot-preflight summary{cursor:pointer;font-weight:600;min-height:32px}
+.snapshot-preflight small{display:block;margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:650px){.snapshot-preflight{padding:12px}.snapshot-preflight summary{min-height:44px}}
