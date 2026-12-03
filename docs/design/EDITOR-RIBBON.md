@@ -54,3 +54,6 @@ Nouveau choix FR/EN dans le sélecteur Style éditorial existant. Seul un paragr
 
 ## v0.55 — Inventaire des tableaux
 Carte locale dans le panneau Intelligence éditoriale existant, calcul via tableInventory réutilisant tableCaptionNumbers, mise à jour pendant le checkpoint de sérialisation déjà coalescé. FR/EN, repli natif details/summary, lecture seule, aucun nouvel appel réseau ni permission. Les compteurs distinguent les légendes vides des tableaux sans légende numérotée. La liste imprimée est une projection du snapshot, pas un nouveau nœud éditorial.
+
+## v0.56 — Équation textuelle numérotée
+Choix FR/EN dans le sélecteur Style éditorial existant, limité au paragraphe racine. Centrage CSS par défaut, priorité aux attributs explicites. Suffixe (n) dérivé par décoration ProseMirror, calcul linéaire sur les blocs racine et le texte des seules équations. Réutilise les caractères spéciaux et les marques scientifiques. Numéro non copié dans le JSON, aucun nouveau bouton ni éditeur de syntaxe.

@@ -71,3 +71,5 @@ const familyTools=read('apps/web/components/FontFamilyTools.tsx');assert.ok(ribb
 for(const marker of ['EDITORIAL_PARAGRAPH_STYLES','selectedEditorialStyle','changeEditorialStyle','aria-label={roleLabel}'])assert.ok(layout.includes(marker),'Missing academic style control '+marker);assert.ok(css.includes('[data-editorial-paragraph-style="caption"]'));console.log('Named academic paragraph style contract passed.');
 
 assert.ok(layout.includes('Légende de tableau numérotée'));for(const marker of ['[data-table-caption-number]','[data-table-caption-orphan]'])assert.ok(css.includes(marker),'Missing table caption projection '+marker);console.log('Table caption decoration contract passed.');
+
+assert.ok(layout.includes('Équation textuelle numérotée'));assert.ok(css.includes('[data-equation-number]'));assert.ok(css.includes('[data-editorial-paragraph-style="equation"]'));console.log('Numbered linear equation style contract passed.');

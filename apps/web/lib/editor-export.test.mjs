@@ -405,3 +405,23 @@ test('table index is grouped by chapter, escaped, omits orphans and is absent fr
  assert.equal(JSON.stringify(content),before);
  const noIndex=[{title:'Empty',content:{type:'doc',content:[t,caption('')]}}];assert.ok(!renderMarkdown('Livre',noIndex).includes('Liste des tableaux'));
 });
+
+test('linear equations export numbered, centered by default, with marks and no source mutation',async()=>{
+ const eq=(text,attrs={})=>({type:'paragraph',attrs:{editorialStyle:'equation',...attrs},content:[{type:'text',text}]});
+ const content={type:'doc',content:[eq('α + β = 2'),eq(' '),eq('x ≤ y',{textAlign:'right'})]};
+ content.content[0].content.push({type:'text',text:'n',marks:[{type:'superscript'}]},{type:'editorialNote',attrs:{kind:'note',body:'Equation annotation'}});
+ const chapters=[{title:'Science',content},{title:'Next',content:{type:'doc',content:[eq('z = 1')]}}],before=JSON.stringify(chapters);
+ const zip=unzipSync(renderDocx('Livre',chapters)),xml=strFromU8(zip['word/document.xml']),styles=strFromU8(zip['word/styles.xml']);
+ assert.match(xml,/<w:pStyle w:val="BookStudioEquation"\/><w:jc w:val="center"\/>/);
+ assert.match(xml,/<w:pStyle w:val="BookStudioEquation"\/><w:jc w:val="right"\/>/);
+ assert.match(styles,/w:styleId="BookStudioEquation"/);assert.match(xml,/w:vertAlign w:val="superscript"/);
+ assert.equal((xml.match(/> \(1\)<\/w:t>/g)||[]).length,2);assert.equal((xml.match(/> \(2\)<\/w:t>/g)||[]).length,1);
+ assert.equal((xml.match(/w:footnoteReference /g)||[]).length,1);
+ const md=renderMarkdown('Livre',chapters);
+ assert.ok(md.includes('data-editorial-paragraph-style="equation"')&&md.includes('text-align:center')&&md.includes('text-align:right')&&md.includes('z = 1 (1)')&&md.includes('x ≤ y (2)'));
+ const {default:PDFDocument}=await import('pdfkit');const original=PDFDocument.prototype.text,calls=[];
+ PDFDocument.prototype.text=function(value,...args){calls.push(String(value));return original.call(this,value,...args);};
+ try{const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');}finally{PDFDocument.prototype.text=original;}
+ assert.ok(calls.join('').includes('z = 1 (1)')&&calls.join('').includes('x ≤ y (2)'));
+ assert.equal(JSON.stringify(chapters),before);
+});

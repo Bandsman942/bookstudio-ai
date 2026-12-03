@@ -61,3 +61,16 @@ test('caption labels update with table movement and deletion without mutating te
  assert.deepEqual(attrs().map(a=>a['data-table-caption-orphan']),['true','true']);
  assert.equal(doc.textContent,'CaptionOrphan');assertValidDocument(doc.toJSON());
 });
+
+test('text equation role and derived suffix preserve marks and renumber on deletion',()=>{
+ const p=(text,role)=>({type:'paragraph',...(role?{attrs:{editorialStyle:role}}:{}),...(text?{content:[{type:'text',text,marks:[{type:'bold'}]}]}:{})});
+ let doc=schema.nodeFromJSON({type:'doc',content:[p('x = 1','equation'),p('','equation'),p('y = 2','equation'),p('Body')]});
+ const attrs=()=>tableCaptionDecorations(doc).find().map(d=>d.type.attrs['data-equation-number']);
+ assert.deepEqual(attrs(),[' (1)',' (2)']);
+ let state=EditorState.create({schema,doc});state=state.apply(state.tr.delete(0,doc.firstChild.nodeSize));doc=state.doc;
+ assert.deepEqual(attrs(),[' (1)']);assert.equal(doc.textContent,'y = 2Body');
+ assertValidDocument(doc.toJSON());
+ const pos=doc.firstChild.nodeSize+2;state=state.apply(state.tr.setSelection(TextSelection.create(doc,pos)));
+ state=state.apply(changeEditorialStyle(state,null));doc=state.doc;
+ assert.deepEqual(attrs(),[]);assert.equal(doc.child(1).firstChild.marks[0].type.name,'bold');
+});

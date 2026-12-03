@@ -991,3 +991,9 @@ paths:
 # si au moins une tableCaption adjacente possède une description textuelle.
 # Aucun changement au contrat d'aperçu PDF de chapitre ni aux ACL.
 # Répertoire dérivé du snapshot, descriptions abrégées à 160 caractères Unicode.
+
+# v0.56 #238 : attrs.editorialStyle accepte également "equation"
+# sur paragraphe racine. Alignement centré par défaut, explicite prioritaire.
+# Numéros calculés par chapitre sur expressions textuelles non vides,
+# non persistés et ajoutés seulement aux exports. Aucune nouvelle route,
+# migration ou permission. Rôle inconnu/niché => DOCUMENT_TYPOGRAPHY_INVALID.
