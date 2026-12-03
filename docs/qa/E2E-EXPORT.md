@@ -20,3 +20,6 @@ Résultat attendu : DOCX/Markdown passent sans fuite ni perte des paragraphes pr
 
 ## Contrôle éditorial v0.57
 Le menu Versions & historique propose un diagnostic de la version figée avant export. Cinq avertissements non bloquants ; résultat sans avertissement ne constitue pas un certificat de rendu. Recette : docs/qa/E2E-SNAPSHOT-PREFLIGHT-0.57.0.md.
+
+## Prévol PDF v0.58
+Exécuter le moteur PDF de lecture sur la version figée depuis le menu. Vérifier nombre de pages réel, limites séparées, erreurs glyphes/tableaux, ACL et absence de mutation. Recette : docs/qa/E2E-PDF-PREFLIGHT-0.58.0.md.

@@ -470,10 +470,16 @@ paths:
         intégrité et limite de texte. Cinq avertissements éditoriaux non bloquants,
         compteurs et titres/ordinaux figés uniquement, aucun extrait. Ne certifie pas
         les exports PDF, l'impression, les images ou la qualité scientifique.
+        format=pdf-preflight exécute le moteur PDF de lecture réel avec le titre
+        courant du livre et les chapitres figés ; JSON privé {report:{scope: reading-pdf,
+        pageCount, byteLength}}, aucun fichier stocké ou transmis. Plafonds additionnels
+        100 chapitres, 1 Mio de texte et 4 Mio de JSON (413 PDF_PREFLIGHT_LIMIT),
+        sans changement des plafonds d'export. Erreur 422 glyphes ou tableau trop haut,
+        503 indisponibilité. Ni certificat visuel ni PDF/X.
       parameters:
         - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
         - {name: snapshotId, in: path, required: true, schema: {type: string, format: uuid}}
-        - {name: format, in: query, required: true, schema: {type: string, enum: [docx, pdf, md, preflight]}}
+        - {name: format, in: query, required: true, schema: {type: string, enum: [docx, pdf, md, preflight, pdf-preflight]}}
       responses:
         '200':
           description: Fichier privé ou rapport de contrôle éditorial JSON
@@ -484,39 +490,46 @@ paths:
                 required: [report]
                 properties:
                   report:
-                    type: object
-                    required: [scope, chapterCount, affectedChapters, warningCount, totals, chapters]
-                    properties:
-                      scope: {type: string, const: editorial-structure}
-                      chapterCount: {type: integer, minimum: 1, maximum: 500}
-                      affectedChapters: {type: integer, minimum: 0}
-                      warningCount: {type: integer, minimum: 0}
-                      totals:
-                        type: object
+                    oneOf:
+                      - type: object
+                        required: [scope, pageCount, byteLength]
                         properties:
-                          EMPTY_CHAPTER: {type: integer, minimum: 0}
-                          TABLE_WITHOUT_CAPTION: {type: integer, minimum: 0}
-                          EMPTY_TABLE_CAPTION: {type: integer, minimum: 0}
-                          ORPHAN_TABLE_CAPTION: {type: integer, minimum: 0}
-                          EMPTY_EQUATION: {type: integer, minimum: 0}
-                      chapters:
-                        type: array
-                        maxItems: 500
-                        items:
-                          type: object
-                          required: [number, title, warnings]
-                          properties:
-                            number: {type: integer, minimum: 1}
-                            title: {type: string}
-                            warnings:
-                              type: array
-                              maxItems: 5
-                              items:
-                                type: object
-                                required: [code, count]
-                                properties:
-                                  code: {type: string, enum: [EMPTY_CHAPTER, TABLE_WITHOUT_CAPTION, EMPTY_TABLE_CAPTION, ORPHAN_TABLE_CAPTION, EMPTY_EQUATION]}
-                                  count: {type: integer, minimum: 1}
+                          scope: {type: string, const: reading-pdf}
+                          pageCount: {type: integer, minimum: 1}
+                          byteLength: {type: integer, minimum: 5}
+                      - type: object
+                        required: [scope, chapterCount, affectedChapters, warningCount, totals, chapters]
+                        properties:
+                          scope: {type: string, const: editorial-structure}
+                          chapterCount: {type: integer, minimum: 1, maximum: 500}
+                          affectedChapters: {type: integer, minimum: 0}
+                          warningCount: {type: integer, minimum: 0}
+                          totals:
+                            type: object
+                            properties:
+                              EMPTY_CHAPTER: {type: integer, minimum: 0}
+                              TABLE_WITHOUT_CAPTION: {type: integer, minimum: 0}
+                              EMPTY_TABLE_CAPTION: {type: integer, minimum: 0}
+                              ORPHAN_TABLE_CAPTION: {type: integer, minimum: 0}
+                              EMPTY_EQUATION: {type: integer, minimum: 0}
+                          chapters:
+                            type: array
+                            maxItems: 500
+                            items:
+                              type: object
+                              required: [number, title, warnings]
+                              properties:
+                                number: {type: integer, minimum: 1}
+                                title: {type: string}
+                                warnings:
+                                  type: array
+                                  maxItems: 5
+                                  items:
+                                    type: object
+                                    required: [code, count]
+                                    properties:
+                                      code: {type: string, enum: [EMPTY_CHAPTER, TABLE_WITHOUT_CAPTION, EMPTY_TABLE_CAPTION, ORPHAN_TABLE_CAPTION, EMPTY_EQUATION]}
+                                      count: {type: integer, minimum: 1}
             application/pdf:
               schema: {type: string, format: binary}
             application/vnd.openxmlformats-officedocument.wordprocessingml.document:
@@ -528,7 +541,7 @@ paths:
         '404': {description: Livre ou version inaccessible}
         '409': {description: Snapshot corrompu ou édition historique absente}
         '413': {description: Export dépassant les limites}
-        '422': {description: Caractères PDF non couverts sans perte}
+        '422': {description: Caractères PDF non couverts ou groupe de cellules trop haut}
         '503': {description: Génération momentanément indisponible}
   /books/{bookId}/snapshots/{snapshotId}/restore-as-edition:
     post:

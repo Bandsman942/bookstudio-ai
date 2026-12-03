@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.57.0] — candidate privée, non déployée
+## [0.58.0] — candidate privée, non déployée
+- BS-033n #244 : prévol PDF de lecture réel via GET export?format=pdf-preflight, ACL/intégrité de l'export. Exécution explicite du moteur, pages et octets générés, aucun PDF retourné ou conservé. Blocages glyphes/tableaux, limite et indisponibilité distincts. Plafond additionnel du prévol 100 chapitres/1 Mio texte/4 Mio JSON, sans modifier l'export normal. FR/EN, rapports et erreurs contextualisés. Tests moteur, HTTP, ACL et immutabilité. Aucun schéma, dépendance ni variable.
+
+## [0.57.0] — alpha privée livrée le 3 décembre 2026 (PR #242, CI #390)
 - BS-033m #241 : contrôle éditorial en lecture seule d'un snapshot, via GET export?format=preflight. Même chaîne ACL et intégrité manifeste/révisions que les exports, mêmes limites de texte, réponse JSON privée sans cache. Cinq diagnostics : chapitre sans texte, tableau sans légende numérotée, légende vide, légende orpheline et équation vide. Compteurs globaux et détails par chapitre figé sans extrait. Interface Versions & historique FR/EN, rapport repliable, fermeture, erreur contextualisée. Avertissements non bloquants ; aucun certificat PDF/impression/scientifique. Tests domaine et HTTP, aucune migration, dépendance ni variable.
 
 ## [0.56.0] — alpha privée livrée le 3 décembre 2026 (PR #239, CI #385)
