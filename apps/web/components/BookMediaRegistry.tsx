@@ -19,7 +19,7 @@ export default function BookMediaRegistry({bookId,editable}:{bookId:string;edita
    const data=await r.json() as {items?:Media[];nextAfter?:string|null;mode?:string};
    if(!r.ok||data.mode!=='metadata-only'||!Array.isArray(data.items))throw Error();
    setItems(data.items);setNext(data.nextAfter??null);
-  }catch{setError(t.error);notify({tone:'error',title:t.error});}finally{setBusy(false);}
+  }catch{setError(t.error);notify({tone:'error',title:t.error,detail:locale==='fr'?'Impossible de charger ou enregistrer les métadonnées de cet ouvrage. Réessayez.':'Could not load or save this book’s media metadata. Please retry.'});}finally{setBusy(false);}
  }
  async function save(event:React.FormEvent){
   event.preventDefault();if(!draft||busy||!editable)return;
@@ -29,11 +29,11 @@ export default function BookMediaRegistry({bookId,editable}:{bookId:string;edita
    const data=await r.json().catch(()=>({}));
    if(!r.ok||data.ok!==true){
     const detail=r.status===409?t.conflict:r.status===423?t.rejected:r.status===400||r.status===413?t.invalid:t.error;
-    setError(detail);notify({tone:'error',title:detail});return;
+    setError(detail);notify({tone:'error',title:locale==='fr'?'Illustration non modifiée':'Illustration not updated',detail});return;
    }
    setItems(old=>old.map(item=>item.id===draft.item.id?{...item,revision:data.revision,title:draft.title.trim()||null,altText:draft.altText.trim()||null,credit:draft.credit.trim()||null}:item));
-   setDraft(null);notify({tone:'success',title:t.saved});
-  }catch{setError(t.error);notify({tone:'error',title:t.error});}finally{setBusy(false);}
+   setDraft(null);notify({tone:'success',title:t.saved,detail:locale==='fr'?'Titre, texte alternatif et crédit enregistrés pour « '+draft.item.name+' ».':'Title, alternative text and credit saved for “'+draft.item.name+'”.'});
+  }catch{setError(t.error);notify({tone:'error',title:t.error,detail:locale==='fr'?'Impossible de charger ou enregistrer les métadonnées de cet ouvrage. Réessayez.':'Could not load or save this book’s media metadata. Please retry.'});}finally{setBusy(false);}
  }
  return <section className="source-files media-registry" aria-label={t.heading} id="book-media">
   <div className="section-header"><h2>{t.heading}</h2><button type="button" className="text-button" disabled={busy} onClick={()=>{if(open){setOpen(false);setDraft(null);setItems([]);setError('');setNext(null);}else void load(null);}}>{open?t.close:t.open}</button></div>

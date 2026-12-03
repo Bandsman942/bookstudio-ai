@@ -13,6 +13,83 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /books/{bookId}/media:
+    get:
+      summary: Registre privé des illustrations confirmées (métadonnées seules)
+      description: >-
+        Membres autorisés du livre, PNG/JPEG/WebP selon le MIME confirmé, pas de
+        vérification des octets ou URL signée. Tri UUID croissant, curseur exclusif,
+        50 résultats maximum, insertable toujours false. Réponse no-store.
+      parameters:
+        - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: after, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Registre et prochain curseur
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, items, nextAfter]
+                properties:
+                  mode: {type: string, const: metadata-only}
+                  nextAfter: {type: [string, 'null'], format: uuid}
+                  items:
+                    type: array
+                    maxItems: 50
+                    items:
+                      type: object
+                      required: [id, name, size, mediaType, generation, revision, title, altText, credit, scanStatus, insertable]
+                      properties:
+                        id: {type: string, format: uuid}
+                        name: {type: string}
+                        size: {type: integer}
+                        mediaType: {type: string, enum: [image/png, image/jpeg, image/webp]}
+                        generation: {type: string, format: uuid}
+                        revision: {type: integer, minimum: 0}
+                        title: {type: [string, 'null']}
+                        altText: {type: [string, 'null']}
+                        credit: {type: [string, 'null']}
+                        scanStatus: {type: string, enum: [UNSCANNED, QUEUED, SCANNING, SCAN_PENDING_PROMOTION, SCANNED_CLEAN, REJECTED, SCAN_UNAVAILABLE]}
+                        insertable: {type: boolean, const: false}
+        '400': {description: Curseur invalide}
+        '401': {description: Session absente}
+        '404': {description: Livre inaccessible}
+        '503': {description: Registre indisponible}
+    patch:
+      summary: Modifier uniquement les métadonnées d'une illustration
+      description: >-
+        OWNER/EDITOR, Origin autorisée, JSON 8192 octets maximum, génération et
+        révision exactes. Texte simple borné, chaîne vide efface le champ.
+        Source rejetée interdite. Audit sans titre, crédit ni texte alternatif.
+        Aucun changement du statut de scan ou de la génération.
+      parameters:
+        - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, generation, revision, title, altText, credit]
+              properties:
+                id: {type: string, format: uuid}
+                generation: {type: string, format: uuid}
+                revision: {type: integer, minimum: 0, maximum: 2147483646}
+                title: {type: string, maxLength: 180}
+                altText: {type: string, maxLength: 500}
+                credit: {type: string, maxLength: 300}
+      responses:
+        '200': {description: 'ok: true, revision incrémentée'}
+        '400': {description: Métadonnées invalides}
+        '401': {description: Session absente}
+        '403': {description: Origin refusée}
+        '404': {description: Livre ou illustration inaccessible}
+        '409': {description: Génération ou révision obsolète}
+        '413': {description: Corps trop volumineux}
+        '423': {description: Source rejetée}
+        '503': {description: Registre indisponible}
   /books/{bookId}/parts:
     get:
       summary: Lister les parties de l'édition courante autorisée (v0.41)

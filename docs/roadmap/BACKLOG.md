@@ -302,3 +302,6 @@ v0.56 production vérifiée le 03/12/2026 (PR #239, CI #385, E2E BON, snapshot N
 
 ## v0.57 livrée, v0.58 candidate (#244)
 v0.57 production vérifiée le 03/12/2026 (PR #242, CI #390, E2E BON, snapshot Neon snap-billowing-sea-bfvwbq4d, main 7fd09b8c, READY, health/version 200). #241 livrée ; #73/#74/#10 restent ouverts. BS-033n : prévol réel PDF borné, résultat pages/octets, blocages du moteur. Prévol visuel, impression, figures, équations structurées, import fidèle et corpus réel restent à traiter.
+
+## v0.58 livrée, v0.59 candidate (#247)
+v0.58 production vérifiée le 03/12/2026 (PR #245, CI #395, E2E BON, snapshot Neon snap-sweet-mouse-bfocc228, main 8d578b1b, READY, health/version 200). #244 livrée. BS-033o : registre éditorial métadonnées des illustrations et contrôle d'accès ; migration additive. #6/#73/#74/#10 ouverts. Insertion, rendu et export des images reportés jusqu'au contrôle antivirus réel, promotion immuable et contrat de révisions/snapshots. La roadmap v1.1 reste la référence ; regrouper les travaux par chantiers métier sans confondre numéro de version et taux réel.

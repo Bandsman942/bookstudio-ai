@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.58.0] — candidate privée, non déployée
+## [0.59.0] — candidate privée, non déployée
+- BS-033o #247 : registre privé des images PNG/JPEG/WebP confirmées par livre, pagination 50, métadonnées titre/texte alternatif/crédit modifiables OWNER/EDITOR, contrôle génération/révision, audit sans texte, statut scan vérifié, reconfirmation réinitialise les métadonnées. GET/PATCH media, UI FR/EN à chargement explicite. Migration Neon additive quatre colonnes ; aucun changement Supabase ou accès binaire nouveau. Insertion et export des images restent interdits même si statut clean jusqu'au contrat de promotion immuable, validation du décodage et snapshots. Tests domaine et HTTP.
+
+## [0.58.0] — alpha privée livrée le 3 décembre 2026 (PR #245, CI #395)
 - BS-033n #244 : prévol PDF de lecture réel via GET export?format=pdf-preflight, ACL/intégrité de l'export. Exécution explicite du moteur, pages et octets générés, aucun PDF retourné ou conservé. Blocages glyphes/tableaux, limite et indisponibilité distincts. Plafond additionnel du prévol 100 chapitres/1 Mio texte/4 Mio JSON, sans modifier l'export normal. FR/EN, rapports et erreurs contextualisés. Tests moteur, HTTP, ACL et immutabilité. Aucun schéma, dépendance ni variable.
 
 ## [0.57.0] — alpha privée livrée le 3 décembre 2026 (PR #242, CI #390)

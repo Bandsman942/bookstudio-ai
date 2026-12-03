@@ -121,7 +121,18 @@ if(process.env.DATABASE_URL==='postgresql://bookstudio_ci:ci_only_password@local
   assert.equal((await edit({...patch,revision:1})).status,409);
   const rejected=await db.sourceSecurityRecord.update({where:{id:asset.id},data:{status:'REJECTED'}});
   assert.equal((await edit({...patch,generation:rejected.sourceGeneration})).status,423);
-  await db.sourceSecurityRecord.deleteMany({where:{id:{in:[asset.id,docSource.id]}}});
+  // Read-only role in the same workspace; access differs from an outsider.
+  const viewerCookie=await user('media-viewer');
+  const viewer=await db.user.findUniqueOrThrow({where:{email:'e2e-media-viewer-'+suffix+'@example.invalid'}});
+  await db.membership.create({data:{userId:viewer.id,workspaceId:book.workspaceId,role:'VIEWER'}});
+  assert.equal((await request(mediaPath,{cookie:viewerCookie})).status,200);
+  assert.equal((await edit({...patch,generation:rejected.sourceGeneration},viewerCookie)).status,404);
+  const more=Array.from({length:51},()=>({bookId,confirmedById:book.ownerId,storageName:randomUUID()+'-page.webp',byteSize:100,mediaType:'image/webp'}));
+  await db.sourceSecurityRecord.createMany({data:more});
+  const first=await request(mediaPath,{cookie:author});assert.equal(first.data.items.length,50);assert.ok(first.data.nextAfter);
+  const second=await request(mediaPath+'?after='+first.data.nextAfter,{cookie:author});assert.equal(second.data.items.length,2);assert.equal(second.data.nextAfter,null);
+  assert.equal(new Set([...first.data.items,...second.data.items].map(x=>x.id)).size,52);
+  await db.sourceSecurityRecord.deleteMany({where:{bookId}});
  }finally{await db.$disconnect();}
 }
 // BS-006b: only explicit, reviewed sources can create a fresh chapter.
