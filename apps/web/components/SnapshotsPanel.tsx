@@ -34,7 +34,7 @@ const exportText={
   }
 } as const;
 
-export default function SnapshotsPanel({bookId,editable,allowRestore=true,canCreateNow}:{bookId:string;editable:boolean;allowRestore?:boolean;canCreateNow?:()=>boolean}){
+export default function SnapshotsPanel({bookId,editable,allowRestore=true,canCreateNow,onActivityChange}:{bookId:string;editable:boolean;allowRestore?:boolean;canCreateNow?:()=>boolean;onActivityChange?:(blocked:boolean)=>void}){
   const {t,locale}=useAppPreferences();
   const e=exportText[locale];
   const {notify}=useToast();
@@ -47,6 +47,7 @@ export default function SnapshotsPanel({bookId,editable,allowRestore=true,canCre
   const [versions,setVersions]=useState<Version[]>([]);
   const [name,setName]=useState('');
   const [busy,setBusy]=useState(false);
+  useEffect(()=>{onActivityChange?.(busy);return ()=>onActivityChange?.(false);},[busy,onActivityChange]);
   const [pendingRestore,setPendingRestore]=useState<Version|null>(null);
   const [pendingFork,setPendingFork]=useState<Version|null>(null);
   const [message,setMessage]=useState('');

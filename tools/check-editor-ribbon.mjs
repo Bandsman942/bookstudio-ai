@@ -43,7 +43,7 @@ const notes=read('apps/web/components/EditorialNoteTools.tsx');
 for(const name of ['bold','italic','underline','strike','code','bullet','ordered','quote','codeBlock','clear','undo','redo','link','unlink','divider','hardBreak','styles','alignLeft','alignCenter','alignRight','alignJustify','indent','lineSpacing','textColor','highlight','superscript','subscript','symbol','table','rowAbove','rowBelow','columnLeft','columnRight','rowDelete','columnDelete','cellMerge','cellSplit','tableHeader','tableDelete','note','noteAdd'])
  assert.ok(iconSource.includes('  '+name+':<>'),'Missing SVG icon '+name);
 assert.ok(iconSource.includes('aria-hidden="true"')&&iconSource.includes('focusable="false"'));
-for(const marker of ['<AppIcon name={glyph}','instance?.can().undo()','instance?.can().redo()','ArrowLeft','ArrowRight','tabIndex={shownTab===','!editor.isEditable','<AppIcon name="link"'])
+for(const marker of ['<AppIcon name={glyph}','instance?.can().undo()','instance?.can().redo()','nextRibbonTab','tabIndex={shownTab===','!editor.isEditable','<AppIcon name="link"'])
  assert.ok(ribbon.includes(marker),'Missing icon ribbon behavior '+marker);
 assert.ok(!ribbon.includes('🔗')&&!ribbon.includes('>{glyph}</button>'),'Old glyph/emoji button still present');
 for(const [cmd,icon] of Object.entries({addRowBefore:'rowAbove',addRowAfter:'rowBelow',addColumnBefore:'columnLeft',addColumnAfter:'columnRight',deleteRow:'rowDelete',deleteColumn:'columnDelete',mergeCells:'cellMerge',splitCell:'cellSplit',toggleHeaderRow:'tableHeader',deleteTable:'tableDelete'}))
@@ -80,6 +80,7 @@ const snapshot=read('apps/web/components/SnapshotsPanel.tsx');
 const findPanel=read('apps/web/components/ChapterFindReplacePanel.tsx');
 for(const marker of ['availableRibbonTabs','nextRibbonTab','ribbon-panel-file','ribbon-panel-layout','ribbon-panel-references','ribbon-panel-review','workspace.onResource','workspace.onHistory','workspace.onFind','workspace.onComments','workspace.onInventory'])assert.ok(ribbon.includes(marker),'Missing integrated ribbon command '+marker);
 for(const marker of ['<BookMediaRegistry','<BookSourceFiles','<SnapshotsPanel','allowRestore={false}','canCreateNow={canCreateNow}'])assert.ok(resource.includes(marker),'Missing reused book workflow '+marker);
+assert.ok(studio.includes('resourceBlockedRef.current')&&studio.includes('onActivityChange={onResourceActivity}'));
 assert.ok(studio.includes('hidden={paged||!!resource}')&&studio.includes('editor.setEditable(canEdit&&!paged&&!resource,false)')&&studio.includes('chapterSettled()'));
 assert.ok(snapshot.includes('if(!editable||!allowRestore||busy)return;')&&snapshot.includes('if(canCreateNow&&!canCreateNow())'));
 assert.ok(findPanel.includes('if(!available)return;')&&findPanel.includes('openRequest.sequence!==handled.current'));

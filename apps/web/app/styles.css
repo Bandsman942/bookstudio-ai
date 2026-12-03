@@ -1865,3 +1865,9 @@ html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{conte
  .studio-resource-header,.studio-resource-body{padding:10px}
  .studio-resource-header button{min-height:44px}
 }
+
+.ribbon .editorial-role-select select{max-width:220px;width:200px}
+.ribbon .ribbon-group .ribbon-command[aria-pressed="true"]{border-color:var(--green);color:var(--green)}
+.studio-resource-panel .media-registry-list li{min-width:0}
+.studio-resource-header button:disabled{opacity:.5}
+.studio-resource-body .source-files,.studio-resource-body .versions-section{min-width:0;overflow-wrap:anywhere}

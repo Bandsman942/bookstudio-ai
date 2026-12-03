@@ -61,7 +61,7 @@ const text={
 function shortName(stored:string){return stored.replace(/^[0-9a-f-]{36}-/i,'');}
 function humanSize(size:number){return size<1024?size+' B':size<1048576?Math.round(size/1024)+' KB':(size/1048576).toFixed(1)+' MB';}
 
-export default function BookSourceFiles({bookId,editable}:{bookId:string;editable:boolean}){
+export default function BookSourceFiles({bookId,editable,onActivityChange}:{bookId:string;editable:boolean;onActivityChange?:(blocked:boolean)=>void}){
   const {locale}=useAppPreferences(),t=text[locale];
   const {notify}=useToast();
   const [files,setFiles]=useState<Item[]>([]),[scanRequired,setScanRequired]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),
@@ -69,6 +69,7 @@ export default function BookSourceFiles({bookId,editable}:{bookId:string;editabl
         [stage,setStage]=useState<UploadStage|null>(null);
   const input=useRef<HTMLInputElement>(null);
   const [previewName,setPreviewName]=useState<string|null>(null);
+  useEffect(()=>{onActivityChange?.(busy||!!previewName);return ()=>onActivityChange?.(false);},[busy,previewName,onActivityChange]);
   const base='/api/v1/books/'+bookId+'/files';
   const refresh=useCallback(async()=>{
     try{

@@ -122,7 +122,7 @@ export default function EditorRibbon({editor,canEdit,view,workspace}:Props){
       onClick={()=>execute(command)}><AppIcon name={glyph} size={19}/></button>;
 
   const tabs=availableRibbonTabs(canEdit,!!view?.paged,!!workspace?.resource,!!workspace,!!view);
-  const shownTab=visibleRibbonTab(tabs,tab);
+  const shownTab=visibleRibbonTab(tabs,workspace?.resource&&!tabs.includes(tab)?'file':tab);
   if(!tabs.length)return null;
   const pageBreak=()=>{if(!editor||!canEdit||!editor.isEditable||view?.paged)return;try{editor.view.dispatch(pageBreakTransaction(editor.state));editor.view.focus();}catch{}};
   const viewTool=(name:AppIconName,label:string,action:()=>void,pressed?:boolean,disabled=false)=><button type="button" className={'ribbon-tool'+(pressed?' is-active':'')} title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={e=>e.preventDefault()} onClick={action}><AppIcon name={name} size={19}/></button>;
@@ -179,7 +179,7 @@ export default function EditorRibbon({editor,canEdit,view,workspace}:Props){
         {item('quote',t('editor.toolbar.quote'),'quote',active.quote)}
         {item('codeBlock',t('editor.toolbar.codeBlock'),'codeBlock',active.codeBlock)}
       </div><small>{t('editor.toolbar.paragraph')}</small></div>
-      {editor&&<ParagraphLayoutTools editor={editor} mode="style"/>}
+      {editor&&<ParagraphLayoutTools editor={editor}/>}
       <div className="ribbon-group"><div className="ribbon-tools">
         {item('clear',t('editor.toolbar.clear'),'clear')}
         {item('undo',t('editor.toolbar.undo'),'undo')}
@@ -246,6 +246,7 @@ export default function EditorRibbon({editor,canEdit,view,workspace}:Props){
       </div><small>{fr?'Navigation':'Navigation'}</small></div>}
       <p className="ribbon-explain">{fr?'Aperçu PDF de la révision enregistrée · nombre réel de pages A4.':'Saved revision PDF preview · actual A4 page count.'}</p>
     </div>:null}
+    {tabs.filter(id=>id!==shownTab).map(id=><div key={id} id={'ribbon-panel-'+id} role="tabpanel" aria-labelledby={'ribbon-tab-'+id} hidden/>)}
     {linkDialog&&<div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setLinkDialog(false);}}>
       <form className="modal" role="dialog" aria-modal="true" aria-label={t('editor.toolbar.link')}
         onSubmit={saveLink}>
