@@ -299,3 +299,6 @@ v0.55 production vérifiée le 03/12/2026 (PR #236, CI #379, E2E BON, snapshot N
 
 ## v0.56 livrée, v0.57 candidate (#241)
 v0.56 production vérifiée le 03/12/2026 (PR #239, CI #385, E2E BON, snapshot Neon snap-frosty-rain-bfafw2ye, main 5e4a24f4, READY, health/version 200). #238 livrée ; #73/#74/#10 restent ouverts. BS-033m : contrôle éditorial de snapshots, premier volet prépublication, cinq diagnostics non bloquants. Figures binaires, références stables, équations structurées, prévol de rendu PDF/impression et corpus réel restent à traiter.
+
+## v0.57 livrée, v0.58 candidate (#244)
+v0.57 production vérifiée le 03/12/2026 (PR #242, CI #390, E2E BON, snapshot Neon snap-billowing-sea-bfvwbq4d, main 7fd09b8c, READY, health/version 200). #241 livrée ; #73/#74/#10 restent ouverts. BS-033n : prévol réel PDF borné, résultat pages/octets, blocages du moteur. Prévol visuel, impression, figures, équations structurées, import fidèle et corpus réel restent à traiter.

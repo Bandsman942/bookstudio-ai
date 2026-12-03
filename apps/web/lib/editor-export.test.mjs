@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
 import {renderDocx,renderMarkdown} from './docx-export.ts';
-import {renderReadingPdf} from './pdf-export.ts';
+import {renderReadingPdf,checkReadingPdf,assertPdfPreflightBudget} from './pdf-export.ts';
 
 const document={
   type:'doc',
@@ -424,4 +424,22 @@ test('linear equations export numbered, centered by default, with marks and no s
  try{const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');}finally{PDFDocument.prototype.text=original;}
  assert.ok(calls.join('').includes('z = 1 (1)')&&calls.join('').includes('x ≤ y (2)'));
  assert.equal(JSON.stringify(chapters),before);
+});
+
+test('reading PDF preflight reports actual generated pages and bytes without mutating chapter',async()=>{
+ const chapters=[{title:'Introduction',content:document},{title:'Conclusion',content:document}],before=JSON.stringify(chapters);
+ let pages=0;const pdf=await renderReadingPdf('Mon livre',chapters,{onPageCount:n=>pages=n});
+ const report=await checkReadingPdf('Mon livre',chapters);
+ assert.deepEqual(Object.keys(report).sort(),['byteLength','pageCount','scope']);
+ assert.equal(report.scope,'reading-pdf');assert.equal(report.pageCount,pages);
+ assert.equal(report.pageCount,(Buffer.from(pdf).toString('latin1').match(/\/Type \/Page\b/g)||[]).length);
+ assert.ok(report.byteLength>5);assert.equal(JSON.stringify(chapters),before);
+});
+test('reading PDF preflight propagates real glyph and table blockers and has separate limits',async()=>{
+ const bad={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'\u{10FFFF}'}]}]};
+ await assert.rejects(()=>checkReadingPdf('Livre',[{title:'Test',content:bad}]),error=>error.message==='EXPORT_UNSUPPORTED_GLYPHS'&&error.codepoints==='U+10FFFF'&&error.chapterNumber===1);
+ const tall={type:'doc',content:[{type:'table',content:[{type:'tableRow',content:[{type:'tableCell',content:[{type:'paragraph',content:[{type:'text',text:'Alpha '.repeat(600),marks:[{type:'editorialFontSize',attrs:{pt:36}}]}]}]}]}]}]};
+ await assert.rejects(()=>checkReadingPdf('Livre',[{title:'Table',content:tall}]),/EXPORT_TABLE_LAYOUT_UNSUPPORTED/);
+ assert.doesNotThrow(()=>assertPdfPreflightBudget(100,1024*1024,4*1024*1024));
+ for(const args of [[101,0,0],[1,1024*1024+1,0],[1,0,4*1024*1024+1]])assert.throws(()=>assertPdfPreflightBudget(...args),/PDF_PREFLIGHT_LIMIT/);
 });
