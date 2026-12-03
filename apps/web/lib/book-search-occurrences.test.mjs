@@ -19,7 +19,11 @@ test('punctuation is literal, case insensitive, and excerpts preserve manuscript
  assert.throws(()=>literalSearchPattern('a\nb'));
  assert.equal(savedOccurrencePage([chapter('a','<img src=x> IA')],'IA',0).hits[0].snippet,'<img src=x> IA');
 });
-test('does not cross formatting runs, matching the current Studio engine',()=>{
+test('crosses adjacent formatting runs but not separate blocks',()=>{
  const c={chapterId:'a',chapterTitle:'a',revision:0,content:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'intel'},{type:'text',text:'ligence',marks:[{type:'bold'}]}]}]}};
- assert.equal(savedOccurrencePage([c],'intelligence',0).total,0);
+ assert.equal(savedOccurrencePage([c],'intelligence',0).total,1);
+ assert.equal(savedOccurrencePage([chapter('a','intel','ligence')],'intelligence',0).total,0);
+ const match=savedOccurrencePage([chapter('a','IA et IA')],'IA',1).hits[0];
+ assert.equal(match.snippet.slice(match.matchStart,match.matchStart+match.matchLength),'IA');
+ assert.equal(match.matchStart,6);
 });
