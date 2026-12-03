@@ -95,6 +95,35 @@ assert.equal(created.status,201,'book creation');
 const {id:bookId,chapterId}=created.data.book;
 assert.ok(bookId&&chapterId);
 assert.ok(bookId&&chapterId);
+// Metadata-only media inventory: seed synthetic confirmation in disposable CI PostgreSQL only.
+const mediaPath='/api/v1/books/'+bookId+'/media';
+assert.equal((await request(mediaPath)).status,401);
+assert.equal((await request(mediaPath,{cookie:outsider})).status,404);
+assert.equal((await request(mediaPath+'?after=bad',{cookie:author})).status,400);
+assert.deepEqual((await request(mediaPath,{cookie:author})).data,{items:[],nextAfter:null,mode:'metadata-only'});
+if(process.env.DATABASE_URL==='postgresql://bookstudio_ci:ci_only_password@localhost:5432/bookstudio?schema=public'){
+ const {PrismaClient}=await import('@prisma/client');const db=new PrismaClient();
+ try{
+  const book=await db.book.findUniqueOrThrow({where:{id:bookId},select:{ownerId:true,workspaceId:true}});
+  const asset=await db.sourceSecurityRecord.create({data:{bookId,confirmedById:book.ownerId,storageName:randomUUID()+'-figure.png',byteSize:200,mediaType:'image/png'}});
+  const docSource=await db.sourceSecurityRecord.create({data:{bookId,confirmedById:book.ownerId,storageName:randomUUID()+'-source.pdf',byteSize:100,mediaType:'application/pdf'}});
+  const registry=await request(mediaPath,{cookie:author});assert.equal(registry.status,200);assert.equal(registry.data.items.length,1);assert.equal(registry.data.items[0].id,asset.id);assert.equal(registry.data.items[0].insertable,false);assert.equal(registry.data.items[0].scanStatus,'UNSCANNED');
+  assert.ok(!JSON.stringify(registry.data).includes('storageName')&&!JSON.stringify(registry.data).includes('signedUrl'));
+  const patch={id:asset.id,generation:asset.sourceGeneration,revision:0,title:'Schéma',altText:'Description',credit:'Auteur'};
+  const edit=(body,cookie=author,omitOrigin=false)=>request(mediaPath,{method:'PATCH',cookie,body,omitOrigin});
+  assert.equal((await edit(patch,outsider)).status,404);assert.equal((await edit(patch,author,true)).status,403);
+  assert.equal((await edit({...patch,id:docSource.id})).status,404);
+  assert.equal((await edit({...patch,status:'SCANNED_CLEAN'})).status,400);
+  assert.equal((await edit(patch)).status,200);assert.equal((await edit(patch)).status,409);
+  const updated=await db.sourceSecurityRecord.findUniqueOrThrow({where:{id:asset.id}});assert.equal(updated.status,'UNSCANNED');assert.equal(updated.sha256,null);assert.equal(updated.editorialTitle,'Schéma');assert.equal(updated.mediaRevision,1);
+  const item=(await request(mediaPath,{cookie:author})).data.items[0];assert.equal(item.altText,'Description');assert.equal(item.insertable,false);
+  await db.sourceSecurityRecord.update({where:{id:asset.id},data:{sourceGeneration:randomUUID(),mediaRevision:0,editorialTitle:null,altText:null,credit:null}});
+  assert.equal((await edit({...patch,revision:1})).status,409);
+  const rejected=await db.sourceSecurityRecord.update({where:{id:asset.id},data:{status:'REJECTED'}});
+  assert.equal((await edit({...patch,generation:rejected.sourceGeneration})).status,423);
+  await db.sourceSecurityRecord.deleteMany({where:{id:{in:[asset.id,docSource.id]}}});
+ }finally{await db.$disconnect();}
+}
 // BS-006b: only explicit, reviewed sources can create a fresh chapter.
 const docxImportPath='/api/v1/books/'+bookId+'/import/docx';
 const exampleDocx={sourceName:'123e4567-e89b-42d3-a456-426614174000-test.docx',

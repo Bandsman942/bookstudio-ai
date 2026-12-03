@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import SnapshotsPanel from './SnapshotsPanel';
+import BookMediaRegistry from './BookMediaRegistry';
 import BookSourceFiles from './BookSourceFiles';
 import BookActionsMenu from './BookActionsMenu';
 import ChapterActionsMenu from './ChapterActionsMenu';
@@ -159,6 +160,7 @@ export default function BookOverview({bookId,title,status,kind,language,chapters
     </div>)}</div>
     {editable&&<ChapterTrash bookId={bookId}/>}
     <BookEditionsPanel bookId={bookId} editable={editable}/>
+    <BookMediaRegistry key={bookId} bookId={bookId} editable={editable}/>
     <SnapshotsPanel bookId={bookId} editable={editable}/>
     <ShortcutsHelp/>
     {showForm&&<div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget&&!busy)setShowForm(false);}}>

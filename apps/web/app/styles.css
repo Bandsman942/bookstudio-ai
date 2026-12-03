@@ -1832,3 +1832,14 @@ html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{conte
 .snapshot-preflight summary{cursor:pointer;font-weight:600;min-height:32px}
 .snapshot-preflight small{display:block;margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:650px){.snapshot-preflight{padding:12px}.snapshot-preflight summary{min-height:44px}}
+
+/* Metadata-only editorial media registry: no inline binary rendering. */
+.media-registry-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.media-registry-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.media-registry-list li{padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;overflow-wrap:anywhere}
+.media-registry-list li>div:first-child{flex:1;min-width:0}
+.media-registry-list small{display:block;font-size:12px;line-height:1.5;margin-top:4px;color:var(--muted)}
+.media-metadata-form{width:100%;display:grid;gap:8px}
+.media-metadata-form label{display:grid;gap:4px;font-size:12px}
+.media-metadata-form input{width:100%;min-width:0}
+@media(max-width:650px){.media-registry-actions button,.media-registry-list button{min-height:40px}}
