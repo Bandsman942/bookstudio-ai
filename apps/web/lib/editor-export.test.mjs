@@ -377,13 +377,31 @@ test('numbered table captions project to all exports and reset per chapter witho
  const chapters=[{title:'First',content},{title:'Second',content:{type:'doc',content:[t,caption('SecondDescription')]}}];
  const zip=unzipSync(renderDocx('Livre',chapters)),xml=strFromU8(zip['word/document.xml']);
  assert.match(xml,/w:val="BookStudioTableCaption"/);
- assert.equal((xml.match(/2 — /g)||[]).length,1);assert.equal((xml.match(/1 — /g)||[]).length,1);
+ assert.equal((xml.match(/2 — Description/g)||[]).length,1);assert.equal((xml.match(/1 — SecondDescription/g)||[]).length,1);
+ assert.ok(xml.includes('Liste des tableaux'));
  assert.equal((xml.match(/w:footnoteReference /g)||[]).length,3);
  const md=renderMarkdown('Livre',chapters);assert.ok(md.includes('2 — Description')&&md.includes('1 — SecondDescription'));
- assert.equal((md.match(/2 — /g)||[]).length,1);assert.equal((md.match(/CaptionAnnotation/g)||[]).length,3);
+ assert.equal((md.match(/2 — Description/g)||[]).length,2);assert.equal((md.match(/CaptionAnnotation/g)||[]).length,3);
  const {default:PDFDocument}=await import('pdfkit');const original=PDFDocument.prototype.text,calls=[];
  PDFDocument.prototype.text=function(value,...args){calls.push(String(value));return original.call(this,value,...args);};
  try{const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');}finally{PDFDocument.prototype.text=original;}
  assert.ok(calls.join('').includes('2 — Description')&&calls.join('').includes('1 — SecondDescription'));
  assert.equal(JSON.stringify(content),before);
+});
+
+test('table index is grouped by chapter, escaped, omits orphans and is absent from chapter preview',async()=>{
+ const caption=text=>({type:'paragraph',attrs:{editorialStyle:'tableCaption'},content:text?[{type:'text',text}]:[]});
+ const t={type:'table',content:[{type:'tableRow',content:[tableCell('Data')]}]};
+ const content={type:'doc',content:[caption('OrphanUnique'),t,caption(''),t,caption('Index & <test>')]},before=JSON.stringify(content);
+ const chapters=[{title:'Same & <chapter>',content},{title:'Same & <chapter>',content:{type:'doc',content:[t,caption('SecondIndex')]}}];
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.ok(xml.includes('Liste des tableaux')&&xml.includes('Chapitre 1 — Same &amp; &lt;chapter&gt;')&&xml.includes('Chapitre 2 — Same &amp; &lt;chapter&gt;'));
+ assert.ok(xml.includes('2 — Index &amp; &lt;test&gt;'));assert.equal((xml.match(/OrphanUnique/g)||[]).length,1);
+ const md=renderMarkdown('Livre',chapters);assert.ok(md.includes('## Liste des tableaux')&&md.includes('<p>2 — Index &amp; &lt;test&gt;</p>'));
+ assert.equal((md.match(/OrphanUnique/g)||[]).length,1);
+ const {default:PDFDocument}=await import('pdfkit');const original=PDFDocument.prototype.text,calls=[];
+ PDFDocument.prototype.text=function(value,...args){calls.push(String(value));return original.call(this,value,...args);};
+ try{await renderReadingPdf('Livre',chapters);assert.ok(calls.join('').includes('LISTE DES TABLEAUX'));calls.length=0;await renderReadingPdf('Livre',[chapters[0]],{chapterPreview:true});assert.ok(!calls.join('').includes('LISTE DES TABLEAUX'));}finally{PDFDocument.prototype.text=original;}
+ assert.equal(JSON.stringify(content),before);
+ const noIndex=[{title:'Empty',content:{type:'doc',content:[t,caption('')]}}];assert.ok(!renderMarkdown('Livre',noIndex).includes('Liste des tableaux'));
 });

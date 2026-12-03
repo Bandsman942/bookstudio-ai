@@ -985,3 +985,9 @@ paths:
 # immédiate au tableau précédent, préfixe dérivé uniquement dans les exports.
 # Orphelin autorisé et texte conservé sans numéro. Aucun changement de route,
 # permission ou schéma relationnel ; rôle inconnu => DOCUMENT_TYPOGRAPHY_INVALID.
+
+# v0.55 #235 : aucune nouvelle route, mutation ou propriété JSON.
+# Les exports de livre DOCX/PDF/Markdown incluent une Liste des tableaux
+# si au moins une tableCaption adjacente possède une description textuelle.
+# Aucun changement au contrat d'aperçu PDF de chapitre ni aux ACL.
+# Répertoire dérivé du snapshot, descriptions abrégées à 160 caractères Unicode.

@@ -290,3 +290,6 @@ v0.52 production vérifiée (PR #227, CI #362, E2E BON, snapshot Neon snap-fancy
 
 ## v0.53 livrée, v0.54 candidate (#232)
 v0.53 production vérifiée le 02/12/2026 (PR #230, CI #367, E2E BON, snapshot Neon snap-plain-tooth-bfgvk1ml, main 3826805a, READY, health/version 200). #229 livrée ; #73/#74 ouverts. BS-033j : légende de tableau numérotée et association positionnelle, projection sans mutation, avertissement orphelin. Figures binaires, références stables et numérotation globale reportées. Aucune migration. Recette avant publication.
+
+## v0.54 livrée, v0.55 candidate (#235)
+v0.54 production vérifiée le 02/12/2026 (PR #233, CI #374, E2E BON, snapshot Neon snap-wispy-star-bfusmxsk, main 8c03db1e, READY, health/version 200). #232 livrée ; #73/#74 ouverts. BS-033k : inventaire local des tableaux, contrôle des légendes, liste de tableaux dans les exports de livre. Figures binaires reportées jusqu'au contrat d'intégrité, stockage privé et validation des fichiers. Aucun nouveau schéma. Recette avant publication.

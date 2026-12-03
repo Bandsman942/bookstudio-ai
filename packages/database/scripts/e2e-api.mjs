@@ -1960,7 +1960,7 @@ const scSnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body
 assert.equal(scSnap.status,201);
 const scExport=scBase+'/snapshots/'+scSnap.data.snapshot.id+'/export';
 const scMd=await fetch(base+scExport+'?format=md',{headers:{Cookie:author}});assert.equal(scMd.status,200);
-const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt')&&scFrozen.includes('font-family:Noto Sans')&&scFrozen.includes('font-size:36pt')&&scFrozen.includes('data-editorial-paragraph-style="abstract"')&&scFrozen.includes('data-editorial-paragraph-style="caption"')&&scFrozen.includes('1 — Description numérotée'));
+const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt')&&scFrozen.includes('font-family:Noto Sans')&&scFrozen.includes('font-size:36pt')&&scFrozen.includes('data-editorial-paragraph-style="abstract"')&&scFrozen.includes('data-editorial-paragraph-style="caption"')&&scFrozen.includes('1 — Description numérotée')&&scFrozen.includes('## Liste des tableaux')&&scFrozen.includes('<p>1 — Description numérotée</p>'));
 for(const format of ['docx','pdf']){
  const file=await fetch(base+scExport+'?format='+format,{headers:{Cookie:author}});assert.equal(file.status,200);
  const bytes=Buffer.from(await file.arrayBuffer());assert.equal(bytes.subarray(0,format==='pdf'?5:2).toString('ascii'),format==='pdf'?'%PDF-':'PK');

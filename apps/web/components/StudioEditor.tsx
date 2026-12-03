@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {EditorContent,useEditor} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import {safeExternalHref} from '@bookstudio/domain';
+import {safeExternalHref,tableInventory} from '@bookstudio/domain';
 import EditorRibbon from './EditorRibbon';
 import ChapterPagePreview from './ChapterPagePreview';
 import {PageBreak} from '@/lib/page-break-extension';
@@ -43,6 +43,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  const [currentRevision,setRevision]=useState(revision);
  const [focus,setFocus]=useState(false),[rightPanel,setRightPanel]=useState(true),[compact,setCompact]=useState<boolean|null>(null),[mobilePanel,setMobilePanel]=useState(false),[mobileNav,setMobileNav]=useState(false),[wordCount,setWordCount]=useState(0),[errorDetail,setErrorDetail]=useState('');
  const [structure,setStructure]=useState(()=>analyzeEditorialStructure(initialContent));
+ const [tables,setTables]=useState(()=>tableInventory(initialContent));
  const [recovery,setRecovery]=useState<string|null>(null);
  const [leftPanel,setLeftPanel]=useState(true),[narrowNav,setNarrowNav]=useState(false),[paged,setPaged]=useState(false),[pageCount,setPageCount]=useState<number|null>(null);
  const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'>('chapters');
@@ -178,6 +179,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
        lastJson.current=JSON.stringify(richContent);
        setWordCount(editor.getText().trim().split(/\s+/).filter(Boolean).length);
        setStructure(analyzeEditorialStructure(richContent));
+       setTables(tableInventory(richContent));
        try{localStorage.setItem(draftKey,lastJson.current);}
        catch{setState('error');setErrorDetail(currentTRef.current('editor.storageUnavailable'));}
      },350);
@@ -522,6 +524,17 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
       <p className="studio-structure-disclaimer">{locale==='fr'?
         'Repères calculés sur ce chapitre, dans votre navigateur. Aucune transmission à un service IA ; les suggestions automatiques restent à venir.':
         'Indicators are calculated on this chapter in your browser. Nothing is sent to an AI service; automatic suggestions are not yet available.'}</p>
+    </section>
+    <section className="insight-card studio-structure-card" aria-label={locale==='fr'?'Répertoire des tableaux':'Table inventory'}>
+      <span className="eyebrow">{locale==='fr'?'Tableaux et légendes':'Tables and captions'}</span>
+      <div className="studio-structure-stats">
+        <div><strong>{tables.tables}</strong><span>{locale==='fr'?'tableaux':'tables'}</span></div>
+        <div><strong>{tables.captioned}</strong><span>{locale==='fr'?'légendés':'captioned'}</span></div>
+        <div><strong>{tables.unlabeled}</strong><span>{locale==='fr'?'sans légende numérotée':'without numbered caption'}</span></div>
+      </div>
+      {(tables.emptyCaptions>0||tables.orphanCaptions>0)&&<p className="studio-structure-warning">{locale==='fr'?`${tables.emptyCaptions} légende(s) vide(s) · ${tables.orphanCaptions} orpheline(s)`:`${tables.emptyCaptions} empty caption(s) · ${tables.orphanCaptions} orphan(s)`}</p>}
+      {tables.entries.length>0&&<details className="studio-insights-help"><summary>{locale==='fr'?'Liste des tableaux légendés':'List of captioned tables'} ({tables.entries.length})</summary><ul>{tables.entries.map(entry=><li key={entry.number}>{entry.number} — {entry.description}</li>)}</ul></details>}
+      <p className="studio-structure-disclaimer">{locale==='fr'?'Calcul local du chapitre. Les légendes manuelles ne sont pas comptées. Les descriptions longues sont abrégées uniquement dans le répertoire.':'Calculated locally for this chapter. Manual captions are not counted. Long descriptions are shortened only in the index.'}</p>
     </section>
     <details className="studio-insights-help"><summary><AppIcon name="info" size={15}/>{t('editor.yourWriting')}</summary><p>{t('editor.editorialCopy')}</p></details>
     <ChapterComments bookId={bookId} chapterId={chapterId} revision={currentRevision} saveState={state} canEdit={canEdit}/>

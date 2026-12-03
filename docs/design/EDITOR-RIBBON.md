@@ -51,3 +51,6 @@ Sélecteur Style éditorial dans Accueil/Typographie : Texte courant, Résumé, 
 
 ## v0.54 — Légende de tableau numérotée
 Nouveau choix FR/EN dans le sélecteur Style éditorial existant. Seul un paragraphe racine peut porter ce rôle. Les décorations dérivées des nœuds racine affichent un préfixe numérique neutre ou un avertissement d'absence de tableau adjacent, sans transaction de persistance. Recalcul uniquement en cas de changement de document. La projection des exports utilise le même calcul. Aucun nouveau bouton ou identifiant de tableau.
+
+## v0.55 — Inventaire des tableaux
+Carte locale dans le panneau Intelligence éditoriale existant, calcul via tableInventory réutilisant tableCaptionNumbers, mise à jour pendant le checkpoint de sérialisation déjà coalescé. FR/EN, repli natif details/summary, lecture seule, aucun nouvel appel réseau ni permission. Les compteurs distinguent les légendes vides des tableaux sans légende numérotée. La liste imprimée est une projection du snapshot, pas un nouveau nœud éditorial.

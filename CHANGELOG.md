@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.54.0] — candidate privée, non déployée
+## [0.55.0] — candidate privée, non déployée
+- BS-033k #235 : inventaire local des tableaux, légendes numérotées renseignées/absentes/vides/orphelines, répertoire repliable. Liste automatique des tableaux légendés dans les exports de livre Word/PDF/Markdown, groupée par chapitre (ordinal et titre), depuis les révisions figées. Description textuelle abrégée à 160 caractères Unicode si nécessaire, notes non dupliquées, aucun numéro de page inventé. Aperçu A4 chapitre inchangé. Aucune mutation, migration, dépendance ou route. Tests domaine, exports et HTTP.
+
+## [0.54.0] — alpha privée livrée le 2 décembre 2026 (PR #233, CI #374)
 - BS-033j #232 : style Légende de tableau numérotée ; association au tableau immédiatement précédent, numéro ordinal dans le chapitre (tableaux non légendés compris). Préfixe numérique dérivé en édition et Word/PDF/Markdown, sans persistance du numéro ni mutation du texte. Légendes orphelines conservées, avertissement en édition, export sans numéro. Les légendes manuelles restent inchangées. Pas de champ Word SEQ, identifiant stable, numérotation globale ou figure binaire. Tests domaine, éditeur, exports et HTTP ; aucune migration, route ni dépendance.
 
 ## [0.53.0] — alpha privée livrée le 2 décembre 2026 (PR #230, CI #367)

@@ -55,3 +55,28 @@ export function numberTableCaptions(document:unknown):CaptionNode{
   return number==null?node:{...node,content:[{type:'text',text:tableCaptionPrefix(number)},...(node.content??[])]};
  })};
 }
+
+export const TABLE_INDEX_DESCRIPTION_LIMIT=160;
+export type TableIndexEntry={number:number;description:string;shortened:boolean};
+export type TableInventory={tables:number;captioned:number;unlabeled:number;emptyCaptions:number;orphanCaptions:number;entries:TableIndexEntry[]};
+/** Read-only inventory. Notes and formatting are not duplicated in the index.
+ * Empty attached descriptions are flagged and excluded; uncaptioned counts
+ * tables without an adjacent numbered caption, not manual legends. */
+export function tableInventory(document:unknown):TableInventory{
+ const children=(document as CaptionNode)?.content??[];
+ const result:TableInventory={tables:0,captioned:0,unlabeled:0,emptyCaptions:0,orphanCaptions:0,entries:[]};
+ const numbers=tableCaptionNumbers(document);
+ for(const [i,node] of children.entries()){
+  if(node.type==='table')result.tables++;
+  if(!numbers.has(i))continue;
+  const number=numbers.get(i);
+  if(number==null){result.orphanCaptions++;continue;}
+  const text=(node.content??[]).map(n=>n.type==='text'&&typeof n.text==='string'?n.text:n.type==='hardBreak'?' ':'').join('').replace(/\s+/gu,' ').trim();
+  if(!text){result.emptyCaptions++;continue;}
+  const chars=Array.from(text),shortened=chars.length>TABLE_INDEX_DESCRIPTION_LIMIT;
+  result.entries.push({number,description:shortened?chars.slice(0,TABLE_INDEX_DESCRIPTION_LIMIT-1).join('')+'…':text,shortened});
+  result.captioned++;
+ }
+ result.unlabeled=result.tables-result.captioned-result.emptyCaptions;
+ return result;
+}
