@@ -12,7 +12,7 @@ type Hit={
 type SearchPageResult={
  hits?:Hit[];query?:string;bookId?:string|null;
  hasMore?:boolean;limitReached?:boolean;nextOffset?:number|null;offset?:number;
- pageSize?:number;error?:string;total?:number
+ pageSize?:number;error?:string;total?:number;revisionToken?:string
 };
 /** Literal, non-mutating search decorations. React escapes both the
  * manuscript and query; no HTML strings or regex syntax from the user. */
@@ -40,6 +40,7 @@ export default function SearchClient({bookId=null,bookTitle=null}:{
  const [hasMore,setHasMore]=useState(false),[limitReached,setLimitReached]=useState(false);
  const [nextOffset,setNextOffset]=useState<number|null>(null);
  const [total,setTotal]=useState<number|null>(null),[active,setActive]=useState(0);
+ const revisionToken=useRef<string|null>(null);
  const resultRefs=useRef(new Map<number,HTMLAnchorElement>());
  function navigate(index:number){
    if(index<0||index>=hits.length)return;
@@ -73,6 +74,13 @@ export default function SearchClient({bookId=null,bookTitle=null}:{
        notify({tone:'error',
          title:locale==='fr'?'Recherche indisponible':'Search unavailable',detail});
        return;
+     }
+     if(bookId){
+       if(typeof body.revisionToken!=='string'||(append&&revisionToken.current!==body.revisionToken)){
+         setHits([]);setSearched(false);setTotal(null);setHasMore(false);setNextOffset(null);
+         setError(locale==='fr'?'Le manuscrit a changé. Relancez la recherche.':'The manuscript changed. Search again.');return;
+       }
+       revisionToken.current=body.revisionToken;
      }
      const incoming=body.hits!.map(hit=>bookId?{...hit,bookId}:hit);
      const identity=(hit:Hit)=>[hit.bookId,hit.chapterId,hit.revision,hit.ordinal??0].join('/');
