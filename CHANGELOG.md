@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.56.0] — candidate privée, non déployée
+## [0.57.0] — candidate privée, non déployée
+- BS-033m #241 : contrôle éditorial en lecture seule d'un snapshot, via GET export?format=preflight. Même chaîne ACL et intégrité manifeste/révisions que les exports, mêmes limites de texte, réponse JSON privée sans cache. Cinq diagnostics : chapitre sans texte, tableau sans légende numérotée, légende vide, légende orpheline et équation vide. Compteurs globaux et détails par chapitre figé sans extrait. Interface Versions & historique FR/EN, rapport repliable, fermeture, erreur contextualisée. Avertissements non bloquants ; aucun certificat PDF/impression/scientifique. Tests domaine et HTTP, aucune migration, dépendance ni variable.
+
+## [0.56.0] — alpha privée livrée le 3 décembre 2026 (PR #239, CI #385)
 - BS-033l #238 : style Équation textuelle numérotée sur paragraphe racine, 12 pt, centrage par défaut (alignement explicite prioritaire). Suffixe (n) calculé sur les équations non vides par chapitre ; décorations en édition et projection des exports Word/PDF/Markdown. Texte Unicode, marques existantes, notes et mise en forme préservés. Aucune évaluation ni interprétation LaTeX, fraction structurée, OMML ou renvoi stable. Numéro non persisté. Tests domaine, éditeur, exports et HTTP. Aucune migration, route ou dépendance.
 
 ## [0.55.0] — alpha privée livrée le 3 décembre 2026 (PR #236, CI #379)

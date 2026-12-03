@@ -233,3 +233,6 @@ Aucune migration, dépendance, route, variable ou secret. Contrôler les exports
 
 ## Candidate v0.56 — équations textuelles
 Aucune migration, dépendance, route, variable ou secret. Suffixes calculés à la lecture de la révision figée. Surveiller DOCUMENT_TYPOGRAPHY_INVALID, rendu Unicode et exports scientifiques. En rollback vers v0.55 ou antérieur, ne pas éditer les documents portant equation : ancienne validation peut rejeter le rôle. Préserver snapshots. CI au SHA final, E2E BON, snapshot Neon, main-only Preview OFF, sondes et journal. ClamAV/IA externe OFF.
+
+## Candidate v0.57 — contrôle éditorial des snapshots
+Aucune migration, dépendance ou variable. Nouvelle valeur format=preflight sur la route d'export existante, lecture seule et réponse JSON privée sans cache. Vérification des droits et empreintes avant diagnostic, plafonds existants (500 chapitres, 8 Mio de texte, validation par chapitre). Surveiller erreurs 409/413/503 et temps de réponse sur gros snapshots. Aucun rendu PDF ni transmission externe. Rollback v0.56 compatible côté données, format preflight indisponible. CI au SHA final, E2E BON, snapshot Neon, production main-only Preview OFF, sondes et journal. ClamAV/IA externe OFF.

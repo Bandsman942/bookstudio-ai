@@ -17,3 +17,6 @@
 
 ## Validation
 Résultat attendu : DOCX/Markdown passent sans fuite ni perte des paragraphes pris en charge. **Le gate de publication publique reste fermé** tant que l'import Word/PDF sécurisé, le PDF de lecture et les sauvegardes/restaurations d'exploitation ne sont pas validés.
+
+## Contrôle éditorial v0.57
+Le menu Versions & historique propose un diagnostic de la version figée avant export. Cinq avertissements non bloquants ; résultat sans avertissement ne constitue pas un certificat de rendu. Recette : docs/qa/E2E-SNAPSHOT-PREFLIGHT-0.57.0.md.
