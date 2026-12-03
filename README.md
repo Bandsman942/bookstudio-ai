@@ -5,7 +5,7 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 ## Version et état réel
 
 - **v0.57.0-alpha candidate, non déployée** : contrôle éditorial de prépublication des snapshots, cinq diagnostics non bloquants et rapport privé par chapitre. [Fiche](docs/releases/v0.57.0.md) · [Recette](docs/qa/E2E-SNAPSHOT-PREFLIGHT-0.57.0.md).
-- **v0.56.0-alpha livrée le 3 décembre 2026** : équations textuelles éditables, centrage par défaut et numéros calculés par chapitre dans les exports. [Fiche](docs/releases/v0.56.0.md) · [Recette](docs/qa/E2E-TEXT-EQUATIONS-0.56.0.md).
+- **v0.56.0-alpha livrée le 3 décembre 2026** ([journal](docs/deployments/2026-12-03-v0.56.0-alpha.md)) : équations textuelles éditables, centrage par défaut et numéros calculés par chapitre dans les exports. [Fiche](docs/releases/v0.56.0.md) · [Recette](docs/qa/E2E-TEXT-EQUATIONS-0.56.0.md).
 
 - **v0.55.0-alpha livrée le 3 décembre 2026** ([journal](docs/deployments/2026-12-03-v0.55.0-alpha.md)) : répertoire des tableaux, diagnostics locaux des légendes et liste automatique dans les exports figés. [Fiche](docs/releases/v0.55.0.md) · [Recette](docs/qa/E2E-TABLE-INDEX-0.55.0.md).
 
