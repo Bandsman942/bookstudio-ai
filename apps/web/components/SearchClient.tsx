@@ -7,7 +7,7 @@ import AppIcon from './AppIcon';
 
 type Hit={
  bookId:string;bookTitle:string;chapterId:string;
- chapterTitle:string;revision:number;snippet:string;updatedAt?:string;ordinal?:number
+ chapterTitle:string;revision:number;snippet:string;updatedAt?:string;ordinal?:number;matchStart?:number;matchLength?:number
 };
 type SearchPageResult={
  hits?:Hit[];query?:string;bookId?:string|null;
@@ -16,13 +16,17 @@ type SearchPageResult={
 };
 /** Literal, non-mutating search decorations. React escapes both the
  * manuscript and query; no HTML strings or regex syntax from the user. */
-function highlightedSnippet(snippet:string,query:string){
+function highlightedSnippet(snippet:string,query:string,activeStart?:number,activeLength?:number){
  if(!query)return snippet;
  const literal=query.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&');
  const pattern=new RegExp('('+literal+')','giu');
- return snippet.split(pattern).map((part,index)=>index%2
-   ?<mark key={index} className="search-match" style={{backgroundColor:'#f8da62',color:'#17202a',borderRadius:2}}>{part}</mark>
-   :part);
+ const highlight=(part:string,key:string)=>part.split(pattern).map((value,index)=>index%2
+   ?<mark key={key+index} className="search-match" style={{backgroundColor:'#f8da62',color:'#17202a',borderRadius:2}}>{value}</mark>
+   :value);
+ if(activeStart!==undefined&&activeLength!==undefined&&activeStart>=0&&activeLength>0&&activeStart+activeLength<=snippet.length){
+   return <>{highlight(snippet.slice(0,activeStart),'a')}<mark className="search-match" style={{backgroundColor:'#ffab40',color:'#17202a',borderRadius:2}}>{snippet.slice(activeStart,activeStart+activeLength)}</mark>{highlight(snippet.slice(activeStart+activeLength),'b')}</>;
+ }
+ return highlight(snippet,'c');
 }
 
 /** Search only saved CURRENT editions; the server enforces membership and
@@ -164,7 +168,7 @@ export default function SearchClient({bookId=null,bookTitle=null}:{
        href={'/books/'+hit.bookId+'/chapters/'+hit.chapterId+(bookId&&hit.ordinal!==undefined?'#'+new URLSearchParams({find:lastQuery,revision:String(hit.revision),occurrence:String(hit.ordinal),position:String(index)}).toString():'')}>
        {!bookId&&<span className="search-hit-book">{hit.bookTitle}</span>}
        <strong>{hit.chapterTitle}{hit.ordinal!==undefined?' · '+(locale==='fr'?'Occurrence ':'Match ')+(hit.ordinal+1):''}</strong>
-       <span className="search-hit-snippet">{highlightedSnippet(hit.snippet,lastQuery)}</span>
+       <span className="search-hit-snippet">{highlightedSnippet(hit.snippet,lastQuery,index===active?hit.matchStart:undefined,index===active?hit.matchLength:undefined)}</span>
        <small>{t('search.resultRevision',{count:hit.revision})}</small>
      </Link>)}
      {searched&&limitReached&&<p role="status" className="source-note">
