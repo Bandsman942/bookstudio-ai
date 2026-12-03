@@ -14,6 +14,17 @@ type SearchPageResult={
  hasMore?:boolean;limitReached?:boolean;nextOffset?:number|null;offset?:number;
  pageSize?:number;error?:string
 };
+/** Literal, non-mutating search decorations. React escapes both the
+ * manuscript and query; no HTML strings or regex syntax from the user. */
+function highlightedSnippet(snippet:string,query:string){
+ if(!query)return snippet;
+ const literal=query.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\/** Search only saved CURRENT editions;');
+ const pattern=new RegExp('('+literal+')','giu');
+ return snippet.split(pattern).map((part,index)=>index%2
+   ?<mark key={index} className="search-match" style={{backgroundColor:'#f8da62',color:'#17202a',borderRadius:2}}>{part}</mark>
+   :part);
+}
+
 /** Search only saved CURRENT editions; the server enforces membership and
  * scope. Infinite scrolling is deliberate button-driven to work on slow
  * mobile connections without losing loaded results. */
@@ -130,7 +141,7 @@ export default function SearchClient({bookId=null,bookTitle=null}:{
        href={'/books/'+hit.bookId+'/chapters/'+hit.chapterId}>
        {!bookId&&<span className="search-hit-book">{hit.bookTitle}</span>}
        <strong>{hit.chapterTitle}</strong>
-       <span className="search-hit-snippet">{hit.snippet}</span>
+       <span className="search-hit-snippet">{highlightedSnippet(hit.snippet,lastQuery)}</span>
        <small>{t('search.resultRevision',{count:hit.revision})}</small>
      </Link>)}
      {searched&&limitReached&&<p role="status" className="source-note">
