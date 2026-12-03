@@ -245,3 +245,6 @@ Migration additive Neon `20261203193000_editorial_media_metadata` : trois champs
 
 ## Complément UI v0.59 (#249)
 Sept onglets Word-like ; les routes existantes de fichiers, média, snapshots, prévols et exports sont appelées explicitement depuis le Studio. Les appels ne sont pas lancés au montage du ruban. Pas de migration/variable supplémentaire. Contrôler les régressions de brouillons, permissions, navigation, erreurs source et téléchargement ; revue navigateur 320px, 390px et desktop. Le retour vers la v0.58 retire ces accès intégrés, sans modifier le contenu de révision ; appliquer également les limites de rollback de la migration média. CI finale au nouveau SHA requise.
+
+## Candidate v0.60.0-alpha — recherche par occurrence (#250)
+Aucune nouvelle migration, variable ni dépendance. Surveiller latence, mémoire, 422/503 de la route privée GET /api/v1/books/{bookId}/search ; plafond 500 chapitres et 20 Mio avant transfert, pages de 30. Ne jamais journaliser requêtes ou extraits. CI finale, E2E BON, snapshot Neon, fusion main. Autorisation Vercel temporaire limitée au SHA fusionné, Preview OFF ; confirmer le démarrage du build avant verrou exit 0 puis vérifier READY, health/version et journal. ClamAV et IA restent OFF.
