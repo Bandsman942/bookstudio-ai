@@ -2,7 +2,7 @@ import {editorialNote,editorialNoteLocation,MAX_EDITORIAL_NOTES} from './editori
 export * from './editorial-notes.ts';
 import {SCIENTIFIC_MARKS,scientificStyle,editorialFontLocation,type ScientificMarkName} from './scientific-marks.ts';
 export * from './scientific-marks.ts';
-import {paragraphLayout,editorialParagraphStyle} from './paragraph-layout.ts';
+import {paragraphLayout,editorialParagraphStyle,tableInventory,equationNumbers} from './paragraph-layout.ts';
 export * from './paragraph-layout.ts';
 import {planTableGrid} from './table-contract.ts';
 export {planTableGrid, TABLE_LIMITS, tableColumnWidths} from './table-contract.ts';
@@ -135,3 +135,24 @@ export function transitionAllowed(from: BookStatus, to: BookStatus): boolean {
   return transitions[from]?.includes(to) ?? false;
 }
 export const emptyDocument = (): {type:'doc',content:[{type:'paragraph'}]} => ({type:'doc',content:[{type:'paragraph'}]});
+
+/** Read-only structural checks, not print readiness or scientific review. */
+export const PREFLIGHT_WARNING_CODES=['EMPTY_CHAPTER','TABLE_WITHOUT_CAPTION','EMPTY_TABLE_CAPTION','ORPHAN_TABLE_CAPTION','EMPTY_EQUATION'] as const;
+export type PreflightWarningCode=typeof PREFLIGHT_WARNING_CODES[number];
+export type PreflightWarning={code:PreflightWarningCode;count:number};
+export type PreflightReport={scope:'editorial-structure';chapterCount:number;affectedChapters:number;warningCount:number;totals:Record<PreflightWarningCode,number>;chapters:{number:number;title:string;warnings:PreflightWarning[]}[]};
+export function editorialPreflight(chapters:readonly {title:string;content:unknown}[]):PreflightReport{
+ const totals:Record<PreflightWarningCode,number>={EMPTY_CHAPTER:0,TABLE_WITHOUT_CAPTION:0,EMPTY_TABLE_CAPTION:0,ORPHAN_TABLE_CAPTION:0,EMPTY_EQUATION:0};
+ const report:PreflightReport={scope:'editorial-structure',chapterCount:chapters.length,affectedChapters:0,warningCount:0,totals,chapters:[]};
+ for(const [i,chapter] of chapters.entries()){
+  // plainText validates the document before any derived projection.
+  const body=plainText(chapter.content),tables=tableInventory(chapter.content);
+  const roots=(chapter.content as {content:{type?:string;attrs?:unknown}[]}).content;
+  const eq=roots.filter(n=>n.type==='paragraph'&&editorialParagraphStyle(n.attrs)==='equation').length;
+  const counts:Record<PreflightWarningCode,number>={EMPTY_CHAPTER:body?0:1,TABLE_WITHOUT_CAPTION:tables.unlabeled,EMPTY_TABLE_CAPTION:tables.emptyCaptions,ORPHAN_TABLE_CAPTION:tables.orphanCaptions,EMPTY_EQUATION:eq-equationNumbers(chapter.content).size};
+  const warnings:PreflightWarning[]=[];
+  for(const code of PREFLIGHT_WARNING_CODES){const count=counts[code];if(count){totals[code]+=count;report.warningCount+=count;warnings.push({code,count});}}
+  if(warnings.length){report.affectedChapters++;report.chapters.push({number:i+1,title:chapter.title,warnings});}
+ }
+ return report;
+}

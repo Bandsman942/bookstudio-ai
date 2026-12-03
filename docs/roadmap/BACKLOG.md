@@ -296,3 +296,6 @@ v0.54 production vérifiée le 02/12/2026 (PR #233, CI #374, E2E BON, snapshot N
 
 ## v0.55 livrée, v0.56 candidate (#238)
 v0.55 production vérifiée le 03/12/2026 (PR #236, CI #379, E2E BON, snapshot Neon snap-odd-term-bfslj54l, main 50dc507b, READY, health/version 200). #235 livrée ; #73/#74 ouverts. BS-033l : équation textuelle numérotée, centrage par défaut, export immuable. Équations structurées, références stables et figures binaires reportées. Aucune migration. Recette avant publication.
+
+## v0.56 livrée, v0.57 candidate (#241)
+v0.56 production vérifiée le 03/12/2026 (PR #239, CI #385, E2E BON, snapshot Neon snap-frosty-rain-bfafw2ye, main 5e4a24f4, READY, health/version 200). #238 livrée ; #73/#74/#10 restent ouverts. BS-033m : contrôle éditorial de snapshots, premier volet prépublication, cinq diagnostics non bloquants. Figures binaires, références stables, équations structurées, prévol de rendu PDF/impression et corpus réel restent à traiter.

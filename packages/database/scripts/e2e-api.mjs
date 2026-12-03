@@ -1959,6 +1959,10 @@ assert.equal((await request(scChapter,{method:'PATCH',cookie:outsider,body:{base
 const scSnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Science figée'}});
 assert.equal(scSnap.status,201);
 const scExport=scBase+'/snapshots/'+scSnap.data.snapshot.id+'/export';
+const scPreflight=await request(scExport+'?format=preflight',{cookie:author});
+assert.equal(scPreflight.status,200);assert.equal(scPreflight.data.report.scope,'editorial-structure');assert.equal(scPreflight.data.report.warningCount,0);assert.equal(scPreflight.data.report.chapterCount,1);
+assert.equal((await request(scExport+'?format=preflight',{cookie:outsider})).status,404);
+assert.equal((await fetch(base+scExport+'?format=preflight')).status,401);
 const scMd=await fetch(base+scExport+'?format=md',{headers:{Cookie:author}});assert.equal(scMd.status,200);
 const scFrozen=await scMd.text();assert.ok(scFrozen.includes('<sub>2</sub>')&&scFrozen.includes('<sup>3</sup>')&&scFrozen.includes('background-color:#FFF1A6')&&scFrozen.includes('font-size:22pt')&&scFrozen.includes('font-family:Noto Sans')&&scFrozen.includes('font-size:36pt')&&scFrozen.includes('data-editorial-paragraph-style="abstract"')&&scFrozen.includes('data-editorial-paragraph-style="caption"')&&scFrozen.includes('1 — Description numérotée')&&scFrozen.includes('## Liste des tableaux')&&scFrozen.includes('<p>1 — Description numérotée</p>')&&scFrozen.includes('data-editorial-paragraph-style="equation"')&&scFrozen.includes('α + β = 2 (1)'));
 for(const format of ['docx','pdf']){
@@ -1967,6 +1971,10 @@ for(const format of ['docx','pdf']){
 }
 assert.equal((await request(scChapter,{method:'PATCH',cookie:author,body:{baseRevision:1,content:{type:'doc',content:[{type:'paragraph'}]}}})).status,200);
 assert.equal(await (await fetch(base+scExport+'?format=md',{headers:{Cookie:author}})).text(),scFrozen);
+assert.deepEqual((await request(scExport+'?format=preflight',{cookie:author})).data,scPreflight.data);
+const emptySnap=await request(scBase+'/snapshots',{method:'POST',cookie:author,body:{name:'Contrôle chapitre vide'}});assert.equal(emptySnap.status,201);
+const emptyCheck=await fetch(base+scBase+'/snapshots/'+emptySnap.data.snapshot.id+'/export?format=preflight',{headers:{Cookie:author}});assert.equal(emptyCheck.status,200);assert.match(emptyCheck.headers.get('cache-control'),/private.*no-store/);
+assert.equal((await emptyCheck.json()).report.totals.EMPTY_CHAPTER,1);
 const scCurrent=await request(scBase+'/editions',{cookie:author});
 const scFork=await request(scBase+'/snapshots/'+scSnap.data.snapshot.id+'/restore-as-edition',{method:'POST',cookie:author,body:{confirm:'RESTORE_SNAPSHOT_AS_NEW_EDITION',expectedEditionId:scCurrent.data.editions[0].id,expectedUpdatedAt:scCurrent.data.expectedUpdatedAt}});
 assert.equal(scFork.status,201);

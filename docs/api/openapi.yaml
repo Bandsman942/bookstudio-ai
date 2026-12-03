@@ -456,7 +456,7 @@ paths:
         '503': {description: Stockage momentanément indisponible}
   /books/{bookId}/snapshots/{snapshotId}/export:
     get:
-      summary: Export privé d'une version figée en DOCX, PDF ou Markdown
+      summary: Export privé ou contrôle éditorial d'une version figée
       description: >-
         Accès membre au livre et au snapshot, sans mutation. Vérifie le hash
         canonique du manifeste v1 ou v2 et les empreintes des DocumentRevision
@@ -465,13 +465,64 @@ paths:
         cours. Sommaire parties/chapitres en DOCX (liens vers signets), PDF
         et Markdown si parties affectées. Sans numéro de page PDF fictif.
         UTF-8, caractères XML échappés ; 8 MiB de texte au maximum ; réponse
-        privée sans cache et attachment. Les v1 restent au format plat.
+        privée sans cache et attachment pour les fichiers. Les v1 restent au format plat.
+        format=preflight retourne JSON privé sans cache, sans attachment ; mêmes ACL,
+        intégrité et limite de texte. Cinq avertissements éditoriaux non bloquants,
+        compteurs et titres/ordinaux figés uniquement, aucun extrait. Ne certifie pas
+        les exports PDF, l'impression, les images ou la qualité scientifique.
       parameters:
         - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
         - {name: snapshotId, in: path, required: true, schema: {type: string, format: uuid}}
-        - {name: format, in: query, required: true, schema: {type: string, enum: [docx, pdf, md]}}
+        - {name: format, in: query, required: true, schema: {type: string, enum: [docx, pdf, md, preflight]}}
       responses:
-        '200': {description: Fichier binaire privé de la version figée}
+        '200':
+          description: Fichier privé ou rapport de contrôle éditorial JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [report]
+                properties:
+                  report:
+                    type: object
+                    required: [scope, chapterCount, affectedChapters, warningCount, totals, chapters]
+                    properties:
+                      scope: {type: string, const: editorial-structure}
+                      chapterCount: {type: integer, minimum: 1, maximum: 500}
+                      affectedChapters: {type: integer, minimum: 0}
+                      warningCount: {type: integer, minimum: 0}
+                      totals:
+                        type: object
+                        properties:
+                          EMPTY_CHAPTER: {type: integer, minimum: 0}
+                          TABLE_WITHOUT_CAPTION: {type: integer, minimum: 0}
+                          EMPTY_TABLE_CAPTION: {type: integer, minimum: 0}
+                          ORPHAN_TABLE_CAPTION: {type: integer, minimum: 0}
+                          EMPTY_EQUATION: {type: integer, minimum: 0}
+                      chapters:
+                        type: array
+                        maxItems: 500
+                        items:
+                          type: object
+                          required: [number, title, warnings]
+                          properties:
+                            number: {type: integer, minimum: 1}
+                            title: {type: string}
+                            warnings:
+                              type: array
+                              maxItems: 5
+                              items:
+                                type: object
+                                required: [code, count]
+                                properties:
+                                  code: {type: string, enum: [EMPTY_CHAPTER, TABLE_WITHOUT_CAPTION, EMPTY_TABLE_CAPTION, ORPHAN_TABLE_CAPTION, EMPTY_EQUATION]}
+                                  count: {type: integer, minimum: 1}
+            application/pdf:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema: {type: string, format: binary}
+            text/markdown:
+              schema: {type: string}
         '400': {description: Format invalide}
         '401': {description: Session absente}
         '404': {description: Livre ou version inaccessible}
