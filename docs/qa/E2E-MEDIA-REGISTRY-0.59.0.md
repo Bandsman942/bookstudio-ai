@@ -4,3 +4,6 @@
 3. Vérifier propriétaire/éditeur, membre lecteur (lecture seule), utilisateur étranger et absence de session. Origin non autorisée 403, cross-book 404. Tentative d'injecter URL, statut de scan ou octets : 400. Vérifier no-store, audit sans texte, aucune nouvelle URL signée. Les fixtures CI sont des confirmations synthétiques dans PostgreSQL local, pas des scans ni tests Supabase réels.
 4. Vérifier FR/EN, mobile, thèmes, clavier, chargement/erreur/état vide, export et snapshots précédents. Recette visuelle indépendante requise. Aucun aperçu ou insertion, même pour un scan sans détection, jusqu'à la promotion immuable et sécurité du moteur. ClamAV OFF.
 Gate : CI au SHA final avec migration additive, E2E BON, snapshot Neon avant fusion, main-only Preview OFF, health/version et journal.
+
+## Complément Word-like #249
+Répéter la recette depuis Fichier > Illustrations et Insertion > Registre des illustrations. Vérifier absence de nouvelle requête avant ouverture, même registre et permissions, protection des formulaires, retour au même chapitre sans mutation. Recette complète : [E2E-WORDLIKE-STUDIO-0.59.0.md](E2E-WORDLIKE-STUDIO-0.59.0.md). Le SHA final doit inclure #249 ; la CI #400 du registre seul ne suffit plus.

@@ -36,3 +36,6 @@ Baseline historique : v0.42.0-alpha. Production vérifiée : v0.58.0-alpha le 03
 
 ## Méthode de suivi
 Avancement global = somme des poids de lots multipliés par leurs taux d'accomplissement. Réviser les taux sur critères de recette, preuves d'intégration et limites documentées ; ne pas confondre progrès de code et disponibilité en production. Les jalons sont des objectifs d'ensemble et peuvent inclure des travaux transversaux anticipés. Une nouvelle estimation justifiée est requise à chaque version significative.
+
+### Complément v0.59 — BS-005i #249
+Le propriétaire demande un Studio Word-like intégrant toutes les commandes éditoriales existantes ; la candidate #248 inclut désormais le registre #247 et ce complément #249. Sept onglets et outils d'ouvrage à la demande dans le viewport du Studio ; mêmes moteurs et ACL ; restaurations globales via fiche. La sécurité des binaires demeure P0. La CI #400 du registre seul ne certifie pas le nouveau SHA ; refaire CI et E2E. Aucun recalcul du taux d'accomplissement global.

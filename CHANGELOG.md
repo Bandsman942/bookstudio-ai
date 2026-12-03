@@ -5,6 +5,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 ## [Non publié]
 
 ## [0.59.0] — candidate privée, non déployée
+- BS-005i #249 : ruban Word-like à sept onglets, recherche/remplacement et historique via les panneaux déjà montés, accès direct aux commentaires et répertoire des tableaux, panneau central à chargement explicite pour sources/illustrations/snapshots et exports/prévols. Gel de l'éditeur pendant les opérations d'ouvrage, attente de sauvegarde, protection des formulaires et transferts, restauration globale depuis la fiche uniquement. Navigation clavier et scroll indépendant sur mobile. Aucune commande de rendu image ou IA fictive, aucune migration supplémentaire.
 - BS-033o #247 : registre privé des images PNG/JPEG/WebP confirmées par livre, pagination 50, métadonnées titre/texte alternatif/crédit modifiables OWNER/EDITOR, contrôle génération/révision, audit sans texte, statut scan vérifié, reconfirmation réinitialise les métadonnées. GET/PATCH media, UI FR/EN à chargement explicite. Migration Neon additive quatre colonnes ; aucun changement Supabase ou accès binaire nouveau. Insertion et export des images restent interdits même si statut clean jusqu'au contrat de promotion immuable, validation du décodage et snapshots. Tests domaine et HTTP.
 
 ## [0.58.0] — alpha privée livrée le 3 décembre 2026 (PR #245, CI #395)

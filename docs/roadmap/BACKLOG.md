@@ -305,3 +305,6 @@ v0.57 production vérifiée le 03/12/2026 (PR #242, CI #390, E2E BON, snapshot N
 
 ## v0.58 livrée, v0.59 candidate (#247)
 v0.58 production vérifiée le 03/12/2026 (PR #245, CI #395, E2E BON, snapshot Neon snap-sweet-mouse-bfocc228, main 8d578b1b, READY, health/version 200). #244 livrée. BS-033o : registre éditorial métadonnées des illustrations et contrôle d'accès ; migration additive. #6/#73/#74/#10 ouverts. Insertion, rendu et export des images reportés jusqu'au contrôle antivirus réel, promotion immuable et contrat de révisions/snapshots. La roadmap v1.1 reste la référence ; regrouper les travaux par chantiers métier sans confondre numéro de version et taux réel.
+
+## v0.59 — complément ergonomie Studio (#249)
+À la demande du propriétaire, intégrer les commandes livrées dans un ruban Word-like à sept onglets et les panneaux centraux sources/média/versions sans quitter le chapitre. Réutilisation des moteurs et contrôles existants, garde sauvegarde/activité, ACL inchangée. Pas de nouvelle capacité binaire, LaTeX, bibliographie ou IA. PR #248 élargie ; recertification complète avant E2E BON. #247 et #249 ne seront clôturées qu'après production vérifiée. Suite P0 selon roadmap : sécurité des médias, import fidèle et corpus avant IA/bibliographie.

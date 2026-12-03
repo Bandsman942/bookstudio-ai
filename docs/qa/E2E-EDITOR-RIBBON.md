@@ -49,3 +49,6 @@ Vérifier les compteurs de tableaux et légendes, états vide/orphelin, réperto
 
 ## Complément v0.56
 Vérifier style équation textuelle, suffixes automatiques, alignement par défaut et override, suppression/réorganisation, notes et marques, retour texte courant, FR/EN, mobile, thèmes, snapshots et exports. Recette : docs/qa/E2E-TEXT-EQUATIONS-0.56.0.md.
+
+## Complément v0.59 #249
+Recette des sept onglets et de tous les parcours réutilisés : [E2E-WORDLIKE-STUDIO-0.59.0.md](E2E-WORDLIKE-STUDIO-0.59.0.md). En lecture seule/A4/outils d'ouvrage, Fichier/Révision/Affichage uniquement. Tester les deux rails défilants, clavier, retour au chapitre, protections sauvegarde et opération active. Tests statiques et purs ne remplacent pas les essais navigateur.
