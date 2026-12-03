@@ -110,7 +110,7 @@ function paintLine(doc:PDFKit.PDFDocument,line:TableFragment[],x:number,y:number
     tx+=w;
   }
 }
-function writeScientificLine(doc:PDFKit.PDFDocument,spans:TextSegment[],layout:ReturnType<typeof paragraphLayout>,
+function writeScientificLine(doc:PDFKit.PDFDocument,spans:TextSegment[],layout:ReturnType<typeof effectiveParagraphLayout>,
   opts:{font:FontStyle;size:number;color:string;gap:number;indent?:number;prefix?:string},cache:Map<string,string>){
   if(opts.prefix)spans=[{text:opts.prefix,marks:[]},...spans];
   const left=doc.page.margins.left,full=doc.page.width-left-doc.page.margins.right;
