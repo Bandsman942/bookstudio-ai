@@ -18,7 +18,7 @@ type SearchPageResult={
  * manuscript and query; no HTML strings or regex syntax from the user. */
 function highlightedSnippet(snippet:string,query:string){
  if(!query)return snippet;
- const literal=query.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\/** Search only saved CURRENT editions;');
+ const literal=query.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&');
  const pattern=new RegExp('('+literal+')','giu');
  return snippet.split(pattern).map((part,index)=>index%2
    ?<mark key={index} className="search-match" style={{backgroundColor:'#f8da62',color:'#17202a',borderRadius:2}}>{part}</mark>
