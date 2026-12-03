@@ -13,6 +13,7 @@ import {scientificMarkExtensions} from '@/lib/scientific-mark-extensions';
 import {paragraphLayoutExtension} from '@/lib/paragraph-layout-extension';
 import {editorialTableExtensions} from '@/lib/editorial-table-extension';
 import ChapterFindReplacePanel from './ChapterFindReplacePanel';
+import StudioBookSearch,{type BookSearchTarget} from './StudioBookSearch';
 import ChapterSectionOutline from './ChapterSectionOutline';
 import {sameSectionAtPosition,findChapterSectionByOrdinal,type SectionHeading} from '@/lib/section-outline';
 import {analyzeEditorialStructure} from '@/lib/editorial-structure';
@@ -51,7 +52,8 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
  const resourceBlockedRef=useRef(false);
  const onResourceActivity=useCallback((blocked:boolean)=>{resourceBlockedRef.current=blocked;setResourceBlocked(blocked);},[]);
  const [findRequest,setFindRequest]=useState<{sequence:number;replace:boolean;query?:string;ordinal?:number}|null>(null),[historyRequest,setHistoryRequest]=useState(0);
- const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'>('chapters');
+ const [sidebarMode,setSidebarMode]=useState<'chapters'|'sections'|'search'>('chapters');
+ const [bookSearchInitial,setBookSearchInitial]=useState<Pick<BookSearchTarget,'query'|'position'>|null>(null);
  const partStarts=new Set(partBoundaryIndices(chapters));
  const revisionRef=useRef(revision),savedContentRef=useRef(JSON.stringify(initialContent)),pendingRef=useRef(false),savingRef=useRef(false),lastJson=useRef(JSON.stringify(initialContent));
  const outlineHandledRef=useRef<string|null>(null),searchHandledRef=useRef<string|null>(null);
@@ -206,6 +208,9 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
        rev!==null&&/^(0|[1-9]\d*)$/.test(rev)&&Number(rev)===revisionRef.current&&
        ordinal!==null&&/^(0|[1-9]\d*)$/.test(ordinal)&&Number.isSafeInteger(Number(ordinal));
      if(valid&&!unsavedDraft&&!pendingRef.current&&!savingRef.current){
+       const position=Number(fragment.get('position')??'0');
+       setBookSearchInitial({query:term,position:Number.isSafeInteger(position)&&position>=0&&position<=30029?position:0});
+       setSidebarMode('search');setLeftPanel(true);
        setFindRequest(old=>({sequence:(old?.sequence??0)+1,replace:false,query:term,ordinal:Number(ordinal)}));
      }else{
        notify({tone:'warning',title:locale==='fr'?'Recherche à actualiser':'Refresh search',
@@ -430,6 +435,25 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
    requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById(target==='comments'?'studio-comments-anchor':'studio-tables-anchor')?.scrollIntoView({block:'start',behavior:'auto'})));
  }
  function navigateBook(path:string){if(canLeaveEditor())router.push(path);}
+ function revealBookSearch(){
+   if(!canLeaveEditor())return;
+   setSidebarMode('search');setFocus(false);setLeftPanel(true);
+   if(window.matchMedia('(max-width: 900px)').matches){setMobilePanel(false);setMobileNav(true);}
+ }
+ function jumpToBookMatch(target:BookSearchTarget){
+   if(!canLeaveEditor()||!chapterSettled()){
+     notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant de naviguer':'Save chapter before navigating',detail:locale==='fr'?'Terminez ou résolvez le brouillon avant d’ouvrir un résultat enregistré.':'Finish or resolve your draft before opening a saved result.'});return false;
+   }
+   if(target.chapterId===chapterId){
+     if(target.revision!==revisionRef.current){notify({tone:'warning',title:locale==='fr'?'Recherche à actualiser':'Refresh search',detail:locale==='fr'?'La révision du chapitre a changé. Relancez la recherche.':'The chapter revision changed. Search again.'});return false;}
+     setPaged(false);setResource(null);setMobileNav(false);
+     setFindRequest(old=>({sequence:(old?.sequence??0)+1,replace:false,query:target.query,ordinal:target.ordinal}));
+     return true;
+   }
+   setMobileNav(false);
+   router.push('/books/'+bookId+'/chapters/'+target.chapterId+'#'+new URLSearchParams({find:target.query,revision:String(target.revision),occurrence:String(target.ordinal),position:String(target.position)}));
+   return true;
+ }
  function toggleLeftPanel(){
    if(focus)setFocus(false);
    if(window.matchMedia('(max-width: 900px)').matches){setMobilePanel(false);setMobileNav(v=>!v);}else setLeftPanel(v=>!v);
@@ -450,7 +474,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
      <div className="studio-nav-iconbar" role="group" aria-label={locale==='fr'?'Navigation du livre':'Book navigation'}>
       <Link href={'/books/'+bookId} className="studio-mini-action" title={t('editor.bookOverview')} aria-label={t('editor.bookOverview')} onClick={protectNavigation}><AppIcon name="arrowLeft"/></Link>
       <Link href={'/books/'+bookId+'#book-outline'} className="studio-mini-action" title={locale==='fr'?'Sommaire global':'Book outline'} aria-label={locale==='fr'?'Sommaire global':'Book outline'} onClick={protectNavigation}><AppIcon name="manuscript"/></Link>
-      <Link href={'/search?bookId='+bookId} className="studio-mini-action" title={locale==='fr'?'Rechercher dans ce livre':'Search this book'} aria-label={locale==='fr'?'Rechercher dans ce livre':'Search this book'} onClick={protectNavigation}><AppIcon name="search"/></Link>
+      <button type="button" className="studio-mini-action" title={locale==='fr'?'Rechercher dans ce livre':'Search this book'} aria-label={locale==='fr'?'Rechercher dans ce livre':'Search this book'} onClick={revealBookSearch}><AppIcon name="search"/></button>
      </div>
      <div className="studio-book-title" title={bookTitle}>{bookTitle}</div>
     </div>
@@ -464,8 +488,9 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         aria-pressed={sidebarMode==='sections'} onClick={()=>setSidebarMode('sections')}>
         <AppIcon name="manuscript" size={15}/>{locale==='fr'?'Sections':'Sections'}
       </button>
+      <button type="button" className={sidebarMode==='search'?'active':''} aria-pressed={sidebarMode==='search'} onClick={revealBookSearch}><AppIcon name="search" size={15}/>{locale==='fr'?'Recherche':'Search'}</button>
     </div>
-    {sidebarMode==='chapters'?
+    {sidebarMode==='search'?<StudioBookSearch bookId={bookId} chapterId={chapterId} initial={bookSearchInitial} onTarget={jumpToBookMatch}/>:sidebarMode==='chapters'?
       <div ref={navListRef} className="chapter-navigation"
         role="navigation" aria-label={locale==='fr'?'Liste des chapitres':'Chapter list'}>
         {chapters.map((c,i)=>
@@ -532,7 +557,7 @@ export default function StudioEditor({bookId,bookTitle,chapterId,chapterTitle,re
         ]}/>
       </div>
     </div>
-    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(!canLeaveEditor())return;if(chapterSettled()){setResource(null);setPaged(true);}else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview',detail:locale==='fr'?'Attendez la confirmation « Enregistré » pour calculer les pages de la révision sauvegardée.':'Wait for the Saved confirmation to calculate pages from the saved revision.',key:'chapter-preview-pending'});},onEdit:()=>{if(!canLeaveEditor())return;setResource(null);setPaged(false);},focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}} workspace={{resource,onResource:openResource,onFind:replace=>{if(!paged&&!resource)setFindRequest(old=>({sequence:(old?.sequence??0)+1,replace}));},onBookSearch:()=>navigateBook('/search?bookId='+bookId),onHistory:()=>{if(!resource)setHistoryRequest(old=>old+1);},onComments:()=>revealEditorial('comments'),onOutline:()=>navigateBook('/books/'+bookId+'#book-outline'),onInventory:()=>revealEditorial('tables'),onShortcuts:()=>document.dispatchEvent(new Event('bookstudio-shortcuts-open'))}}/>
+    <EditorRibbon editor={editor} canEdit={canEdit} view={{paged,onPage:()=>{if(!canLeaveEditor())return;if(chapterSettled()){setResource(null);setPaged(true);}else notify({tone:'warning',title:locale==='fr'?'Enregistrez le chapitre avant l’aperçu':'Save the chapter before preview',detail:locale==='fr'?'Attendez la confirmation « Enregistré » pour calculer les pages de la révision sauvegardée.':'Wait for the Saved confirmation to calculate pages from the saved revision.',key:'chapter-preview-pending'});},onEdit:()=>{if(!canLeaveEditor())return;setResource(null);setPaged(false);},focus,onFocus:()=>setFocus(v=>!v),left:!focus&&(narrowNav?mobileNav:leftPanel),onLeft:toggleLeftPanel,right:!focus&&(compact?mobilePanel:rightPanel),onRight:toggleEditorialPanel}} workspace={{resource,onResource:openResource,onFind:replace=>{if(!paged&&!resource)setFindRequest(old=>({sequence:(old?.sequence??0)+1,replace}));},onBookSearch:revealBookSearch,onHistory:()=>{if(!resource)setHistoryRequest(old=>old+1);},onComments:()=>revealEditorial('comments'),onOutline:()=>navigateBook('/books/'+bookId+'#book-outline'),onInventory:()=>revealEditorial('tables'),onShortcuts:()=>document.dispatchEvent(new Event('bookstudio-shortcuts-open'))}}/>
     {recovery&&<div role="alert" className="editor-warning">{t('editor.draftRecovery')}
       <button onClick={()=>{try{editor?.commands.setContent(JSON.parse(recovery) as any);setRecovery(null);}catch{setErrorDetail(t('editor.draftUnreadable'));}}}>{t('editor.draftRestore')}</button>
       <button onClick={()=>{setRecovery(null);try{localStorage.removeItem(draftKey)}catch{}}}>{t('editor.draftIgnore')}</button>
