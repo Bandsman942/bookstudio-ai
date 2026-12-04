@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BookStudio AI API
-  version: 0.67.0
+  version: 0.68.0
   description: >-
     API autonome, aucune connexion directe à DTSC Platform. v0.43.0-alpha
     conserve les parties et leurs affectations dans les manifests de snapshots
@@ -10,6 +10,9 @@ info:
     contrôlées, erreurs DOCUMENT_TABLE_INVALID ou DOCUMENT_TABLE_TOO_LARGE (400).
     Export PDF : EXPORT_TABLE_LAYOUT_UNSUPPORTED (422) si grille non paginable ;
     aucun export partiel. DOCX natif, Markdown HTML échappé.
+    v0.68 ajoute un rapport DOCX local au navigateur, téléchargeable en JSON,
+    sans route ni persistance serveur. Ce rapport ne fait pas partie des payloads
+    import/docx ou import/docx/bulk et ne constitue pas une preuve de scan ou de fidélité.
 servers:
   - url: /api/v1
 paths:

@@ -69,3 +69,6 @@ La candidate v0.66 ne compte pas comme livrée. CI complète au SHA final, recet
 Le 4 décembre 2026, après E2E v0.66 BON et fusion #264, le propriétaire autorise explicitement une nouvelle v0.67, distincte des anciennes versions intermédiaires supprimées. Production v0.66 READY main 8284cba8, CI #429 SUCCESS et health/version 200 (journal).
 
 P0 #7 #10 #74 : propriétés typographiques déjà représentables dans le Studio à l’import Word, styles hérités/directs, palettes bornées, avertissements, listes/cellules, révisions et round-trip. Candidate non fusionnée/non déployée jusqu’à CI finale et BON v0.67. Parents partiels maintenus ; pas de recalcul d’avancement ou de certification visuelle/PDF entrant/antivirus.
+
+### v0.68 — rapport de revue DOCX (#267)
+Après E2E v0.67 BON, PR #266 fusionnée et publiée (CI #430/#431 SUCCESS, main c86535b8, READY, sondes 200 ; journal). #265 clôturée, parents ouverts. Prochaine tranche P0 CDC §5.3 : inventaire extrait, diagnostics et repères XML bornés, empreinte source, export local privé FR/EN. Ce rapport ne mesure pas les pages/chapitres source et ne constitue pas encore le ImportReport persistant complet. Nouvelle candidate v0.68, non fusionnée/non déployée, CI finale puis BON v0.68 requis. Import PDF/OCR, médias sûrs, corpus réel et autres P0 inchangés. Aucun pourcentage d’accomplissement déduit.

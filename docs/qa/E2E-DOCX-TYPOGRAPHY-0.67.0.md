@@ -1,6 +1,6 @@
 # E2E typographie Word v0.67.0-alpha — #265
 
-Candidate nouvelle après publication v0.66, sans validation propriétaire v0.67. Aucune fusion/publication de cette candidate avant CI complète au SHA final et `E2E v0.67.0-alpha BON`.
+Statut actuel : le propriétaire a fourni `E2E v0.67.0-alpha BON`. PR #266 fusionnée au SHA vérifié, publication privée READY et sondes 200. [Journal réel](../deployments/2026-12-04-v0.67.0-alpha.md). Les étapes et limites de recette ci-dessous restent applicables ; aucune vérification visuelle supplémentaire par l’agent.
 
 ## Automatisation
 

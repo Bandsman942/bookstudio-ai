@@ -133,3 +133,6 @@ Manifeste v0.66 : guide CHAPITRES, design DOCX-FIDELITY-0.66.0, OpenAPI, exploit
 
 ## Candidate v0.67 (#265)
 Manifeste v0.67 : guide CHAPITRES, design DOCX-TYPOGRAPHY-0.67.0, OpenAPI, VERCEL_PRODUCTION, recette E2E-DOCX-TYPOGRAPHY-0.67.0, backlog/roadmap, README/changelog/versions et journal réel v0.66. Sans route/migration/variable/dépendance nouvelle. CI finale puis nouveau BON v0.67 avant fusion/publication ; les captures XML et le stockage simulé ne sont pas une recette visuelle ou une validation antivirus réelle.
+
+## Candidate v0.68 (#267)
+Manifeste : guide CHAPITRES, design DOCX-REPORT-0.68.0, OpenAPI, VERCEL_PRODUCTION, recette E2E-DOCX-REPORT-0.68.0, backlog/roadmap, README/changelog/versions et journal réel de v0.67. Les compteurs et repères locaux ne prouvent ni exhaustivité source, ni antivirus, ni fidélité. Tests des bornes, confidentialité, crypto indisponible et composant FR/EN, puis CI complète au SHA final. Recette propriétaire et nouveau BON v0.68 avant toute fusion/publication.

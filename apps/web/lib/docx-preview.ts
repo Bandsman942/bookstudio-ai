@@ -1,6 +1,8 @@
 import {readWordDocument} from './docx-word-reader.ts';
 import type {StructuredBlock} from './docx-reviewed-structure.ts';
 import {unzipSync} from 'fflate';
+import {DocxWarningLog,docxInventory,type DocxDiagnostic,type DocxReviewReport} from './docx-review-report.ts';
+import release from '../../../release.json' with {type:'json'};
 const MAX_ZIP_BYTES=20*1024*1024;
 const MAX_UNCOMPRESSED_BYTES=64*1024*1024;
 // Resource guard, not a text-preview limit. Oversized XML is rejected explicitly.
@@ -13,7 +15,7 @@ const MAX_RATIO=400;
 
 export type PreviewBlock=StructuredBlock;
 export type DocxPreview={status:'PREVIEW_REVIEW_REQUIRED';blocks:PreviewBlock[];
-  warnings:string[];truncated:boolean;verifiedFidelity:false;readyForPublication:false};
+  warnings:string[];diagnostics:DocxDiagnostic[];truncated:boolean;verifiedFidelity:false;readyForPublication:false};
 export class DocxPreviewError extends Error{
   readonly code:string;
   constructor(code:string){super(code);this.code=code;this.name='DocxPreviewError';}
@@ -118,7 +120,7 @@ export function previewDocx(data:Uint8Array):DocxPreview{
   if(types.documentElement.localName!=='Types')fail('DOCX_NOT_WORD');
   const typeText=new TextDecoder().decode(files['[Content_Types].xml']);
   if(/macroEnabled|vbaproject/i.test(typeText))fail('DOCX_ACTIVE_CONTENT');
-  const warnings=new Set<string>();
+  const warnings=new DocxWarningLog();
   if(entries.some(e=>e.name.startsWith('word/media/')))warnings.add('IMAGES_PRESENT');
   if(entries.some(e=>e.name==='word/endnotes.xml'))warnings.add('ENDNOTES_NOT_RENDERED');
   const docs:Record<string,Document>={};
@@ -126,6 +128,19 @@ export function previewDocx(data:Uint8Array):DocxPreview{
   let blocks:PreviewBlock[];
   try{blocks=readWordDocument(docs,warnings,paragraphPieces);}
   catch(error){return fail(error instanceof Error?error.message:'DOCX_INVALID_XML');}
-  return {status:'PREVIEW_REVIEW_REQUIRED',blocks,warnings:[...warnings].sort(),
+  return {status:'PREVIEW_REVIEW_REQUIRED',blocks,warnings:[...warnings].sort(),diagnostics:warnings.snapshot(),
     truncated:false,verifiedFidelity:false,readyForPublication:false};
+}
+/** One local parse binds report and inventory to the same source bytes.
+ * A hash identifies bytes; it is never an antivirus or fidelity attestation. */
+export async function reviewDocx(data:Uint8Array):Promise<{preview:DocxPreview;report:DocxReviewReport}>{
+ if(data.byteLength>MAX_ZIP_BYTES)fail('DOCX_ARCHIVE_LIMIT');
+ const source=Uint8Array.from(data),preview=previewDocx(source);let sha256:string|null=null;
+ try{
+  if(globalThis.crypto?.subtle){const digest=await crypto.subtle.digest('SHA-256',source.buffer);sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
+ }catch{/* Unsupported crypto does not disable the established import flow. */}
+ return {preview,report:{schemaVersion:1,engine:'bookstudio-docx-preview',appVersion:release.version,
+  status:'PREVIEW_REVIEW_REQUIRED',source:{byteLength:source.byteLength,sha256,sha256Status:sha256?'COMPUTED':'UNAVAILABLE'},
+  inventory:docxInventory(preview.blocks),diagnostics:preview.diagnostics,pages:null,chapters:null,
+  verifiedFidelity:false,readyForPublication:false,scope:'LOCAL_PREVIEW_ONLY',securityValidation:'NOT_ASSESSED'}};
 }

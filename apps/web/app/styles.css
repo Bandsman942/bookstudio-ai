@@ -1884,3 +1884,9 @@ html[lang="fr"] .prose-editor .tiptap p[data-table-caption-orphan]::before{conte
 .studio-book-search-hit.active mark{background:#ffab40!important;color:#17202a!important}
 .studio-book-search-hit:focus-visible{outline:2px solid var(--menu-focus)}
 @media(max-width:900px){.studio-book-search-hit,.studio-book-search button{min-height:44px}}
+.docx-review-report {margin-block:1rem;padding:1rem;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.docx-report-inventory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.6rem}
+.docx-report-inventory div {padding:.4rem;background:var(--bg)}
+.docx-report-inventory dt {font-size:.85rem}
+.docx-report-inventory dd {margin:0;font-weight:600}
+.docx-report-hash {overflow-wrap:anywhere;white-space:normal}

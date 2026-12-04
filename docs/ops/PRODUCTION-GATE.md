@@ -30,3 +30,6 @@ Le BON v0.65 autorise seulement sa publication vérifiée au journal du 4 décem
 
 ## Candidate v0.67 (#265)
 Nouvelle version explicitement autorisée après la v0.66 intégrée. Le BON v0.66 autorise uniquement sa publication vérifiée dans le journal. Typographie bornée ajoutée aux spans revus, sans nouvelle route/migration/variable/dépendance. CI au SHA final, recette et BON v0.67 requis avant production. Source/ACL/CSRF/scan/SSO inchangés, IA/ClamAV OFF ; aucun assouplissement des portes d’ouverture publique.
+
+## Candidate v0.68 (#267)
+Le BON v0.67 autorise sa publication, vérifiée au journal ; il ne valide pas v0.68. Rapport DOCX dans le navigateur uniquement, sans nouvelle route, migration, dépendance ou variable. Ni le SHA-256 client ni les diagnostics ne sont des preuves de scan/fidélité. Exiger CI complète au SHA final et BON v0.68 avant snapshot Neon, squash conditionné au SHA et production main-only ; SSO conservée, previews OFF, verrou exit 0 rétabli, READY/alias/sondes/logs et journal. Binaires bloqués, ACL/CSRF, original immuable et portes publiques inchangés ; IA/ClamAV OFF.

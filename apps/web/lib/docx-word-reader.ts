@@ -6,6 +6,7 @@ import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_PREVIEW_SPANS,MAX
 import {directWordLayout} from './docx-paragraph-layout.ts';
 import {isUnsupportedWordHeading} from './docx-heading-level.ts';
 import {wordRunTypography,WORD_TYPOGRAPHY_PROPERTIES,type DocxTypography} from './docx-typography.ts';
+import {withDocxLocation} from './docx-review-report.ts';
 import {blockBudget,type StructuredBlock,type TextBlock,type ReviewedLink,type ReviewedNote} from './docx-reviewed-structure.ts';
 const REL_NS='http://schemas.openxmlformats.org/package/2006/relationships';
 const OFFICE_REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -13,7 +14,7 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
  const doc=docs['word/document.xml'],root=doc.documentElement;
  if(root.localName!=='document'||root.namespaceURI!==WORD_NS)throw Error('DOCX_NOT_WORD');
  const bodies=children(root,'body');if(bodies.length!==1)throw Error('DOCX_NOT_WORD');const body=bodies[0];
- const styles=wordStyles(docs['word/styles.xml'],warnings),number=wordNumbering(docs['word/numbering.xml'],warnings);
+ const styles=withDocxLocation(warnings,{part:'styles'},()=>wordStyles(docs['word/styles.xml'],warnings)),number=withDocxLocation(warnings,{part:'numbering'},()=>wordNumbering(docs['word/numbering.xml'],warnings));
  const rels=new Map<string,string|null>(),relDoc=docs['word/_rels/document.xml.rels'];
  if(relDoc){
   if(relDoc.documentElement.localName!=='Relationships'||relDoc.documentElement.namespaceURI!==REL_NS)throw Error('DOCX_INVALID_XML');
@@ -32,7 +33,7 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
    const ps=children(foot,'p');
    const value=ps.map(p=>Array.from(p.getElementsByTagNameNS(WORD_NS,'t')).map(t=>t.textContent??'').join('')).join(' ').trim();
    const complex=Array.from(foot.getElementsByTagNameNS(WORD_NS,'*')).some(n=>['tbl','drawing','object','footnoteReference','hyperlink'].includes(n.localName));
-   if(complex||foot.getElementsByTagNameNS(WORD_NS,'rPr').length)warnings.add('NOTE_FORMAT_REVIEW');
+   if(complex||foot.getElementsByTagNameNS(WORD_NS,'rPr').length)withDocxLocation(warnings,{part:'footnotes'},()=>warnings.add('NOTE_FORMAT_REVIEW'));
    notes.set(id,notes.has(id)||!value||value.length>2000||/[\x00-\x1f\x7f]/.test(value)?null:value);
   }
  }
@@ -100,7 +101,7 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
   });
  }
  const blocks:StructuredBlock[]=[];let ranges=0,totalBlocks=0;let listDepth=-1;
- for(const child of Array.from(body.children)){
+ for(const [index,child] of Array.from(body.children).entries())withDocxLocation(warnings,{part:'document',block:index+1},()=>{
   let result:StructuredBlock[]=[];
   if(child.namespaceURI===WORD_NS&&child.localName==='p')result=paragraph(child);
   else if(child.namespaceURI===WORD_NS&&child.localName==='tbl')result=[wordTable(child,paragraph,warnings)];
@@ -120,6 +121,6 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
    if(ranges>MAX_DOCX_PREVIEW_SPANS||totalBlocks>40000)throw Error('DOCX_ARCHIVE_LIMIT');
    blocks.push(block);
   }
- }
+ });
  if(!blocks.length)warnings.add('NO_SIMPLE_TEXT_FOUND');return blocks;
 }
