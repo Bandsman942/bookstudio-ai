@@ -465,7 +465,7 @@ L’aperçu montre ces propriétés dans les titres, paragraphes et cellules. Da
 
 Une recette visuelle Word/LibreOffice, FR/EN et mobile reste nécessaire. Les tests XML/PDF et les palettes bornées ne prouvent pas une fidélité générale. Le PDF entrant/OCR et l’antivirus réel ne sont pas activés par ce lot.
 
-## Rapport de revue DOCX — candidate v0.68 (#267)
+## Rapport de revue DOCX — v0.68 (#267)
 Dans l’aperçu d’une source autorisée, le rapport affiche les éléments effectivement extraits : titres, tableaux, cellules, listes, plages de liens et références de notes. Les compteurs portent sur les blocs après découpage ; les caractères sont des unités UTF-16, et les plages de liens peuvent être des fragments d’un même lien. Ce ne sont pas des nombres de pages ou de chapitres source.
 
 Les diagnostics sont paginés, huit codes par écran. Ouvrez « Repères source » : enfant direct du corps XML (1-based), puis ligne/cellule/paragraphe XML de tableau si disponible. Ce ne sont ni une page Word, ni un numéro de chapitre ou de bloc d’aperçu. Les omissions globales restent repérées « Archive ». Seize repères distincts maximum par code ; le rapport annonce explicitement si l’échantillon est limité. Les occurrences comptent les émissions du contrôle, pas tous les éléments affectés (certains styles sont mis en cache).

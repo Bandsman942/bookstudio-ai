@@ -1,6 +1,6 @@
 # E2E rapport de revue DOCX v0.68.0-alpha — #267
 
-Candidate après E2E v0.67 BON et publication vérifiée au [journal](../deployments/2026-12-04-v0.67.0-alpha.md). Aucune fusion/publication v0.68 avant CI complète au SHA final et nouveau BON propriétaire.
+Le propriétaire a validé `E2E v0.68.0-alpha BON` le 4 décembre 2026. La [CI #432](https://github.com/Bandsman942/bookstudio-ai/actions/runs/47396462596) a réussi sur le commit de revue `933dd55760e71af9aa5e293104475cab308f13b6`. Après le snapshot Neon, GitHub a fusionné la PR #268 sur `main`, où la [CI #433](https://github.com/Bandsman942/bookstudio-ai/actions/runs/47397555152) a réussi. Les preuves de production figurent au [journal](../deployments/2026-12-04-v0.68.0-alpha.md).
 
 ## Automatisation et preuves
 
@@ -10,7 +10,7 @@ Neuf tests passent localement, ainsi que les 14 contrôles de conteneur/preview 
 
 La suite Python locale ne passe pas sous Windows : refus PLATFORM_UNSUPPORTED des protections POSIX, permissions/symlinks et accès temporaires incompatibles. Aucune protection n’a été modifiée pour contourner cette limite ; la CI Linux doit valider les 37 tests du worker (le contrôle réel ClamAV/EICAR restant ignoré sans ses prérequis). Le rapport étant local, aucune nouvelle route n’est simulée. Le double de stockage CI ne lit toujours pas les binaires réels et ne prouve pas le fonctionnement antivirus.
 
-## Recette propriétaire à réaliser
+## Scénarios de la recette propriétaire
 
 1. Ouvrir une source DOCX autorisée avec titres H1–H3, listes, tableau fusionné, liens, notes et formatage. Vérifier inventaire des éléments extraits, distinction cellules/emplacements, corps de notes séparés et absence de faux nombre de pages/chapitres source.
 2. Introduire des propriétés non représentables dans deux paragraphes, puis deux paragraphes d’une cellule. Ouvrir les repères : enfant body XML puis ligne/cellule/paragraphe physiques de tableau. Comparer au XML source si nécessaire ; les indices ne désignent pas des pages Word ou portions d’aperçu.
