@@ -1,10 +1,11 @@
+import {orderedListStart} from './docx-list-format.ts';
 import PDFDocument from 'pdfkit';
 import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,effectiveParagraphLayout,editorialParagraphStyle,numberTableCaptions,numberEquations,tableInventory,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
 import type {ExportChapter} from './docx-export';
 import {registerUnicodeFonts,unicodeRuns,UnsupportedPdfGlyph,type FontStyle} from './pdf-unicode-fonts.ts';
 export {UnsupportedPdfGlyph} from './pdf-unicode-fonts.ts';
 
-type Node = {type?:string;noteNumber?:number;text?:string;attrs?:{level?:number};
+type Node = {type?:string;noteNumber?:number;text?:string;attrs?:{level?:number;start?:number};
   marks?:Array<{type?:string;attrs?:{href?:string;color?:string;pt?:number;family?:string}}> ;content?:Node[]};
 function plain(node:Node):string {
   if(node.type==='text')return node.text??'';
@@ -238,7 +239,7 @@ function writeBlocks(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,strin
     richLine(doc,node,{font:'regular',size:9,color:'#253D4C',gap:12},fontCache);
   } else if(node.type==='bulletList'||node.type==='orderedList') {
     for(const [i,child] of (node.content??[]).entries()){
-      const mark=node.type==='orderedList'?(i+1)+'. ':'• ';
+      const mark=node.type==='orderedList'?(orderedListStart(node.attrs?.start)+i)+'. ':'• ';
       richLine(doc,child,{font:'regular',size:11.5,color:'#20252D',gap:5,indent:14,prefix:mark},fontCache);
     }
     doc.moveDown(.4);

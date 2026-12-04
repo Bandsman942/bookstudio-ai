@@ -1201,3 +1201,9 @@ paths:
 # layout optionnel, objet de clés exclusivement textAlign (left/center/right/justify),
 # firstLineIndent (0/12/24/36 pt), lineSpacing (1/1.5/2). Valeurs nulles et inconnues refusées.
 # Métadonnées invalides : 422 DOCX_BLOCKS_INVALID. headingLevel, spans et ACL inchangés.
+
+# v0.64 (#259) — blocs revus POST /books/{bookId}/import/docx et /import/docx/bulk :
+# list optionnel, objet exact {kind: bullet|decimal, group: entier 1..2147483647,
+# ordinal: entier 1..1000000}, seulement pour paragraph sans layout.
+# Regroupement des items adjacents de même groupe/type et ordinal consécutif.
+# Budget des lots compté sur les blocs d'entrée. Invalide : 422 DOCX_BLOCKS_INVALID.

@@ -57,3 +57,12 @@ test('reviewed batch preserves independent direct paragraph layouts',()=>{
  assert.equal(result.chapters[1].content.content[0].attrs.lineSpacing,2);
  input.chapters[1].blocks[0].layout={lineSpacing:1.25};refuses(input,'DOCX_BLOCKS_INVALID');
 });
+
+test('batch retains continuation starts and counts raw list items toward limits',()=>{
+ const block=i=>({kind:'paragraph',text:'Item '+i,list:{kind:'decimal',group:1,ordinal:i+1}});
+ const input=make();input.chapters[0].blocks=[block(0),block(1)];input.chapters[1].blocks=[block(2)];
+ const result=prepareReviewedDocxBatch(input);
+ assert.equal(result.chapters[1].content.content[0].attrs.start,3);
+ input.chapters[0].blocks=Array.from({length:200},(_,i)=>block(i));input.chapters[1].blocks=[block(200)];
+ refuses(input,'DOCX_BATCH_TOO_LARGE');
+});

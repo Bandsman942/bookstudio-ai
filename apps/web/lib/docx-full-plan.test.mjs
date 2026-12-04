@@ -61,3 +61,10 @@ test('complete plan preserves paragraph layouts across transaction boundaries',(
  assert.deepEqual(all(plan),blocks);
  assert.ok(plan.batches.length>1);
 });
+
+test('a long list retains each ordinal across chapter and batch boundaries',()=>{
+ const blocks=Array.from({length:400},(_,i)=>({...p('Liste '+i),list:{kind:'decimal',group:1,ordinal:i+5}}));
+ const plan=planCompleteDocxImport({blocks,truncated:false},'one');
+ assert.deepEqual(all(plan),blocks);assert.ok(plan.batches.length>1);
+ assert.equal(plan.parts[1].blocks[0].list.ordinal,185);
+});

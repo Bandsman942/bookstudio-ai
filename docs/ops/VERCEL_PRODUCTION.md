@@ -257,3 +257,6 @@ Aucune migration, dépendance ou variable. Surveiller les erreurs de limites et 
 
 ## Candidate v0.63 — mise en page Word (#257)
 Aucune migration, dépendance ou variable. Contrôler erreurs de validation sans journaliser le manuscrit. ClamAV/IA OFF ; procédure de livraison main-only avec snapshot préalable et validation propriétaire inchangée. Vérifier READY et sondes après fusion.
+
+## Candidate v0.64 — listes DOCX (#259)
+Aucune migration, dépendance ou variable. Vérifier les erreurs de limites/validation sans journaliser le contenu des ouvrages ; numbering.xml 2 Mio. ClamAV/IA OFF. Snapshot préalable, fusion main-only après E2E BON, Vercel READY et sondes.

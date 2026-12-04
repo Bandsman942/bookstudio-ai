@@ -1,3 +1,4 @@
+import {orderedListStart} from './docx-list-format.ts';
 import { zipSync, strToU8 } from 'fflate';
 import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, effectiveParagraphLayout, editorialParagraphStyle, numberTableCaptions, numberEquations, tableInventory, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
 
@@ -5,7 +6,7 @@ type Node = {
   type?:string;
   noteNumber?:number;
   text?:string;
-  attrs?:{level?:number};
+  attrs?:{level?:number;start?:number};
   marks?:Array<{type?:string;attrs?:{href?:string;color?:string;pt?:number;family?:string}}>;
   content?:Node[];
 };
@@ -115,7 +116,7 @@ function paragraphs(node:Node,links:Map<string,string>):string {
   if(node.type==='bulletList'||node.type==='orderedList'){
     const ordered=node.type==='orderedList';
     return (node.content??[]).map((item,index)=>
-      paragraph('<w:r><w:t xml:space="preserve">'+(ordered?(index+1)+'. ':'• ')+
+      paragraph('<w:r><w:t xml:space="preserve">'+(ordered?(orderedListStart(node.attrs?.start)+index)+'. ':'• ')+
         '</w:t></w:r>'+runs(item,links))).join('');
   }
   return (node.content??[]).map(child=>paragraphs(child,links)).join('');
@@ -263,7 +264,7 @@ function markdownBlocks(node:Node):string[] {
   if(node.type==='blockquote')return ['> '+markdownInline(node)];
   if(node.type==='codeBlock')return ['\x60\x60\x60\n'+(node.content??[]).map(n=>n.text??'').join('')+'\n\x60\x60\x60'];
   if(node.type==='bulletList'||node.type==='orderedList')return (node.content??[]).map((n,i)=>
-    (node.type==='bulletList'?'- ':(i+1)+'. ')+markdownInline(n));
+    (node.type==='bulletList'?'- ':(orderedListStart(node.attrs?.start)+i)+'. ')+markdownInline(n));
   if(node.type==='pageBreak')return ['<div style="break-after:page;page-break-after:always"></div>'];
   if(node.type==='horizontalRule')return ['---'];
   return (node.content??[]).flatMap(markdownBlocks);

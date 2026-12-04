@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.63.0] — candidate privée, non déployée
+## [0.64.0] — candidate privée, non déployée
+- #259 : listes Word simples à puces et décimales de niveau 0, aperçu, import éditable, continuation et départ conservés, export de lecture avec numéros corrects, validation et budgets. Limites signalées ; DOCX exporté à préfixes textuels.
+
+## [0.63.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #258, CI #421)
 - #257 : conservation après revue des alignements, retraits et interlignes directs Word représentables, aperçu et import simple/groupé, validation stricte et avertissements. Pas d'arrondi ni de fidélité générale certifiée.
 
 ## [0.62.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #255, CI #419)

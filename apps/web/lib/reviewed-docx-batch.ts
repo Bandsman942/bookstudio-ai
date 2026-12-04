@@ -39,7 +39,7 @@ export function prepareReviewedDocxBatch(value:unknown):ReviewedDocxBatch{
       operationId:deriveBatchOperationId(x.batchId as string,index),
       confirm:'IMPORT_REVIEWED_DOCX',acknowledged:true,truncated:false
     });
-    blocks+=prepared.content.content.length;
+    blocks+=Array.isArray(data.blocks)?data.blocks.length:0;
     chars+=prepared.text.length;
     if(blocks>200||chars>100000)throw new ReviewedImportError('DOCX_BATCH_TOO_LARGE');
     return prepared;

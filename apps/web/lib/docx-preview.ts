@@ -1,5 +1,6 @@
 'use client';
 import {unzipSync} from 'fflate';
+import {wordListInteger,simpleWordList,nextReviewedList,type ReviewedList} from './docx-list-format.ts';
 import {directWordLayout,type ReviewedLayout} from './docx-paragraph-layout.ts';
 import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_SPANS_PER_BLOCK,MAX_DOCX_PREVIEW_SPANS,type DocxSpan} from './docx-inline-formatting.ts';
 import {wordHeadingLevel,isUnsupportedWordHeading,type ReviewedHeadingLevel} from './docx-heading-level.ts';
@@ -10,12 +11,13 @@ const MAX_UNCOMPRESSED_BYTES=64*1024*1024;
 // Resource guard, not a text-preview limit. Oversized XML is rejected explicitly.
 const MAX_DOC_XML_BYTES=24*1024*1024;
 const MAX_REL_XML_BYTES=1024*1024;
+const MAX_NUMBERING_XML_BYTES=2*1024*1024;
 const MAX_ENTRIES=1500;
 const MAX_SAFE_BLOCKS=40000;
 const MAX_PART_CHARS=9000;
 const MAX_RATIO=400;
 
-export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel;spans?:DocxSpan[];layout?:ReviewedLayout};
+export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel;spans?:DocxSpan[];layout?:ReviewedLayout;list?:ReviewedList};
 export type DocxPreview={status:'PREVIEW_REVIEW_REQUIRED';blocks:PreviewBlock[];
   warnings:string[];truncated:boolean;verifiedFidelity:false;readyForPublication:false};
 export class DocxPreviewError extends Error{
@@ -80,6 +82,7 @@ export function inspectDocxContainer(data:Uint8Array):Entry[]{
   if(entries.find(e=>e.name==='word/document.xml')!.size>MAX_DOC_XML_BYTES)fail('DOCX_ARCHIVE_LIMIT');
   if((entries.find(e=>e.name==='word/_rels/document.xml.rels')?.size??0)>MAX_REL_XML_BYTES)
     fail('DOCX_ARCHIVE_LIMIT');
+  if((entries.find(e=>e.name==='word/numbering.xml')?.size??0)>MAX_NUMBERING_XML_BYTES)fail('DOCX_ARCHIVE_LIMIT');
   return entries;
 }
 function safeXml(bytes:Uint8Array){
@@ -96,6 +99,33 @@ function safeXml(bytes:Uint8Array){
 }
 function getWordChildren(element:Element,tag:string){
   return Array.from(element.getElementsByTagNameNS(WORD_NS,tag));
+}
+function directChildren(element:Element,tag:string){return Array.from(element.children).filter(n=>n.namespaceURI===WORD_NS&&n.localName===tag);}
+function directValue(element:Element,tag:string){const nodes=directChildren(element,tag);return nodes.length===1?nodes[0].getAttributeNS(WORD_NS,'val'):null;}
+function parseNumbering(doc:Document){
+ const definitions=new Map<number,ReturnType<typeof simpleWordList>>();
+ if(doc.documentElement.localName!=='numbering'||doc.documentElement.namespaceURI!==WORD_NS)fail('DOCX_INVALID_XML');
+ const abstracts=new Map<number,Element|null>();
+ for(const node of directChildren(doc.documentElement,'abstractNum')){
+   const id=wordListInteger(node.getAttributeNS(WORD_NS,'abstractNumId'),true);if(id===null)continue;
+   abstracts.set(id,abstracts.has(id)?null:node);
+ }
+ for(const node of directChildren(doc.documentElement,'num')){
+   const id=wordListInteger(node.getAttributeNS(WORD_NS,'numId'));
+   const aid=wordListInteger(directValue(node,'abstractNumId'),true);
+   if(id===null)continue;
+   const abstract=aid!==null?abstracts.get(aid):null;
+   if(definitions.has(id)||!abstract){definitions.set(id,null);continue;}
+   const levels=directChildren(abstract,'lvl').filter(n=>n.getAttributeNS(WORD_NS,'ilvl')==='0');
+   if(levels.length!==1){definitions.set(id,null);continue;}
+   const level=levels[0];
+   definitions.set(id,simpleWordList({
+     format:directValue(level,'numFmt'),pattern:directValue(level,'lvlText'),start:directValue(level,'start'),
+     overridden:directChildren(node,'lvlOverride').length>0,
+     linked:['numStyleLink','styleLink'].some(tag=>directChildren(abstract,tag).length>0)||['pStyle','lvlPicBulletId','isLgl'].some(tag=>directChildren(level,tag).length>0)
+   }));
+ }
+ return definitions;
 }
 function paragraphText(p:Element,warnings:Set<string>){
   let offset=0;const pieces:string[]=[],spans:DocxSpan[]=[];
@@ -129,7 +159,7 @@ export function paragraphPieces(text:string):string[]{
 /** This is a readable advisory preview, NOT a fidelity-verified Word conversion. */
 export function previewDocx(data:Uint8Array):DocxPreview{
   const entries=inspectDocxContainer(data),allowed=new Set([
-    'word/document.xml','word/_rels/document.xml.rels','[Content_Types].xml'
+    'word/document.xml','word/_rels/document.xml.rels','word/numbering.xml','[Content_Types].xml'
   ]);
   let files:Record<string,Uint8Array>;
   try{files=unzipSync(data,{filter:entry=>allowed.has(entry.name)&&
@@ -160,22 +190,48 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     if(Array.from(rels.getElementsByTagName('*')).some(el=>
       el.getAttribute('TargetMode')?.toLowerCase()==='external'))warnings.add('EXTERNAL_LINKS_PRESENT');
   }
+  const numbering=files['word/numbering.xml']?parseNumbering(safeXml(files['word/numbering.xml'])):new Map<number,ReturnType<typeof simpleWordList>>();
+  // A skipped table or container may consume a numbering instance. Do not
+  // invent continuation numbers for that instance in the supported body.
+  for(const p of getWordChildren(body,'p')){
+    if(p.parentElement===body)continue;
+    for(const prop of directChildren(p,'pPr'))for(const num of directChildren(prop,'numPr')){
+      const id=wordListInteger(directValue(num,'numId'));
+      if(id!==null&&numbering.has(id)){numbering.set(id,null);warnings.add('LIST_STRUCTURE_REVIEW');}
+    }
+  }
+  const counts=new Map<number,number>();
   const blocks:PreviewBlock[]=[];let totalSpans=0;
   for(const child of Array.from(body.children)){
     if(child.namespaceURI!==WORD_NS||child.localName!=='p')continue;
     const formatted=paragraphText(child,warnings),fullText=formatted.text;
-    if(!fullText.trim())continue;
     const style=getWordChildren(child,'pStyle')[0]?.getAttributeNS(WORD_NS,'val')||'';
     const kind=/^(heading|titre)[\s_-]*[1-9]/i.test(style)?'heading':'paragraph';
     const headingLevel=wordHeadingLevel(style);
     if(isUnsupportedWordHeading(style))warnings.add('HEADING_LEVEL_UNSUPPORTED');
     const pPr=Array.from(child.children).find(el=>el.namespaceURI===WORD_NS&&el.localName==='pPr');
-    const direct=directWordLayout(pPr?Array.from(pPr.children).filter(el=>el.namespaceURI===WORD_NS).map(el=>({
+    const numPr=pPr?directChildren(pPr,'numPr'):[];
+    let list:ReviewedList|undefined;
+    if(numPr.length){
+      const group=wordListInteger(directValue(numPr[0],'numId'),true);
+      const levels=directChildren(numPr[0],'ilvl');
+      const level=levels.length===0?'0':directValue(numPr[0],'ilvl');
+      const def=group!==null&&group>0?numbering.get(group):undefined;
+      if(numPr.length===1&&group===0){/* explicit numbering removal */}
+      else if(numPr.length===1&&group!==null&&group>0&&level==='0'&&def&&Array.from(numPr[0].children).every(n=>n.namespaceURI===WORD_NS&&['numId','ilvl'].includes(n.localName))){
+        list=nextReviewedList(group,def,counts);
+        if(def.normalizedBullet)warnings.add('LIST_BULLET_NORMALIZED');
+        if(!list)warnings.add('LIST_STRUCTURE_REVIEW');
+      }else warnings.add('LIST_STRUCTURE_REVIEW');
+    }
+    if(!fullText.trim()){if(list)warnings.add('LIST_STRUCTURE_REVIEW');continue;}
+    const direct=directWordLayout(pPr?Array.from(pPr.children).filter(el=>el.namespaceURI===WORD_NS&&el.localName!=='numPr').map(el=>({
       name:el.localName,attrs:Object.fromEntries(Array.from(el.attributes).filter(a=>a.namespaceURI===WORD_NS).map(a=>[a.localName,a.value]))
     })):[]);
     if(direct.unsupported)warnings.add('PARAGRAPH_LAYOUT_REVIEW');
     const pieces=paragraphPieces(fullText);
     if(pieces.length>1)warnings.add('LONG_PARAGRAPH_SEGMENTED');
+    if(list&&(kind==='heading'||pieces.length!==1||Object.keys(direct.layout).length)){warnings.add('LIST_STRUCTURE_REVIEW');list=undefined;}
     let pieceOffset=0;
     for(const piece of pieces){
       const spans=sliceDocxSpans(formatted.spans,pieceOffset,pieceOffset+piece.length);pieceOffset+=piece.length;
@@ -183,7 +239,7 @@ export function previewDocx(data:Uint8Array):DocxPreview{
       if(spans.length>MAX_DOCX_SPANS_PER_BLOCK||totalSpans>MAX_DOCX_PREVIEW_SPANS)fail('DOCX_ARCHIVE_LIMIT');
       if(blocks.length>=MAX_SAFE_BLOCKS)fail('DOCX_ARCHIVE_LIMIT');
       blocks.push({kind:kind==='heading'&&pieces.length===1?'heading':'paragraph',
-        text:piece,style:style.slice(0,70),...(Object.keys(direct.layout).length?{layout:direct.layout}:{}),...(spans.length?{spans}:{}),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
+        text:piece,style:style.slice(0,70),...(list?{list}:{}),...(Object.keys(direct.layout).length?{layout:direct.layout}:{}),...(spans.length?{spans}:{}),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
     }
   }
   // No arbitrary "200 paragraphs / 100k chars" truncation: all supported body
