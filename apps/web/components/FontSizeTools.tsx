@@ -14,9 +14,9 @@ export default function FontSizeTools({editor}:{editor:Editor}){
  function apply(value:string){
   if(!editor.isEditable)return;
   try{const tr=fontSizeTransaction(editor.state,value===''?null:Number(value));if(tr.docChanged)editor.view.dispatch(tr);editor.view.focus();}
-  catch{notify({tone:'warning',title:fr?'Taille non appliquée':'Font size not applied',detail:fr?'Sélectionnez uniquement du texte dans un paragraphe, titre principal ou une cellule.':'Select only text within one root paragraph, heading or cell paragraph.',key:'font-size-invalid'});}
+  catch{notify({tone:'warning',title:fr?'Taille non appliquée':'Font size not applied',detail:fr?'Sélectionnez du texte dans un ou plusieurs paragraphes ou titres principaux, ou dans un paragraphe de cellule.':'Select text in one or more root paragraphs or headings, or one cell paragraph.',key:'font-size-invalid'});}
  }
- return <label className="ribbon-select-label ribbon-font-size" title={enabled?label:(fr?'Sélectionnez du texte dans un paragraphe, titre principal ou une cellule.':'Select text in one root paragraph, heading or cell paragraph.')}>
+ return <label className="ribbon-select-label ribbon-font-size" title={enabled?label:(fr?'Sélectionnez du texte dans des paragraphes ou titres principaux, ou un paragraphe de cellule.':'Select text in root paragraphs or headings, or one cell paragraph.')}>
   <AppIcon name="styles" size={18}/><span className="sr-only">{label}</span>
   <select aria-label={label} disabled={!enabled} value={selected?.mixed?'mixed':selected?.size??''} onChange={e=>apply(e.target.value)}>
    <option value="">{fr?'Style':'Style'}</option>
