@@ -1207,3 +1207,7 @@ paths:
 # ordinal: entier 1..1000000}, seulement pour paragraph sans layout.
 # Regroupement des items adjacents de même groupe/type et ordinal consécutif.
 # Budget des lots compté sur les blocs d'entrée. Invalide : 422 DOCX_BLOCKS_INVALID.
+
+# v0.65 (#261) — contrats des exports existants inchangés ; DOCX natif des listes,
+# préservation des sous-listes et des départs dans les trois formats de lecture.
+# Les erreurs de structures/profondeur non supportées sont des refus d'export.
