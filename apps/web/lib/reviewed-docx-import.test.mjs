@@ -64,3 +64,15 @@ test('reviewed layout coexists with title and inline marks and refuses invalid m
  assert.deepEqual(result.content.content[0].content[0].marks,[{type:'bold'}]);
  for(const layout of [null,[],{textAlign:'start'},{firstLineIndent:13},{lineSpacing:'2'},{lineSpacing:null},{style:'color:red'}])refuses({...make(),blocks:[{...block,layout}]},'DOCX_BLOCKS_INVALID');
 });
+
+test('simple lists group adjacent items and preserve marks and non-one starts',()=>{
+ const p=(text,group,ordinal,kind='decimal')=>({kind:'paragraph',text,list:{kind,group,ordinal}});
+ const blocks=[{...p('Premier',1,5),spans:[{from:0,to:7,marks:['bold']}]},p('Second',1,6),p('Other group',2,1),{kind:'paragraph',text:'Gap'},p('Continue',1,7),p('Bullet',3,1,'bullet')];
+ const result=prepareReviewedDocxImport({...make(),blocks});
+ const roots=result.content.content;
+ assert.deepEqual(roots.map(n=>n.type),['orderedList','orderedList','paragraph','orderedList','bulletList']);
+ assert.equal(roots[0].attrs.start,5);assert.equal(roots[0].content.length,2);
+ assert.deepEqual(roots[0].content[0].content[0].content[0].marks,[{type:'bold'}]);
+ assert.equal(roots[3].attrs.start,7);
+ for(const b of [{...p('Bad',1,0)},{...p('Bad',1,1),kind:'heading'},{...p('Bad',1,1),layout:{textAlign:'center'}},{...p('Bad',1,1),list:{kind:'decimal',group:1,ordinal:1,html:'<b>'}},{...p('Bad',1,1),list:null}])refuses({...make(),blocks:[b]},'DOCX_BLOCKS_INVALID');
+});
