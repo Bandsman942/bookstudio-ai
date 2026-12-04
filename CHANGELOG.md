@@ -5,6 +5,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 ## [Non publié]
 
 ## [0.62.0] — candidate privée, non déployée
+- #256 : mise en forme collective des paragraphes/titres principaux sélectionnés (alignement, retrait, interligne, reset), styles éditoriaux compatibles, taille et famille de police multi-blocs, valeurs mixtes, garde-fous et annulation atomique.
 - #254 : conservation après revue du gras, italique, soulignement simple et barré direct Word ; plages UTF-16 validées et bornées, aperçu, import simple/groupé, compatibilité texte seul. Pas de fidélité complète ni de nouvelle capacité binaire.
 
 ## [0.61.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #253, CI #407)
