@@ -1,0 +1,7 @@
+# Recette E2E — sélection multi-paragraphes v0.62 (#256)
+Candidate : pas de validation propriétaire déclarée.
+1. Sélectionner plusieurs paragraphes et titres principaux, dans les deux sens. Dans Accueil puis Mise en page, choisir justifié, centré, gauche, droite, retrait et interligne ; tous les blocs touchés sont modifiés, sans toucher les autres. La fin au début du paragraphe suivant exclut ce dernier.
+2. Vérifier le compteur et les valeurs mixtes, appliquer une valeur commune, réinitialiser ; chaque propriété indépendante et le texte sont préservés. Vérifier sélection et Ctrl/Cmd+Z (une commande = une transaction avec séparation d'historique).
+3. Choisir une famille et une taille de caractères sur une sélection partielle traversant plusieurs blocs principaux : seuls les caractères sélectionnés changent. Les cellules restent limitées à un paragraphe de cellule. Code, notes inline et structures incompatibles bloquent les commandes concernées.
+4. Tester les styles éditoriaux sur plusieurs paragraphes principaux (pas sur les titres). Vérifier texte, attributs, sauvegarde/recharge et exports DOCX/PDF, thèmes et mobile. Une sélection traversant un tableau, une liste ou une citation imbriquée ne doit pas modifier partiellement les blocs de mise en page.
+5. Tests automatisés : paragraph-layout-extension.test.mjs, scientific-mark-extensions.test.mjs, check-editor-ribbon.mjs et CI intégrale sur le nouveau SHA de PR #255. Recette visuelle propriétaire séparée. Aucune migration ni activation de service.

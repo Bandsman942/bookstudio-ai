@@ -435,3 +435,9 @@ Dans le Studio, cliquez sur Recherche dans le ruban ou l'onglet latéral Recherc
 
 ## Import Word — hiérarchie des titres (v0.61)
 Dans l'aperçu DOCX, les titres de style explicite Heading/Titre 1–3 portent leur niveau H1–H3. Après revue et import, ces niveaux sont conservés dans les chapitres, même par lots. Les titres H4–H9 ont un repli H2 avec avertissement ; styles personnalisés/hérités et titres très longs ne bénéficient pas d'une restitution exacte. Vérifiez le sommaire, la mise en forme et l'export contre le fichier original. Il s'agit toujours d'un import revu, non d'une fidélité certifiée.
+
+## Import Word — formatage direct (v0.62)
+L'aperçu et l'import revu préservent le gras, italique, soulignement simple et barré directement appliqués, y compris leurs combinaisons. Vérifiez les avertissements pour les styles hérités ou propriétés non prises en charge. L'import complet répartit les plages de formatage entre les lots ; il refuse les dépassements non compatibles sans effacer silencieusement les marques. Vérifiez le résultat dans le Studio et les exports contre la source originale.
+
+## Mise en forme collective (v0.62)
+Sélectionnez plusieurs paragraphes du chapitre, puis utilisez Accueil ou Mise en page : alignement, retrait, interligne et reset s'appliquent à tous les blocs principaux touchés. Le ruban affiche leur nombre et les valeurs mixtes. La police et sa taille s'appliquent seulement aux caractères sélectionnés. Ctrl/Cmd+Z annule la commande. Les sélections traversant des structures incompatibles sont refusées ; les tableaux conservent leurs outils dédiés.

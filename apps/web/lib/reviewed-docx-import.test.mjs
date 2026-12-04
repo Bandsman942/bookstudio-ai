@@ -39,3 +39,20 @@ test('reviewed heading levels persist as H1/H2/H3 and malformed metadata is reje
  for(const headingLevel of [0,4,9,1.5,'1',null,{},true])refuses({...make(),blocks:[{kind:'heading',text:'Titre',headingLevel}]},'DOCX_BLOCKS_INVALID');
  refuses({...make(),blocks:[{kind:'paragraph',text:'Texte',headingLevel:1}]},'DOCX_BLOCKS_INVALID');
 });
+
+test('reviewed direct formatting preserves exact Unicode text and permitted marks',()=>{
+ const text='A😀BC';
+ const result=prepareReviewedDocxImport({...make(),blocks:[{kind:'heading',headingLevel:1,text,spans:[{from:1,to:3,marks:['italic','bold']},{from:3,to:4,marks:['underline','strike']}]}]});
+ assert.equal(result.text,text);
+ assert.deepEqual(result.content.content[0].content,[
+  {type:'text',text:'A'},{type:'text',text:'😀',marks:[{type:'bold'},{type:'italic'}]},
+  {type:'text',text:'B',marks:[{type:'underline'},{type:'strike'}]},{type:'text',text:'C'}]);
+ for(const spans of [
+  [{from:1,to:2,marks:['bold']}],
+  [{from:0,to:1,marks:['link']}],
+  [{from:0,to:1,marks:['bold','bold']}],
+  [{from:0,to:3,marks:['bold']},{from:1,to:4,marks:['italic']}],
+  [{from:0,to:99,marks:['bold']}],null,
+  [{from:0,to:1,marks:['bold'],attrs:{href:'https://example.com'}}]
+ ])refuses({...make(),blocks:[{kind:'paragraph',text,spans}]},'DOCX_BLOCKS_INVALID');
+});

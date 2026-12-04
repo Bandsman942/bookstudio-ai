@@ -44,3 +44,13 @@ test('complete plan keeps heading level metadata across chapter and batch bounda
  const plan=planCompleteDocxImport({blocks:original,truncated:false},'sections');
  assert.ok(plan.batches.length>=2);assert.deepEqual(all(plan),original);
 });
+
+test('formatting budgets split the complete plan without dropping any ranges',()=>{
+ const text='ab'.repeat(128);
+ const spans=Array.from({length:128},(_,i)=>({from:i*2,to:i*2+1,marks:['bold']}));
+ const blocks=Array.from({length:32},()=>({...p(text),spans}));
+ const plan=planCompleteDocxImport({blocks,truncated:false},'one');
+ assert.ok(plan.batches.length>=3);
+ assert.deepEqual(all(plan),blocks);
+ for(const batch of plan.batches)assert.ok(batch.parts.flatMap(p=>p.blocks).reduce((n,b)=>n+b.spans.length,0)<=2000);
+});

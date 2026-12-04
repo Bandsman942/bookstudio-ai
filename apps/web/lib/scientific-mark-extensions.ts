@@ -1,4 +1,5 @@
 import {Extension,Mark} from '@tiptap/core';
+import {closeHistory} from '@tiptap/pm/history';
 import {Plugin,TextSelection,type EditorState} from '@tiptap/pm/state';
 import {assertValidDocument,SCIENTIFIC_MARKS,TEXT_COLORS,HIGHLIGHT_COLORS,isEditorialFontSize,isEditorialFontFamily,editorialFontLocation,type EditorialFontFamily} from '@bookstudio/domain';
 
@@ -30,12 +31,22 @@ function fontSizeMark(){
   renderHTML({HTMLAttributes}){return ['span',HTMLAttributes,0]},
  });
 }
-/** Single supported textblock selection: no stored marks, code or atomic note selection. */
+/** Compatible root textblocks, or one cell paragraph. No code or atomic notes. */
 export function selectedFontSize(state:EditorState):{allowed:boolean;size:number|null;mixed:boolean}{
  const sel=state.selection;
  const disabled={allowed:false,size:null,mixed:false};
- if(!(sel instanceof TextSelection)||sel.empty||!sel.$from.sameParent(sel.$to)||
-    !editorialFontLocation(Array.from({length:sel.$from.depth+1},(_,i)=>sel.$from.node(i).type.name)))return disabled;
+ if(!(sel instanceof TextSelection)||sel.empty)return disabled;
+ const path=($pos:typeof sel.$from)=>Array.from({length:$pos.depth+1},(_,i)=>$pos.node(i).type.name);
+ if(!editorialFontLocation(path(sel.$from))||!editorialFontLocation(path(sel.$to)))return disabled;
+ if(!sel.$from.sameParent(sel.$to)){
+   if(sel.$from.depth!==1||sel.$to.depth!==1)return disabled;
+   let blocked=false;
+   state.doc.nodesBetween(sel.from,sel.to,(node,_pos,parent)=>{
+     if(parent===state.doc){if(!['paragraph','heading'].includes(node.type.name))blocked=true;return false;}
+     return false;
+   });
+   if(blocked)return disabled;
+ }
  const sizes=new Set<number|null>();let invalid=false;
  state.doc.nodesBetween(sel.from,sel.to,node=>{
   if(node.isText){
@@ -50,7 +61,7 @@ export function selectedFontSize(state:EditorState):{allowed:boolean;size:number
 export function fontSizeTransaction(state:EditorState,pt:number|null){
  if(!selectedFontSize(state).allowed||(pt!==null&&!isEditorialFontSize(pt)))throw Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
  const mark=state.schema.marks.editorialFontSize;
- const tr=state.tr.removeMark(state.selection.from,state.selection.to,mark);
+ const tr=closeHistory(state.tr).removeMark(state.selection.from,state.selection.to,mark);
  if(pt!==null)tr.addMark(state.selection.from,state.selection.to,mark.create({pt}));
  assertValidDocument(tr.doc.toJSON());
  return tr;
@@ -77,7 +88,7 @@ export function selectedFontFamily(state:EditorState):{allowed:boolean;family:Ed
 export function fontFamilyTransaction(state:EditorState,family:EditorialFontFamily|null){
  if(!selectedFontFamily(state).allowed||(family!==null&&!isEditorialFontFamily(family)))throw Error('DOCUMENT_SCIENTIFIC_MARK_INVALID');
  const mark=state.schema.marks.editorialFontFamily;
- const tr=state.tr.removeMark(state.selection.from,state.selection.to,mark);
+ const tr=closeHistory(state.tr).removeMark(state.selection.from,state.selection.to,mark);
  if(family!==null)tr.addMark(state.selection.from,state.selection.to,mark.create({family}));
  assertValidDocument(tr.doc.toJSON());return tr;
 }

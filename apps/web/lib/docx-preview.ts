@@ -1,5 +1,6 @@
 'use client';
 import {unzipSync} from 'fflate';
+import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_SPANS_PER_BLOCK,MAX_DOCX_PREVIEW_SPANS,type DocxSpan} from './docx-inline-formatting.ts';
 import {wordHeadingLevel,isUnsupportedWordHeading,type ReviewedHeadingLevel} from './docx-heading-level.ts';
 
 const WORD_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -13,7 +14,7 @@ const MAX_SAFE_BLOCKS=40000;
 const MAX_PART_CHARS=9000;
 const MAX_RATIO=400;
 
-export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel};
+export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel;spans?:DocxSpan[]};
 export type DocxPreview={status:'PREVIEW_REVIEW_REQUIRED';blocks:PreviewBlock[];
   warnings:string[];truncated:boolean;verifiedFidelity:false;readyForPublication:false};
 export class DocxPreviewError extends Error{
@@ -95,9 +96,22 @@ function safeXml(bytes:Uint8Array){
 function getWordChildren(element:Element,tag:string){
   return Array.from(element.getElementsByTagNameNS(WORD_NS,tag));
 }
-function paragraphText(p:Element):string{
-  // Never silently cut source text. Long paragraphs are split into complete contiguous parts.
-  return getWordChildren(p,'t').map(n=>n.textContent||'').join('');
+function paragraphText(p:Element,warnings:Set<string>){
+  let offset=0;const pieces:string[]=[],spans:DocxSpan[]=[];
+  for(const t of getWordChildren(p,'t')){
+    const text=t.textContent||'';
+    let run=t.parentElement;
+    while(run&&run!==p&&!(run.namespaceURI===WORD_NS&&run.localName==='r'))run=run.parentElement;
+    const props=run&&run!==p?Array.from(run.children).find(el=>el.namespaceURI===WORD_NS&&el.localName==='rPr'):undefined;
+    if(props){
+      const direct=directDocxMarks(Array.from(props.children).filter(el=>el.namespaceURI===WORD_NS).map(el=>({name:el.localName,value:el.getAttributeNS(WORD_NS,'val')})));
+      if(direct.unsupported)warnings.add('INLINE_FORMAT_REVIEW');
+      appendDocxSpan(spans,offset,offset+text.length,direct.marks);
+      if(spans.length>MAX_DOCX_PREVIEW_SPANS)fail('DOCX_ARCHIVE_LIMIT');
+    }
+    pieces.push(text);offset+=text.length;
+  }
+  return {text:pieces.join(''),spans};
 }
 /** Keep all source characters, splitting only for safe individual chapter-block budgets. */
 export function paragraphPieces(text:string):string[]{
@@ -131,6 +145,7 @@ export function previewDocx(data:Uint8Array):DocxPreview{
   const body=getWordChildren(doc.documentElement,'body')[0];
   if(!body)fail('DOCX_NOT_WORD');
   const warnings=new Set<string>();
+  if(entries.some(e=>e.name==='word/styles.xml'))warnings.add('INHERITED_FORMAT_REVIEW');
   if(entries.some(e=>e.name.startsWith('word/media/')))warnings.add('IMAGES_PRESENT');
   if(entries.some(e=>e.name==='word/footnotes.xml'||e.name==='word/endnotes.xml'))
     warnings.add('NOTES_PRESENT');
@@ -144,10 +159,10 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     if(Array.from(rels.getElementsByTagName('*')).some(el=>
       el.getAttribute('TargetMode')?.toLowerCase()==='external'))warnings.add('EXTERNAL_LINKS_PRESENT');
   }
-  const blocks:PreviewBlock[]=[];
+  const blocks:PreviewBlock[]=[];let totalSpans=0;
   for(const child of Array.from(body.children)){
     if(child.namespaceURI!==WORD_NS||child.localName!=='p')continue;
-    const fullText=paragraphText(child);
+    const formatted=paragraphText(child,warnings),fullText=formatted.text;
     if(!fullText.trim())continue;
     const style=getWordChildren(child,'pStyle')[0]?.getAttributeNS(WORD_NS,'val')||'';
     const kind=/^(heading|titre)[\s_-]*[1-9]/i.test(style)?'heading':'paragraph';
@@ -155,10 +170,14 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     if(isUnsupportedWordHeading(style))warnings.add('HEADING_LEVEL_UNSUPPORTED');
     const pieces=paragraphPieces(fullText);
     if(pieces.length>1)warnings.add('LONG_PARAGRAPH_SEGMENTED');
+    let pieceOffset=0;
     for(const piece of pieces){
+      const spans=sliceDocxSpans(formatted.spans,pieceOffset,pieceOffset+piece.length);pieceOffset+=piece.length;
+      totalSpans+=spans.length;
+      if(spans.length>MAX_DOCX_SPANS_PER_BLOCK||totalSpans>MAX_DOCX_PREVIEW_SPANS)fail('DOCX_ARCHIVE_LIMIT');
       if(blocks.length>=MAX_SAFE_BLOCKS)fail('DOCX_ARCHIVE_LIMIT');
       blocks.push({kind:kind==='heading'&&pieces.length===1?'heading':'paragraph',
-        text:piece,style:style.slice(0,70),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
+        text:piece,style:style.slice(0,70),...(spans.length?{spans}:{}),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
     }
   }
   // No arbitrary "200 paragraphs / 100k chars" truncation: all supported body

@@ -1,11 +1,12 @@
 import {assertValidDocument,normalizeTitle,plainText} from '@bookstudio/domain';
+import {validateDocxSpans,docxTextRuns,MAX_DOCX_SPANS_PER_BATCH,type DocxSpan} from './docx-inline-formatting.ts';
 import {isReviewedHeadingLevel,type ReviewedHeadingLevel} from './docx-heading-level.ts';
 // Self-contained validation also runs in Node's strip-types unit runner.
 const STORED=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[a-z0-9][a-z0-9._-]{0,95}$/i;
 const isStoredName=(name:string)=>STORED.test(name)&&!name.includes('..');
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export type ReviewedBlock={kind:'heading'|'paragraph';text:string;headingLevel?:ReviewedHeadingLevel};
+export type ReviewedBlock={kind:'heading'|'paragraph';text:string;headingLevel?:ReviewedHeadingLevel;spans?:DocxSpan[]};
 export type ReviewedDocxImport={
   title:string;sourceName:string;operationId:string;
   content:{type:'doc';content:Array<Record<string,unknown>>};text:string;
@@ -31,7 +32,7 @@ export function prepareReviewedDocxImport(value:unknown):ReviewedDocxImport{
   try{title=normalizeTitle(x.title);}catch{return reject('TITLE_INVALID');}
   const blocks=x.blocks;
   if(!Array.isArray(blocks)||!blocks.length||blocks.length>200)reject('DOCX_BLOCKS_INVALID');
-  let chars=0;
+  let chars=0,spanCount=0;
   const nodes:Array<Record<string,unknown>>=[];
   for(const b of blocks as unknown[]){
     if(!b||typeof b!=='object'||Array.isArray(b))reject('DOCX_BLOCKS_INVALID');
@@ -44,10 +45,14 @@ export function prepareReviewedDocxImport(value:unknown):ReviewedDocxImport{
     const heading=item.kind==='heading';
     if(item.headingLevel!==undefined&&(!heading||!isReviewedHeadingLevel(item.headingLevel)))reject('DOCX_BLOCKS_INVALID');
     const level=isReviewedHeadingLevel(item.headingLevel)?item.headingLevel:2;
+    let spans:DocxSpan[];
+    try{spans=validateDocxSpans(rawText,item.spans);}catch{return reject('DOCX_BLOCKS_INVALID');}
+    spanCount+=spans.length;if(spanCount>MAX_DOCX_SPANS_PER_BATCH)reject('DOCX_TEXT_TOO_LARGE');
+    const runs=docxTextRuns(rawText,spans);
     nodes.push({
       type:heading?'heading':'paragraph',
       ...(heading?{attrs:{level}}:{}),
-      content:[{type:'text',text:rawText}]
+      content:runs.map(run=>({type:'text',text:run.text,...(run.marks.length?{marks:run.marks.map(type=>({type}))}:{})}))
     });
   }
   const content={type:'doc' as const,content:nodes};

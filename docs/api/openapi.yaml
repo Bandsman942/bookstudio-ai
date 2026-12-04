@@ -1189,3 +1189,10 @@ paths:
 # Sans headingLevel : H2 (compatibilité). Pour paragraph, ce champ doit être absent.
 # Toute valeur invalide retourne 422 DOCX_BLOCKS_INVALID. Les conditions de revue, ACL,
 # confirmation et source autorisée demeurent inchangées.
+
+# v0.62 (#254) — blocs revus POST /books/{bookId}/import/docx et /import/docx/bulk :
+# spans optionnel : [{from: entier UTF-16, to: entier UTF-16 exclusif, marks: tableau
+# unique non vide de bold, italic, underline, strike}]. Plages ordonnées, non
+# chevauchantes, bornées au texte, sans couper les paires UTF-16 ; aucun autre attribut.
+# Maximum 128 par bloc et 2 000 par import/lot. Métadonnées invalides : 422.
+# Contrats d'accès, revue, source et headingLevel inchangés.

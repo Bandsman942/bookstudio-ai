@@ -1,36 +1,65 @@
 import {Extension} from '@tiptap/core';
-import {Plugin,type EditorState,type Transaction} from '@tiptap/pm/state';
+import {closeHistory} from '@tiptap/pm/history';
+import {Plugin,TextSelection,type EditorState,type Transaction} from '@tiptap/pm/state';
 import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import type {Node as PMNode} from '@tiptap/pm/model';
 import {assertValidDocument,paragraphLayout,editorialParagraphStyle,isEditorialParagraphStyle,tableCaptionNumbers,tableCaptionPrefix,equationNumbers,equationSuffix,type EditorialParagraphStyle,type ParagraphLayout} from '@bookstudio/domain';
 
-export function selectedParagraphLayout(state:EditorState):{pos:number;layout:ParagraphLayout}|null{
- const {$from,$to}=state.selection;
- if($from.depth!==1||$to.depth!==1||$from.before(1)!==$to.before(1)||!['paragraph','heading'].includes($from.parent.type.name))return null;
- return {pos:$from.before(1),layout:paragraphLayout($from.parent.attrs)};
+type LayoutTarget={pos:number;node:PMNode};
+type LayoutSelection={pos:number;layout:ParagraphLayout;count:number;mixed:Record<keyof ParagraphLayout,boolean>};
+/** Paragraph attributes apply to every touched compatible root block, not
+ * merely the selected characters. Nested/structural selections are refused
+ * as a whole, so formatting never silently skips unsupported blocks. */
+function selectedLayoutTargets(state:EditorState):LayoutTarget[]|null{
+ const sel=state.selection;
+ if(!(sel instanceof TextSelection)||sel.$from.depth!==1||sel.$to.depth!==1)return null;
+ const targets:LayoutTarget[]=[];let invalid=false;
+ const first=sel.$from.before(1),last=sel.$to.before(1);
+ // Ending at the very start of the next paragraph excludes that paragraph.
+ const end=first!==last&&sel.$to.parentOffset===0?last:sel.to;
+ if(first===last){
+   const node=state.doc.nodeAt(first);
+   return node&&['paragraph','heading'].includes(node.type.name)?[{pos:first,node}]:null;
+ }
+ state.doc.nodesBetween(first,end,(node,pos,parent)=>{
+   if(parent!==state.doc)return false;
+   if(!['paragraph','heading'].includes(node.type.name))invalid=true;
+   else targets.push({pos,node});
+   return false;
+ });
+ return !invalid&&targets.length?targets:null;
+}
+export function selectedParagraphLayout(state:EditorState):LayoutSelection|null{
+ const targets=selectedLayoutTargets(state);if(!targets)return null;
+ const layouts=targets.map(t=>paragraphLayout(t.node.attrs));
+ const layout=layouts[0];
+ const mixed={textAlign:layouts.some(x=>x.textAlign!==layout.textAlign),firstLineIndent:layouts.some(x=>x.firstLineIndent!==layout.firstLineIndent),lineSpacing:layouts.some(x=>x.lineSpacing!==layout.lineSpacing)};
+ return {pos:targets[0].pos,layout,count:targets.length,mixed};
 }
 export function changeParagraphLayout(state:EditorState,patch:Partial<ParagraphLayout>):Transaction|null{
- const current=selectedParagraphLayout(state);
- if(!current)return null;
- const node=state.doc.nodeAt(current.pos);
- if(!node)return null;
- const layout=paragraphLayout({...current.layout,...patch});
- const tr=state.tr.setNodeMarkup(current.pos,undefined,{...node.attrs,...layout});
+ const targets=selectedLayoutTargets(state);if(!targets)return null;
+ const tr=closeHistory(state.tr);
+ for(const {pos,node} of targets){
+   const layout=paragraphLayout({...paragraphLayout(node.attrs),...patch});
+   if(Object.keys(layout).some(k=>node.attrs[k]!==layout[k as keyof ParagraphLayout]))tr.setNodeMarkup(pos,undefined,{...node.attrs,...layout});
+ }
+ if(tr.docChanged)tr.setSelection(TextSelection.create(tr.doc,state.selection.anchor,state.selection.head));
  assertValidDocument(tr.doc.toJSON());
  return tr;
 }
-export function selectedEditorialStyle(state:EditorState):{pos:number;style:EditorialParagraphStyle|null}|null{
- const selected=selectedParagraphLayout(state);
- if(!selected||state.selection.$from.parent.type.name!=='paragraph')return null;
- return {pos:selected.pos,style:editorialParagraphStyle(state.selection.$from.parent.attrs)};
+export function selectedEditorialStyle(state:EditorState):{pos:number;style:EditorialParagraphStyle|null;count:number;mixed:boolean}|null{
+ const targets=selectedLayoutTargets(state);
+ if(!targets||targets.some(t=>t.node.type.name!=='paragraph'))return null;
+ const style=editorialParagraphStyle(targets[0].node.attrs);
+ return {pos:targets[0].pos,style,count:targets.length,mixed:targets.some(t=>editorialParagraphStyle(t.node.attrs)!==style)};
 }
 export function changeEditorialStyle(state:EditorState,style:EditorialParagraphStyle|null):Transaction|null{
- const selected=selectedEditorialStyle(state);
- if(!selected)return null;
+ const targets=selectedLayoutTargets(state);
+ if(!targets||targets.some(t=>t.node.type.name!=='paragraph'))return null;
  if(style!==null&&!isEditorialParagraphStyle(style))throw Error('DOCUMENT_TYPOGRAPHY_INVALID');
- const node=state.doc.nodeAt(selected.pos);
- if(!node)return null;
- const tr=state.tr.setNodeMarkup(selected.pos,undefined,{...node.attrs,editorialStyle:style});
+ const tr=closeHistory(state.tr);
+ for(const {pos,node} of targets)if(node.attrs.editorialStyle!==style)tr.setNodeMarkup(pos,undefined,{...node.attrs,editorialStyle:style});
+ if(tr.docChanged)tr.setSelection(TextSelection.create(tr.doc,state.selection.anchor,state.selection.head));
  assertValidDocument(tr.doc.toJSON());return tr;
 }
 function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):ParagraphLayout[K]{

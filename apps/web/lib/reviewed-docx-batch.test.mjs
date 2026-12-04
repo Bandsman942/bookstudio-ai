@@ -39,3 +39,11 @@ test('batch retains each explicitly reviewed heading level',()=>{
  assert.deepEqual(prepared.chapters.map(x=>x.content.content[0].attrs.level),[1,3]);
  input.chapters[1].blocks[0].headingLevel=4;refuses(input,'DOCX_BLOCKS_INVALID');
 });
+
+test('batch validates combined formatting limits and retains marks',()=>{
+ const input=make();input.chapters[0].blocks[0].spans=[{from:0,to:2,marks:['bold']}];
+ assert.deepEqual(prepareReviewedDocxBatch(input).chapters[0].content.content[0].content[0].marks,[{type:'bold'}]);
+ const block={kind:'paragraph',text:'ab'.repeat(128),spans:Array.from({length:128},(_,i)=>({from:i*2,to:i*2+1,marks:['italic']}))};
+ input.chapters[0].blocks=Array.from({length:8},()=>block);input.chapters[1].blocks=Array.from({length:8},()=>block);
+ refuses(input,'DOCX_BATCH_TOO_LARGE');
+});

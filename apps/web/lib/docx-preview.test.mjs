@@ -65,3 +65,13 @@ test('only explicit built-in heading levels H1–H3 are carried through the prev
  for(const style of ['Heading4','Titre9','MyHeading1','Heading10','Heading1Custom','Normal',''])assert.equal(wordHeadingLevel(style),null);
  assert.equal(isUnsupportedWordHeading('Titre 4'),true);assert.equal(isUnsupportedWordHeading('Heading9'),true);assert.equal(isUnsupportedWordHeading('Heading1'),false);
 });
+
+test('direct Word marks and UTF-16 span slicing are conservative',async()=>{
+ const {directDocxMarks,appendDocxSpan,sliceDocxSpans,docxTextRuns}=await import('./docx-inline-formatting.ts');
+ assert.deepEqual(directDocxMarks([{name:'b',value:null},{name:'i',value:'0'},{name:'u',value:'single'},{name:'strike',value:'true'},{name:'color',value:'FF0000'}]),{marks:['bold','underline','strike'],unsupported:true});
+ assert.deepEqual(directDocxMarks([{name:'u',value:'double'},{name:'b',value:'off'}]),{marks:[],unsupported:true});
+ const text='a'.repeat(8999)+'😀'+'z'.repeat(10),spans=[];
+ appendDocxSpan(spans,0,8999,['bold']);appendDocxSpan(spans,8999,text.length,['italic']);
+ let cursor=0;const joined=paragraphPieces(text).flatMap(part=>{const marks=sliceDocxSpans(spans,cursor,cursor+part.length);cursor+=part.length;return docxTextRuns(part,marks);});
+ assert.equal(joined.map(r=>r.text).join(''),text);assert.ok(joined.some(r=>r.text.startsWith('😀')&&r.marks.includes('italic')));
+});
