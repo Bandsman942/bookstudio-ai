@@ -191,6 +191,13 @@ const bulkBadHeading=await request(bulkPath,{method:'POST',cookie:author,
  body:{...batch,chapters:[batch.chapters[0],{title:'Niveau invalide',blocks:[{kind:'paragraph',text:'Texte',headingLevel:1}]}]}});
 assert.equal(bulkBadHeading.status,422,'reviewed batch rejects paragraph with heading metadata');
 
+const docxBadSpan=await request(docxImportPath,{method:'POST',cookie:author,
+ body:{...exampleDocx,blocks:[{kind:'paragraph',text:'Texte',spans:[{from:0,to:2,marks:['link']}]}]}});
+assert.equal(docxBadSpan.status,422,'reviewed import refuses unsafe marks');
+const bulkBadSpan=await request(bulkPath,{method:'POST',cookie:author,
+ body:{...batch,chapters:[batch.chapters[0],{title:'Texte invalide',blocks:[{kind:'paragraph',text:'A😀B',spans:[{from:1,to:2,marks:['bold']}]}]}]}});
+assert.equal(bulkBadSpan.status,422,'reviewed batch refuses split surrogate spans');
+
 // Reversible deletion must retain chapter contents, block outsiders and preserve numbering.
 // More lifecycle checks run after the secondary book has been restored.
 // Safe archive/restore lifecycle: no deletion of source, revisions or snapshots.
