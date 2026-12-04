@@ -42,3 +42,6 @@ Le propriétaire demande un Studio Word-like intégrant toutes les commandes éd
 
 ### v0.60 — recherche Word-like (#250)
 Le lot de recherche demandé par le propriétaire ajoute les occurrences et la navigation Studio dans les révisions sauvegardées. Production v0.59 Vercel READY, contrôles health/version non confirmés ; v0.60 candidate non fusionnée. Import fidèle et sécurité des médias restent prioritaires, aucune activation IA ni hausse chiffrée automatique.
+
+### v0.61 — import Word : hiérarchie des titres (#252)
+La v0.60 est READY (PR #251, CI #405, E2E BON), voir journal. Le lot P0 conserve les titres explicitement reconnus H1–H3 à l'import revu ; aucune certification générale de fidélité. Pas de recalcul d'avancement global.
