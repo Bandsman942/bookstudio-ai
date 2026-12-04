@@ -122,7 +122,7 @@ function parseNumbering(doc:Document){
    definitions.set(id,simpleWordList({
      format:directValue(level,'numFmt'),pattern:directValue(level,'lvlText'),start:directValue(level,'start'),
      overridden:directChildren(node,'lvlOverride').length>0,
-     linked:['numStyleLink','styleLink'].some(tag=>directChildren(abstract,tag).length>0)||directChildren(level,'pStyle').length>0
+     linked:['numStyleLink','styleLink'].some(tag=>directChildren(abstract,tag).length>0)||['pStyle','lvlPicBulletId','isLgl'].some(tag=>directChildren(level,tag).length>0)
    }));
  }
  return definitions;
@@ -191,6 +191,15 @@ export function previewDocx(data:Uint8Array):DocxPreview{
       el.getAttribute('TargetMode')?.toLowerCase()==='external'))warnings.add('EXTERNAL_LINKS_PRESENT');
   }
   const numbering=files['word/numbering.xml']?parseNumbering(safeXml(files['word/numbering.xml'])):new Map<number,ReturnType<typeof simpleWordList>>();
+  // A skipped table or container may consume a numbering instance. Do not
+  // invent continuation numbers for that instance in the supported body.
+  for(const p of getWordChildren(body,'p')){
+    if(p.parentElement===body)continue;
+    for(const prop of directChildren(p,'pPr'))for(const num of directChildren(prop,'numPr')){
+      const id=wordListInteger(directValue(num,'numId'));
+      if(id!==null&&numbering.has(id)){numbering.set(id,null);warnings.add('LIST_STRUCTURE_REVIEW');}
+    }
+  }
   const counts=new Map<number,number>();
   const blocks:PreviewBlock[]=[];let totalSpans=0;
   for(const child of Array.from(body.children)){
