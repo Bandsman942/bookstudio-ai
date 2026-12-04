@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getSchema} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import {history,undo} from '@tiptap/pm/history';
 import {EditorState,TextSelection} from '@tiptap/pm/state';
 import {editorialTableExtensions} from './editorial-table-extension.ts';
 import {assertValidDocument} from '@bookstudio/domain';
@@ -21,10 +22,11 @@ test('layout command changes only selected top-level block and preserves content
  state=state.apply(changeParagraphLayout(state,{textAlign:null,firstLineIndent:null,lineSpacing:null}));
  assert.equal(state.doc.firstChild.attrs.textAlign,null);
 });
-test('nested or multi-block selections do not accept paragraph commands',()=>{
+test('multiple root blocks are supported, nested selections remain refused',()=>{
  let state=EditorState.create({schema,doc:schema.nodeFromJSON(original)});
  state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,2,9)));
- assert.equal(changeParagraphLayout(state,{textAlign:'right'}),null);
+ const tr=changeParagraphLayout(state,{textAlign:'right'});assert.ok(tr);state=state.apply(tr);
+ assert.equal(state.doc.firstChild.attrs.textAlign,'right');assert.equal(state.doc.lastChild.attrs.textAlign,'right');
  const nested=schema.nodeFromJSON({type:'doc',content:[{type:'blockquote',content:[original.content[0]]}]});
  state=EditorState.create({schema,doc:nested,selection:TextSelection.create(nested,3)});
  assert.equal(changeParagraphLayout(state,{textAlign:'right'}),null);
@@ -73,4 +75,31 @@ test('text equation role and derived suffix preserve marks and renumber on delet
  const pos=doc.firstChild.nodeSize+2;state=state.apply(state.tr.setSelection(TextSelection.create(doc,pos)));
  state=state.apply(changeEditorialStyle(state,null));doc=state.doc;
  assert.deepEqual(attrs(),[]);assert.equal(doc.child(1).firstChild.marks[0].type.name,'bold');
+});
+
+test('mixed block layouts update atomically, preserve unrelated attributes, selection and undo',()=>{
+ const p=(text,attrs={})=>({type:'paragraph',attrs,content:[{type:'text',text}]});
+ const doc=schema.nodeFromJSON({type:'doc',content:[p('Alpha',{textAlign:'left',firstLineIndent:12}),p('Beta',{textAlign:'center',lineSpacing:2}),p('Gamma')]});
+ const start=2,end=doc.firstChild.nodeSize+3;
+ let state=EditorState.create({schema,doc,selection:TextSelection.create(doc,end,start),plugins:[history()]});
+ const selected=selectedParagraphLayout(state);
+ assert.equal(selected.count,2);assert.equal(selected.mixed.textAlign,true);
+ const tr=changeParagraphLayout(state,{textAlign:'justify'});state=state.apply(tr);
+ assert.equal(state.doc.child(0).attrs.textAlign,'justify');assert.equal(state.doc.child(1).attrs.textAlign,'justify');
+ assert.equal(state.doc.child(0).attrs.firstLineIndent,12);assert.equal(state.doc.child(1).attrs.lineSpacing,2);
+ assert.equal(state.doc.child(2).attrs.textAlign,null);
+ assert.equal(state.selection.anchor,end);assert.equal(state.selection.head,start);
+ assertValidDocument(state.doc.toJSON());
+ assert.equal(undo(state,tr=>{state=state.apply(tr);}),true);assert.deepEqual(state.doc.toJSON(),doc.toJSON());
+ state=state.apply(state.tr.setSelection(TextSelection.create(state.doc,2,doc.firstChild.nodeSize+1)));
+ assert.equal(selectedParagraphLayout(state).count,1);
+});
+test('mixed root structural selection fails closed and editorial roles do not alter headings',()=>{
+ const p={type:'paragraph',content:[{type:'text',text:'Alpha'}]};
+ const doc=schema.nodeFromJSON({type:'doc',content:[p,{type:'blockquote',content:[p]},p]});
+ const state=EditorState.create({schema,doc,selection:TextSelection.create(doc,2,doc.content.size-2)});
+ assert.equal(changeParagraphLayout(state,{textAlign:'center'}),null);
+ const mixed=schema.nodeFromJSON(original);
+ const s=EditorState.create({schema,doc:mixed,selection:TextSelection.create(mixed,2,9)});
+ assert.equal(changeEditorialStyle(s,'abstract'),null);
 });
