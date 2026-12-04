@@ -1,6 +1,6 @@
 {
   "name": "@bookstudio/web",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "private": true,
   "scripts": {
     "dev": "node ../../tools/prepare-pdf-fonts.mjs && next dev",
