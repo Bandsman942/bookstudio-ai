@@ -447,3 +447,6 @@ L'aperçu et l'import revu préservent les quatre alignements, les retraits de p
 
 ## Import Word — listes simples (v0.64)
 L'aperçu présente les puces et les numéros décimaux simples directement reconnus. Les items deviennent des listes éditables ; la numérotation initiale et les continuations sont conservées lors du découpage. Vérifiez les avertissements pour niveaux imbriqués, styles hérités et cas complexes. Les symboles de puce sont normalisés. Les exports DOCX gardent des préfixes textuels et non des listes Word natives ; comparez toujours au fichier source.
+
+## Export Word — listes natives (v0.65)
+Les listes du Studio sont exportées sous forme de listes Word natives, avec numérotation indépendante, départ et niveaux. Les sous-listes existantes et paragraphes de continuation sont restitués dans les exports de lecture. Ouvrez le DOCX dans Word et contrôlez la renumérotation et les retraits. L'import des sous-listes complexes reste hors périmètre.
