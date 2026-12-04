@@ -2,9 +2,11 @@
 import {useEffect,useRef,useState} from 'react';
 import AppIcon from './AppIcon';
 import DocxCompleteImportPanel from './DocxCompleteImportPanel';
+import DocxReviewReportPanel from './DocxReviewReportPanel';
+import type {DocxReviewReport} from '@/lib/docx-review-report';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
-import {previewDocx,type DocxPreview,DocxPreviewError} from '@/lib/docx-preview';
+import {reviewDocx,type DocxPreview,DocxPreviewError} from '@/lib/docx-preview';
 import {reviewedInline,type TextBlock,type StructuredBlock} from '@/lib/docx-reviewed-structure';
 import {scientificStyle,EDITORIAL_FONT_FAMILIES} from '@bookstudio/domain';
 
@@ -143,6 +145,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
  const {notify}=useToast();
  const [stage,setStage]=useState<'reading'|'analysing'>('reading');
  const [preview,setPreview]=useState<DocxPreview|null>(null),[error,setError]=useState('');
+ const [report,setReport]=useState<DocxReviewReport|null>(null);
  const [page,setPage]=useState(0),[importBusy,setImportBusy]=useState(false);
  const closeRef=useRef<HTMLButtonElement>(null),articleRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{closeRef.current?.focus();},[]);
@@ -154,6 +157,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
  useEffect(()=>{
    const controller=new AbortController();
    async function inspect(){
+     setPreview(null);setReport(null);setError('');setStage('reading');
      try{
        const signed=await fetch('/api/v1/books/'+bookId+'/files',{
          method:'POST',headers:{'Content-Type':'application/json'},
@@ -178,8 +182,8 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
        setStage('analysing');
        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
        if(controller.signal.aborted)return;
-       const report=previewDocx(bytes);
-       if(!controller.signal.aborted){setPreview(report);setPage(0);}
+       const result=await reviewDocx(bytes);
+       if(!controller.signal.aborted){setPreview(result.preview);setReport(result.report);setPage(0);}
      }catch(e){
        if(controller.signal.aborted)return;
        const msg=e instanceof DocxPreviewError?
@@ -228,11 +232,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
          <button className="text-button" type="button" disabled={page===pages-1}
            onClick={()=>jump(page+1)}>{t.next}</button>
        </div>}
-       <div className="docx-review-warnings">
-         <h3><AppIcon name="shield"/>{t.warnings}</h3>
-         {!preview.warnings.length?<p>{t.noWarnings}</p>:
-           <ul>{preview.warnings.map(w=><li key={w}>{t[w as Warning]??w}</li>)}</ul>}
-       </div>
+       {report&&<DocxReviewReportPanel report={report} locale={locale} warningLabel={code=>t[code as Warning]??code}/>}
        {editable&&preview.blocks.length>0&&
          <DocxCompleteImportPanel bookId={bookId} name={name} preview={preview}
            onBusyChange={setImportBusy}/>}

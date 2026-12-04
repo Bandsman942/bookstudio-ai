@@ -4,7 +4,8 @@ Application autonome de rédaction, de révision et d'édition intelligente de l
 
 ## Version et état réel
 
-- **v0.67.0-alpha candidate, non fusionnée et non déployée** : typographie Word représentable à l’import, directe et héritée. [Fiche](docs/releases/v0.67.0.md) · [Recette](docs/qa/E2E-DOCX-TYPOGRAPHY-0.67.0.md).
+- **v0.68.0-alpha candidate, non fusionnée et non déployée** : rapport local de revue DOCX, inventaire, diagnostics localisés bornés et export JSON privé avec empreinte source. [Fiche](docs/releases/v0.68.0.md) · [Recette](docs/qa/E2E-DOCX-REPORT-0.68.0.md).
+- **v0.67.0-alpha livrée le 4 décembre 2026 (PR #266, CI #430/#431 SUCCESS, READY et sondes 200)** ([journal](docs/deployments/2026-12-04-v0.67.0-alpha.md)) : typographie Word représentable à l’import, directe et héritée. [Fiche](docs/releases/v0.67.0.md) · [Recette](docs/qa/E2E-DOCX-TYPOGRAPHY-0.67.0.md).
 - **v0.66.0-alpha livrée (READY, health/version 200) le 4 décembre 2026** : cinq lots de fidélité DOCX intégrés et correctifs ciblés. [Journal](docs/deployments/2026-12-04-v0.66.0-alpha.md).
 - **v0.65.0-alpha livrée (READY, health/version 200) le 4 décembre 2026** : export natif des listes et sous-listes. [Journal](docs/deployments/2026-12-04-v0.65.0-alpha.md). [Fiche](docs/releases/v0.65.0.md) · [Recette](docs/qa/E2E-NATIVE-LISTS-0.65.0.md).
 - **v0.64.0-alpha livrée (Vercel READY) le 4 décembre 2026** ([journal](docs/deployments/2026-12-04-v0.64.0-alpha.md)) : listes Word simples. [Fiche](docs/releases/v0.64.0.md) · [Recette](docs/qa/E2E-DOCX-LISTS-0.64.0.md).

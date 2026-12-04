@@ -15,3 +15,5 @@ Ce dossier est l'historique des déploiements **réels**, distinct du `CHANGELOG
 **Troisième déploiement READY :** `2026-11-03T13-44-30Z_v0.4.0.md` ; renommage, archivage et restauration réversibles. CI et recette propriétaire validées ; snapshot Neon avant publication. Production privée toujours protégée.
 
 **Quatrième déploiement READY :** `2026-11-03T15-49-26Z_v0.6.0.md` ; mode réseau faible, réduction des requêtes, région Vercel `pdx1` confirmée et snapshot préalable.
+
+Dernière publication privée vérifiée : [v0.67.0-alpha, 4 décembre 2026](2026-12-04-v0.67.0-alpha.md), PR #266, main c86535b8, CI #430/#431 SUCCESS, Vercel READY, health/version 200. Le rapport v0.68 est une candidate distincte non publiée.

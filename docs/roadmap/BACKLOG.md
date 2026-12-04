@@ -341,3 +341,8 @@ Complément autorisé #263 : correctifs Next.js 16.4.6 et fflate 0.8.3 (copie tr
 PR #264 fusionnée après E2E BON et snapshot préalable, CI #428/#429 SUCCESS, Vercel READY main 8284cba8, sondes 200 et journal réel. #263 terminé dans son sous-ensemble documenté ; parents #7 #8 #10 #6 #73 #74 restent partiels et ouverts.
 
 Nouvelle livraison v0.67 explicitement autorisée après v0.66 : #265 conserve la typographie Word représentable, directe et héritée, sans élargir le modèle des listes. Une PR et CI complète, nouvelle validation BON avant publication. Ce chantier ne réintroduit pas les anciennes versions intermédiaires v0.67–v0.70 supprimées du lot intégré. PDF/OCR, binaires/antivirus, illustrations, formats complexes et corpus réel restent P0 ; pas de pourcentage recalculé.
+
+## v0.67 publiée ; v0.68 rapport de revue DOCX (#267)
+PR #266 fusionnée après BON propriétaire : main c86535b8, CI #430/#431 SUCCESS, snapshot snap-icy-base-bfmljuep, Vercel READY et sondes 200 ; voir journal du 4 décembre. #265 terminé ; parents #7 #8 #10 #6 #73 #74 restent partiels et ouverts.
+
+CDC §5.3, P0 #7 #10 : rapport local des éléments extraits et avertissements, repères XML bornés, empreinte source et JSON privé, FR/EN. Première tranche du ImportReport : pas de stockage serveur, décompte des pages/chapitres source, réconciliation ou certification de fidélité. Candidate v0.68 soumise à CI finale et BON propre. PDF entrant/OCR, binaires/antivirus, illustrations et corpus réel restent P0. Aucun taux recalculé.
