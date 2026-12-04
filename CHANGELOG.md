@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.61.0] — candidate privée, non déployée
+## [0.62.0] — candidate privée, non déployée
+- #254 : conservation après revue du gras, italique, soulignement simple et barré direct Word ; plages UTF-16 validées et bornées, aperçu, import simple/groupé, compatibilité texte seul. Pas de fidélité complète ni de nouvelle capacité binaire.
+
+## [0.61.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #253, CI #407)
 - #252 : conservation des niveaux de titres Word H1–H3 reconnus dans l'aperçu et les imports revus simples/groupés ; contrôle strict, compatibilité H2 sans niveau, avertissement H4–H9. Pas de nouvelle capacité binaire ni de certification de fidélité générale.
 
 ## [0.60.0] — alpha privée livrée (Vercel READY), 3 décembre 2026 (PR #251, CI #405)
