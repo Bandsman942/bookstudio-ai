@@ -31,3 +31,11 @@ test('rejects invalid and oversized blocks',()=>{
  refuses({...make(),blocks:[{kind:'paragraph',text:'a'.repeat(10001)}]},'DOCX_BLOCKS_INVALID');
  refuses({...make(),blocks:[{kind:'raw_html',text:'<iframe>'}]},'DOCX_BLOCKS_INVALID');
 });
+
+test('reviewed heading levels persist as H1/H2/H3 and malformed metadata is rejected',()=>{
+ const blocks=[1,2,3].map(headingLevel=>({kind:'heading',text:'Titre '+headingLevel,headingLevel}));
+ const prepared=prepareReviewedDocxImport({...make(),blocks});
+ assert.deepEqual(prepared.content.content.map(x=>x.attrs.level),[1,2,3]);
+ for(const headingLevel of [0,4,9,1.5,'1',null,{},true])refuses({...make(),blocks:[{kind:'heading',text:'Titre',headingLevel}]},'DOCX_BLOCKS_INVALID');
+ refuses({...make(),blocks:[{kind:'paragraph',text:'Texte',headingLevel:1}]},'DOCX_BLOCKS_INVALID');
+});
