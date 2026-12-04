@@ -1,5 +1,6 @@
+import type {DocxSpan} from './docx-inline-formatting.ts';
 /** Pure, conservative proposal of multiple chapters from a human-readable DOCX preview. */
-export type SplitBlock={kind:'heading'|'paragraph';text:string;style?:string;headingLevel?:1|2|3};
+export type SplitBlock={kind:'heading'|'paragraph';text:string;style?:string;headingLevel?:1|2|3;spans?:DocxSpan[]};
 export type ProposedChapter={title:string;blocks:SplitBlock[]};
 export type SplitResult={chapters:ProposedChapter[];reason:'ok'|'truncated'|'too_many'|'no_headings'|'invalid';fallbackToHeadings:boolean};
 const TITLE_ONE=/^(heading|titre)[\s_-]*1$/i;
