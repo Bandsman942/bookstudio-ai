@@ -251,3 +251,6 @@ Aucune nouvelle migration, variable ni dépendance. Surveiller latence, mémoire
 
 ## Candidate v0.61 — titres DOCX revus (#252)
 Aucune nouvelle migration, dépendance ou variable. Surveiller les 422 DOCX_BLOCKS_INVALID ; ne jamais journaliser le contenu revu. ClamAV et IA OFF, procédure de publication ciblée main et snapshot préalable inchangée. Vérifier READY et les sondes après fusion autorisée.
+
+## Candidate v0.62 — formatage direct DOCX (#254)
+Aucune migration, dépendance ou variable. Surveiller les erreurs de limites et de validation sans journaliser le texte. Déploiement main-only avec snapshot préalable et autorisation propriétaire, ClamAV/IA OFF. Vérifier READY et sondes après fusion.
