@@ -75,3 +75,11 @@ test('direct Word marks and UTF-16 span slicing are conservative',async()=>{
  let cursor=0;const joined=paragraphPieces(text).flatMap(part=>{const marks=sliceDocxSpans(spans,cursor,cursor+part.length);cursor+=part.length;return docxTextRuns(part,marks);});
  assert.equal(joined.map(r=>r.text).join(''),text);assert.ok(joined.some(r=>r.text.startsWith('😀')&&r.marks.includes('italic')));
 });
+
+test('Word direct paragraph layout maps only exact supported values',async()=>{
+ const {directWordLayout}=await import('./docx-paragraph-layout.ts');
+ assert.deepEqual(directWordLayout([{name:'jc',attrs:{val:'both'}},{name:'ind',attrs:{firstLine:'480'}},{name:'spacing',attrs:{line:'360',lineRule:'auto'}}]),{layout:{textAlign:'justify',firstLineIndent:24,lineSpacing:1.5},unsupported:false});
+ assert.deepEqual(directWordLayout([{name:'jc',attrs:{val:'start'}},{name:'ind',attrs:{firstLine:'241'}},{name:'spacing',attrs:{line:'240',lineRule:'exact'}}]),{layout:{},unsupported:true});
+ assert.deepEqual(directWordLayout([{name:'jc',attrs:{val:'left'}},{name:'bidi',attrs:{val:'1'}}]),{layout:{},unsupported:true});
+ assert.deepEqual(directWordLayout([{name:'ind',attrs:{firstLine:'0',left:'240'}},{name:'spacing',attrs:{line:'480',before:'120'}}]),{layout:{firstLineIndent:0,lineSpacing:2},unsupported:true});
+});
