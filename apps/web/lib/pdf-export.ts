@@ -1,3 +1,4 @@
+import {isList,MAX_NATIVE_LIST_DEPTH} from './native-list-numbering.ts';
 import {orderedListStart} from './docx-list-format.ts';
 import PDFDocument from 'pdfkit';
 import {assertValidDocument,safeExternalHref,planTableGrid,tableColumnWidths,effectiveParagraphLayout,editorialParagraphStyle,numberTableCaptions,numberEquations,tableInventory,EDITORIAL_PARAGRAPH_STYLES,scientificStyle,numberEditorialNotes} from '@bookstudio/domain';
@@ -222,6 +223,18 @@ function writeTable(doc:PDFKit.PDFDocument,node:Node,cache:Map<string,string>) {
   doc.y+=10;
 }
 
+function writeList(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,string>,depth=0){
+ if(depth>MAX_NATIVE_LIST_DEPTH)throw Error('EXPORT_LIST_DEPTH_UNSUPPORTED');
+ for(const [i,item] of (node.content??[]).entries()){
+  if(item.type!=='listItem'||item.content?.[0]?.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
+  const mark=node.type==='orderedList'?(orderedListStart(node.attrs?.start)+i)+'. ':'• ';
+  for(const [index,child] of item.content.entries()){
+   if(isList(child)){writeList(doc,child,fontCache,depth+1);continue;}
+   if(child.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
+   richLine(doc,child,{font:'regular',size:11.5,color:'#20252D',gap:5,indent:14+depth*18+(index===0?0:14),prefix:index===0?mark:undefined},fontCache);
+  }
+ }
+}
 function writeBlocks(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,string>) {
   if(node.type==='pageBreak'){doc.addPage();return;}
   if(node.type==='table'){writeTable(doc,node,fontCache);return;}
@@ -238,10 +251,7 @@ function writeBlocks(doc:PDFKit.PDFDocument,node:Node,fontCache:Map<string,strin
   } else if(node.type==='codeBlock'){
     richLine(doc,node,{font:'regular',size:9,color:'#253D4C',gap:12},fontCache);
   } else if(node.type==='bulletList'||node.type==='orderedList') {
-    for(const [i,child] of (node.content??[]).entries()){
-      const mark=node.type==='orderedList'?(orderedListStart(node.attrs?.start)+i)+'. ':'• ';
-      richLine(doc,child,{font:'regular',size:11.5,color:'#20252D',gap:5,indent:14,prefix:mark},fontCache);
-    }
+    writeList(doc,node,fontCache);
     doc.moveDown(.4);
   } else if(node.type==='horizontalRule') {
     const y=doc.y+6;

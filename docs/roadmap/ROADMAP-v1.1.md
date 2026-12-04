@@ -56,3 +56,6 @@ La v0.62 est READY (PR #255, CI #419, E2E BON), voir journal. P0 : alignement, r
 
 ### v0.64 — import Word : listes simples (#259)
 La v0.63 est READY (PR #258, CI #421, E2E BON), voir journal. P0 : listes directes de niveau 0 à puces/décimales, continuité et limites documentées. Les cas complexes et le DOCX natif des listes restent à traiter. Aucun recalcul global ni attestation générale de fidélité.
+
+### v0.65 — export natif des listes (#261)
+La v0.64 est READY (PR #260, CI #423, E2E BON), voir journal. P0 : export natif et hiérarchique ; l'import imbriqué reste distinct pour garantir la continuité au découpage. Aucun recalcul global ni certification visuelle Word.

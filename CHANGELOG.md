@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.64.0] — candidate privée, non déployée
+## [0.65.0] — candidate privée, non déployée
+- #261 : export DOCX natif des listes, numérotation indépendante et sous-listes du Studio ; restitution hiérarchique PDF/Markdown. Import des sous-listes non inclus.
+
+## [0.64.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #260, CI #423)
 - #259 : listes Word simples à puces et décimales de niveau 0, aperçu, import éditable, continuation et départ conservés, export de lecture avec numéros corrects, validation et budgets. Limites signalées ; DOCX exporté à préfixes textuels.
 
 ## [0.63.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #258, CI #421)

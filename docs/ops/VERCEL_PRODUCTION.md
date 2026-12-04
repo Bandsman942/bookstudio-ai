@@ -260,3 +260,6 @@ Aucune migration, dépendance ou variable. Contrôler erreurs de validation sans
 
 ## Candidate v0.64 — listes DOCX (#259)
 Aucune migration, dépendance ou variable. Vérifier les erreurs de limites/validation sans journaliser le contenu des ouvrages ; numbering.xml 2 Mio. ClamAV/IA OFF. Snapshot préalable, fusion main-only après E2E BON, Vercel READY et sondes.
+
+## Candidate v0.65 — exports natifs (#261)
+Aucune migration, dépendance ou variable. Surveiller les échecs EXPORT_LIST_STRUCTURE_UNSUPPORTED et EXPORT_LIST_DEPTH_UNSUPPORTED sans journaliser le manuscrit. IA/ClamAV OFF. Snapshot, fusion main-only après E2E BON, READY et sondes.

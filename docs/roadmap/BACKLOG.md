@@ -326,3 +326,6 @@ PR #255, CI #419, E2E BON, snapshot préalable, Vercel READY pour main 74d0e3fe 
 
 ## v0.63 READY, v0.64 candidate (#259)
 PR #258, CI #421, E2E BON, snapshot préalable, Vercel READY pour main f2cae07a (sondes non confirmées). P0 : listes Word simples éditables, continuité des départs ; export DOCX à préfixes textuels. Listes imbriquées, styles hérités, tableaux, notes, figures, OCR et corpus de fidélité restent ouverts.
+
+## v0.64 READY, v0.65 candidate (#261)
+PR #260, CI #423, E2E BON, snapshot préalable, Vercel READY pour main 1ca78261 (sondes non confirmées). P0 : export natif des listes et restitution des sous-listes du Studio. Import des listes imbriquées, styles hérités, tableaux, notes et corpus de fidélité restent ouverts.
