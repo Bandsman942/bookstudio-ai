@@ -1,6 +1,6 @@
 {
   "name": "bookstudio-ai",
-  "version": "0.65.0",
+  "version": "0.66.0",
   "private": true,
   "description": "BookStudio AI by DTSC — independent editorial workspace",
   "packageManager": "pnpm@10.20.0",
@@ -11,7 +11,7 @@
     "dev": "pnpm --filter @bookstudio/web dev",
     "build": "pnpm --filter @bookstudio/web build",
     "typecheck": "pnpm --filter @bookstudio/web typecheck",
-    "test": "node --experimental-strip-types --test packages/domain/tests/*.test.mjs && pnpm prefs:check && pnpm test:export && pnpm table:check && pnpm typography:check && pnpm science:check && pnpm notes:check && pnpm editor:check && pnpm storage:check && pnpm manuscript-ui:check && pnpm docx:check && pnpm reviewed-docx:check && pnpm docx-split:check && pnpm docx-batch:check && pnpm docx-full:check && pnpm source-scan:check && pnpm scan-queue:check && pnpm scan-worker:check && pnpm toasts:check && pnpm chapter-order:check && pnpm library-paging:check && pnpm book-progress:check && pnpm edition-diff:check && pnpm snapshot-fork:check && pnpm chapter-history:check && pnpm chapter-diff:check && pnpm book-duplicate:check && pnpm chapter-copy:check && pnpm chapter-targets:check && pnpm chapter-merge:check && pnpm chapter-find:check && pnpm search-paging:check && pnpm mobile-workspace:check && pnpm section-outline:check && pnpm chapters-ux:check",
+    "test": "node --experimental-strip-types --test packages/domain/tests/*.test.mjs && pnpm prefs:check && pnpm test:export && pnpm table:check && pnpm typography:check && pnpm science:check && pnpm notes:check && pnpm editor:check && pnpm storage:check && pnpm manuscript-ui:check && pnpm docx:check && pnpm reviewed-docx:check && pnpm docx-split:check && pnpm docx-batch:check && pnpm docx-full:check && pnpm source-scan:check && pnpm scan-queue:check && pnpm scan-worker:check && pnpm toasts:check && pnpm chapter-order:check && pnpm library-paging:check && pnpm book-progress:check && pnpm edition-diff:check && pnpm snapshot-fork:check && pnpm chapter-history:check && pnpm chapter-diff:check && pnpm book-duplicate:check && pnpm chapter-copy:check && pnpm chapter-targets:check && pnpm chapter-merge:check && pnpm chapter-find:check && pnpm search-paging:check && pnpm mobile-workspace:check && pnpm section-outline:check && pnpm chapters-ux:check && pnpm docx-fidelity:check",
     "test:worker": "python -m unittest discover -s apps/worker-documents/tests -v",
     "db:generate": "pnpm --filter @bookstudio/database generate",
     "db:migrate": "pnpm --filter @bookstudio/database migrate",
@@ -58,6 +58,12 @@
     "typography:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/paragraph-layout-extension.test.mjs",
     "science:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/scientific-mark-extensions.test.mjs",
     "fonts:prepare": "node tools/prepare-pdf-fonts.mjs",
-    "notes:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editorial-note-extension.test.mjs lib/page-break-extension.test.mjs"
+    "notes:check": "pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/editorial-note-extension.test.mjs lib/page-break-extension.test.mjs",
+    "docx-fidelity:check": "pnpm fonts:prepare && pnpm --filter @bookstudio/web exec node --experimental-strip-types --test lib/docx-fidelity.test.mjs"
+  },
+  "pnpm": {
+    "overrides": {
+      "fflate@<0.8.3": "0.8.3"
+    }
   }
 }

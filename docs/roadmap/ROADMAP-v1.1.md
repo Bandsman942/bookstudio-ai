@@ -59,3 +59,8 @@ La v0.63 est READY (PR #258, CI #421, E2E BON), voir journal. P0 : listes direct
 
 ### v0.65 — export natif des listes (#261)
 La v0.64 est READY (PR #260, CI #423, E2E BON), voir journal. P0 : export natif et hiérarchique ; l'import imbriqué reste distinct pour garantir la continuité au découpage. Aucun recalcul global ni certification visuelle Word.
+
+### v0.66 — livraison intégrée des cinq chantiers (#263)
+Décision propriétaire du 4 décembre 2026 : après E2E v0.65 BON et publication vérifiée, regrouper les cinq lots dans une seule v0.66 et une seule PR, sans v0.67–v0.70 intermédiaires. Import listes imbriquées, styles inherited/custom bornés, tableaux/fusions, liens sûrs et notes éditoriales, corpus synthétique DOCX/PDF de lecture, round-trip DOCX et longs manuscrits. Production v0.65 READY main 346497da, sondes 200, journal réel disponible.
+
+La candidate v0.66 ne compte pas comme livrée. CI complète au SHA final, recette visuelle et validation propriétaire nouvelle requises. Parents #7 #8 #10 #6 #73 #74 partiels et ouverts ; PDF/OCR, formats avancés, binaires/antivirus, illustrations et corpus réel restent à traiter. Aucun recalcul chiffré d’avancement, les estimations historiques ne sont pas une certification.

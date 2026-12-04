@@ -1,3 +1,4 @@
+import {blockBudget,type StructuredBlock} from './docx-reviewed-structure.ts';
 import {MAX_DOCX_SPANS_PER_BATCH} from './docx-inline-formatting.ts';
 import {createHash} from 'node:crypto';
 import {prepareReviewedDocxImport,ReviewedImportError,type ReviewedDocxImport} from './reviewed-docx-import.ts';
@@ -32,15 +33,15 @@ export function prepareReviewedDocxBatch(value:unknown):ReviewedDocxBatch{
     if(!chapter||typeof chapter!=='object'||Array.isArray(chapter))
       throw new ReviewedImportError('DOCX_BATCH_INVALID');
     const data=chapter as Record<string,unknown>;
-    if(Array.isArray(data.blocks))for(const block of data.blocks){if(block&&Array.isArray(block.spans))spans+=block.spans.length;}
+    if(Array.isArray(data.blocks))for(const block of data.blocks){if(block)spans+=blockBudget(block as StructuredBlock).spans;}
     if(spans>MAX_DOCX_SPANS_PER_BATCH)throw new ReviewedImportError('DOCX_BATCH_TOO_LARGE');
     const prepared=prepareReviewedDocxImport({
       title:data.title,blocks:data.blocks,sourceName:x.sourceName,
       operationId:deriveBatchOperationId(x.batchId as string,index),
       confirm:'IMPORT_REVIEWED_DOCX',acknowledged:true,truncated:false
     });
-    blocks+=Array.isArray(data.blocks)?data.blocks.length:0;
-    chars+=prepared.text.length;
+    blocks+=Array.isArray(data.blocks)?data.blocks.reduce((n,b)=>n+blockBudget(b).blocks,0):0;
+    chars+=Array.isArray(data.blocks)?data.blocks.reduce((n,b)=>n+blockBudget(b).chars,0):0;
     if(blocks>200||chars>100000)throw new ReviewedImportError('DOCX_BATCH_TOO_LARGE');
     return prepared;
   });

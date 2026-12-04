@@ -4,7 +4,11 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.65.0] — candidate privée, non déployée
+## [0.66.0] — candidate privée unique, non fusionnée et non déployée
+- Correctifs ciblés autorisés : Next.js 16.4.6 et toutes les copies résolues de fflate 0.8.3 ; rejet ZIP64 préalable. Alertes transitives Prisma restantes documentées dans la recette.
+- #263 : import DOCX des listes imbriquées, starts/restarts et découpage borné ; styles basedOn et priorité directe ; tableaux/fusions ; liens sûrs et notes éditoriales ; corpus synthétique DOCX/PDF de lecture et round-trip DOCX, régressions et rapport d’omissions. Sans migration/route/variable de production ; jsdom de test verrouillé. Pas d’import PDF/OCR ni de certification visuelle.
+
+## [0.65.0] — alpha privée livrée le 4 décembre 2026 (PR #262, CI #425/#426, Vercel READY et sondes 200)
 - #261 : export DOCX natif des listes, numérotation indépendante et sous-listes du Studio ; restitution hiérarchique PDF/Markdown. Import des sous-listes non inclus.
 
 ## [0.64.0] — alpha privée livrée (Vercel READY), 4 décembre 2026 (PR #260, CI #423)

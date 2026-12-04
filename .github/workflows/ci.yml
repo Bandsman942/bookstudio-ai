@@ -47,10 +47,15 @@ jobs:
       - name: HTTP E2E — private users, chapters, revisions, ACL
         env:
           BOOKSTUDIO_PUBLIC_SIGNUP: 'true'
+          SUPABASE_URL: https://bookstudio-ci.supabase.co
+          SUPABASE_SECRET_KEY: ci-only-metadata-fixture
+          SUPABASE_STORAGE_BUCKET: ci-sources
+          E2E_DOCX_STORAGE_FIXTURE: 'true'
+          E2E_DOCX_STORAGE_REGISTRY: /tmp/bookstudio-docx-ci-sources.json
         run: |
           export BOOKSTUDIO_BOOTSTRAP_TOKEN_HASH="$(node -e "console.log(require('crypto').createHash('sha256').update('BookStudio_CI_Owner_Setup_Token_2026_Safe_TestOnly').digest('hex'))")"
           export BOOKSTUDIO_BOOTSTRAP_EXPIRES_AT="2099-01-01T00:00:00Z"
-          pnpm dev >/tmp/bookstudio-e2e-server.log 2>&1 &
+          NODE_OPTIONS="--import=$(pwd)/tools/ci-source-storage.mjs" pnpm dev >/tmp/bookstudio-e2e-server.log 2>&1 &
           server_pid=$!
           trap 'kill $server_pid 2>/dev/null || true' EXIT
           node packages/database/scripts/e2e-api.mjs || { cat /tmp/bookstudio-e2e-server.log; exit 1; }

@@ -44,6 +44,12 @@ test('rejects archives with massive claimed expansion',()=>{
     'word/document.xml':strToU8('A'.repeat(300000))},{level:9});
   rejects(input,'DOCX_ARCHIVE_LIMIT');
 });
+test('rejects ZIP64 sentinel in compressed size before calling the ZIP decoder',()=>{
+ const bytes=docx(),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ for(let i=0;i<bytes.length-46;i++)if(view.getUint32(i,true)===0x02014b50){view.setUint32(i+20,0xffffffff,true);break;}
+ rejects(bytes,'DOCX_ARCHIVE_LIMIT');
+ assert.throws(()=>previewDocx(bytes),e=>e.code==='DOCX_ARCHIVE_LIMIT');
+});
 
 test('a very long Word paragraph is split without losing any Unicode characters',()=>{
  const original='Congo 😀 — '+('Un texte riche. '.repeat(14000));

@@ -329,3 +329,10 @@ PR #258, CI #421, E2E BON, snapshot préalable, Vercel READY pour main f2cae07a 
 
 ## v0.64 READY, v0.65 candidate (#261)
 PR #260, CI #423, E2E BON, snapshot préalable, Vercel READY pour main 1ca78261 (sondes non confirmées). P0 : export natif des listes et restitution des sous-listes du Studio. Import des listes imbriquées, styles hérités, tableaux, notes et corpus de fidélité restent ouverts.
+
+## v0.65 production vérifiée ; v0.66 intégrée candidate (#263)
+PR #262 fusionnée après E2E BON ; CI #425/#426 SUCCESS, snapshot préalable, Vercel READY main 346497da et health/version 200 (voir journal). #263 regroupe en une PR les cinq lots : listes imbriquées, styles hérités/personnalisés, tableaux/fusions, liens sûrs/notes, corpus DOCX/PDF de lecture et round-trip DOCX. Pas de versions intermédiaires v0.67–v0.70. Candidate non fusionnée/non déployée jusqu’à nouveau BON.
+
+Parents #7 #8 #10 #6 #73 #74 restent ouverts : corpus réel et recette Word/mobile, formats complexes, PDF entrant/OCR, illustrations, sécurité des binaires et autres critères non satisfaits. La suite HTTP utilise un double métadonnées ; elle ne certifie ni un stockage binaire réel ni ClamAV. Ne pas clôturer les parents ou annoncer un taux général de fidélité/accomplissement.
+
+Complément autorisé #263 : correctifs Next.js 16.4.6 et fflate 0.8.3 (copie transitive comprise). Deepmerge-ts/effect transitifs Prisma restent en suivi sécurité, sans affirmation de correction globale.

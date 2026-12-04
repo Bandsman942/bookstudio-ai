@@ -1,6 +1,6 @@
 {
   "name": "@bookstudio/web",
-  "version": "0.65.0",
+  "version": "0.66.0",
   "private": true,
   "scripts": {
     "dev": "node ../../tools/prepare-pdf-fonts.mjs && next dev",
@@ -10,28 +10,29 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "next": "16.4.3",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "@tiptap/core": "3.32.2",
-    "@tiptap/react": "3.32.2",
-    "@tiptap/pm": "3.32.2",
-    "@tiptap/starter-kit": "3.32.2",
-    "@bookstudio/domain": "workspace:*",
     "@bookstudio/database": "workspace:*",
-    "@prisma/client": "6.19.3",
-    "fflate": "0.8.2",
-    "pdfkit": "0.20.2",
+    "@bookstudio/domain": "workspace:*",
     "@fontsource/ibm-plex-sans": "5.2.8",
     "@fontsource/noto-sans": "5.2.10",
+    "@fontsource/noto-sans-symbols": "5.2.11",
     "@fontsource/noto-sans-symbols-2": "5.2.8",
-    "@fontsource/noto-sans-symbols": "5.2.11"
+    "@prisma/client": "6.19.3",
+    "@tiptap/core": "3.32.2",
+    "@tiptap/pm": "3.32.2",
+    "@tiptap/react": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
+    "fflate": "0.8.3",
+    "next": "16.4.6",
+    "pdfkit": "0.20.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "@types/pdfkit": "^0.17.3",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0",
-    "@types/pdfkit": "^0.17.3"
+    "jsdom": "26.1.0",
+    "typescript": "^5.9.0"
   }
 }
