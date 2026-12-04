@@ -441,3 +441,6 @@ L'aperçu et l'import revu préservent le gras, italique, soulignement simple et
 
 ## Mise en forme collective (v0.62)
 Sélectionnez plusieurs paragraphes du chapitre, puis utilisez Accueil ou Mise en page : alignement, retrait, interligne et reset s'appliquent à tous les blocs principaux touchés. Le ruban affiche leur nombre et les valeurs mixtes. La police et sa taille s'appliquent seulement aux caractères sélectionnés. Ctrl/Cmd+Z annule la commande. Les sélections traversant des structures incompatibles sont refusées ; les tableaux conservent leurs outils dédiés.
+
+## Import Word — mise en page directe (v0.63)
+L'aperçu et l'import revu préservent les quatre alignements, les retraits de première ligne 0/12/24/36 pt et les interlignes 1/1,5/2 directement appliqués. Les autres valeurs sont signalées sans arrondi. Vérifiez les styles hérités, les fragments de paragraphes longs et les exports contre le fichier original.
