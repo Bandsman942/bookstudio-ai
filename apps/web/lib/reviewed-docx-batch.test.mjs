@@ -47,3 +47,13 @@ test('batch validates combined formatting limits and retains marks',()=>{
  input.chapters[0].blocks=Array.from({length:8},()=>block);input.chapters[1].blocks=Array.from({length:8},()=>block);
  refuses(input,'DOCX_BATCH_TOO_LARGE');
 });
+
+test('reviewed batch preserves independent direct paragraph layouts',()=>{
+ const input=make();
+ input.chapters[0].blocks[0].layout={textAlign:'center'};
+ input.chapters[1].blocks[0].layout={lineSpacing:2};
+ const result=prepareReviewedDocxBatch(input);
+ assert.equal(result.chapters[0].content.content[0].attrs.textAlign,'center');
+ assert.equal(result.chapters[1].content.content[0].attrs.lineSpacing,2);
+ input.chapters[1].blocks[0].layout={lineSpacing:1.25};refuses(input,'DOCX_BLOCKS_INVALID');
+});
