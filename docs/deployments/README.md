@@ -16,4 +16,4 @@ Ce dossier est l'historique des déploiements **réels**, distinct du `CHANGELOG
 
 **Quatrième déploiement READY :** `2026-11-03T15-49-26Z_v0.6.0.md` ; mode réseau faible, réduction des requêtes, région Vercel `pdx1` confirmée et snapshot préalable.
 
-Dernière publication privée vérifiée : [v0.67.0-alpha, 4 décembre 2026](2026-12-04-v0.67.0-alpha.md), PR #266, main c86535b8, CI #430/#431 SUCCESS, Vercel READY, health/version 200. Le rapport v0.68 est une candidate distincte non publiée.
+Dernière publication privée vérifiée le 4 décembre 2026. La PR #268 a été fusionnée, la CI #433 a réussi sur `main` (`590ac6f592d8`), puis Vercel a confirmé READY et les deux sondes ont répondu HTTP 200. [Journal v0.68.0-alpha](2026-12-04-v0.68.0-alpha.md)

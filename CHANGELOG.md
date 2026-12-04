@@ -4,7 +4,7 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.68.0] — candidate privée non fusionnée et non déployée
+## [0.68.0] — alpha privée publiée le 4 décembre 2026 (PR #268, CI #432/#433)
 - #267 : rapport de revue DOCX local, inventaire des blocs extraits, émissions et repères source bornés, empreinte SHA-256 et export JSON sans texte/liens/nom privé. FR/EN, diagnostics paginés ; import simple/batch et contrôles serveur inchangés. Journal réel de publication v0.67.
 
 ## [0.67.0] — alpha privée livrée le 4 décembre 2026 (PR #266, CI #430/#431, READY et sondes 200)
