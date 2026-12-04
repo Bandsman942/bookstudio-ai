@@ -1,6 +1,6 @@
 'use client';
 import {unzipSync} from 'fflate';
-import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_SPANS_PER_BLOCK,type DocxSpan} from './docx-inline-formatting.ts';
+import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_SPANS_PER_BLOCK,MAX_DOCX_PREVIEW_SPANS,type DocxSpan} from './docx-inline-formatting.ts';
 import {wordHeadingLevel,isUnsupportedWordHeading,type ReviewedHeadingLevel} from './docx-heading-level.ts';
 
 const WORD_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -107,6 +107,7 @@ function paragraphText(p:Element,warnings:Set<string>){
       const direct=directDocxMarks(Array.from(props.children).filter(el=>el.namespaceURI===WORD_NS).map(el=>({name:el.localName,value:el.getAttributeNS(WORD_NS,'val')})));
       if(direct.unsupported)warnings.add('INLINE_FORMAT_REVIEW');
       appendDocxSpan(spans,offset,offset+text.length,direct.marks);
+      if(spans.length>MAX_DOCX_PREVIEW_SPANS)fail('DOCX_ARCHIVE_LIMIT');
     }
     pieces.push(text);offset+=text.length;
   }
@@ -158,7 +159,7 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     if(Array.from(rels.getElementsByTagName('*')).some(el=>
       el.getAttribute('TargetMode')?.toLowerCase()==='external'))warnings.add('EXTERNAL_LINKS_PRESENT');
   }
-  const blocks:PreviewBlock[]=[];
+  const blocks:PreviewBlock[]=[];let totalSpans=0;
   for(const child of Array.from(body.children)){
     if(child.namespaceURI!==WORD_NS||child.localName!=='p')continue;
     const formatted=paragraphText(child,warnings),fullText=formatted.text;
@@ -172,7 +173,8 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     let pieceOffset=0;
     for(const piece of pieces){
       const spans=sliceDocxSpans(formatted.spans,pieceOffset,pieceOffset+piece.length);pieceOffset+=piece.length;
-      if(spans.length>MAX_DOCX_SPANS_PER_BLOCK)fail('DOCX_ARCHIVE_LIMIT');
+      totalSpans+=spans.length;
+      if(spans.length>MAX_DOCX_SPANS_PER_BLOCK||totalSpans>MAX_DOCX_PREVIEW_SPANS)fail('DOCX_ARCHIVE_LIMIT');
       if(blocks.length>=MAX_SAFE_BLOCKS)fail('DOCX_ARCHIVE_LIMIT');
       blocks.push({kind:kind==='heading'&&pieces.length===1?'heading':'paragraph',
         text:piece,style:style.slice(0,70),...(spans.length?{spans}:{}),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
