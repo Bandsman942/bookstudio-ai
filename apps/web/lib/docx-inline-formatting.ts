@@ -3,6 +3,7 @@ export type DocxMark=typeof DOCX_MARKS[number];
 export type DocxSpan={from:number;to:number;marks:DocxMark[]};
 export const MAX_DOCX_SPANS_PER_BLOCK=128;
 export const MAX_DOCX_SPANS_PER_BATCH=2000;
+export const MAX_DOCX_PREVIEW_SPANS=120000;
 const invalid=()=>{throw Error('DOCX_BLOCKS_INVALID');};
 const boundary=(text:string,n:number)=>!(n>0&&n<text.length&&text.charCodeAt(n)>=0xdc00&&text.charCodeAt(n)<=0xdfff&&text.charCodeAt(n-1)>=0xd800&&text.charCodeAt(n-1)<=0xdbff);
 /** Normalize only explicitly supported Word direct properties, never CSS/HTML. */
@@ -25,7 +26,13 @@ export function appendDocxSpan(spans:DocxSpan[],from:number,to:number,marks:Docx
  else spans.push({from,to,marks});
 }
 export function sliceDocxSpans(spans:readonly DocxSpan[],from:number,to:number){
- return spans.filter(s=>s.from<to&&s.to>from).map(s=>({from:Math.max(s.from,from)-from,to:Math.min(s.to,to)-from,marks:s.marks}));
+ let low=0,high=spans.length;
+ while(low<high){const mid=Math.floor((low+high)/2);if(spans[mid].to<=from)low=mid+1;else high=mid;}
+ const result:DocxSpan[]=[];
+ for(let i=low;i<spans.length&&spans[i].from<to;i++){
+   const s=spans[i];result.push({from:Math.max(s.from,from)-from,to:Math.min(s.to,to)-from,marks:s.marks});
+ }
+ return result;
 }
 /** Strict trust boundary for the browser-reviewed text and optional ranges. */
 export function validateDocxSpans(text:string,value:unknown):DocxSpan[]{
