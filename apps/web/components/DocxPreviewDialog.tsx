@@ -4,6 +4,7 @@ import AppIcon from './AppIcon';
 import DocxCompleteImportPanel from './DocxCompleteImportPanel';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
+import {docxTextRuns,type DocxSpan} from '@/lib/docx-inline-formatting';
 import {previewDocx,type DocxPreview,DocxPreviewError} from '@/lib/docx-preview';
 
 const MAX_BYTES=20*1024*1024;
@@ -32,6 +33,8 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Dessins et formes présents : non restitués.',
   'EXTERNAL_LINKS_PRESENT':'Liens externes présents : jamais chargés.',
   'LONG_PARAGRAPH_SEGMENTED':'Certains longs paragraphes sont divisés en blocs consécutifs : le texte n’a pas été coupé.',
+  'INLINE_FORMAT_REVIEW':'Formatages directs non pris en charge : vérifier le fichier Word original.',
+  'INHERITED_FORMAT_REVIEW':'Styles hérités non résolus ; seuls le gras, italique, soulignement simple et barré directement appliqués sont repris.',
   'HEADING_LEVEL_UNSUPPORTED':'Titres Word de niveau 4 à 9 : niveau H2 de repli à vérifier ; la hiérarchie exacte n’est pas conservée.',
   'NO_SIMPLE_TEXT_FOUND':'Aucun paragraphe simple à présenter.'
  },
@@ -57,12 +60,21 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Drawings present: not rendered.',
   'EXTERNAL_LINKS_PRESENT':'External links present: never followed.',
   'LONG_PARAGRAPH_SEGMENTED':'Some long paragraphs were divided into consecutive blocks without losing text.',
+  'INLINE_FORMAT_REVIEW':'Unsupported direct formatting: review the original Word file.',
+  'INHERITED_FORMAT_REVIEW':'Inherited styles are not resolved; only direct bold, italic, single underline and strikethrough are preserved.',
   'HEADING_LEVEL_UNSUPPORTED':'Word heading levels 4–9: review the H2 fallback; exact hierarchy is not preserved.',
   'NO_SIMPLE_TEXT_FOUND':'No simple text paragraph found.'
  }
 } as const;
 type Warning=keyof typeof copy.fr;
 const fmt=(s:string,data:Record<string,number>)=>s.replace(/\{(\w+)\}/g,(_,key:string)=>String(data[key]??0));
+function reviewedText(text:string,spans:DocxSpan[]=[]){
+ return docxTextRuns(text,spans).map((run,i)=><span key={i} style={{
+   fontWeight:run.marks.includes('bold')?'bold':undefined,
+   fontStyle:run.marks.includes('italic')?'italic':undefined,
+   textDecoration:[run.marks.includes('underline')?'underline':'',run.marks.includes('strike')?'line-through':''].filter(Boolean).join(' ')||undefined
+ }}>{run.text}</span>);
+}
 export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
  bookId:string;name:string;onClose:()=>void;editable:boolean
 }){
@@ -146,8 +158,8 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
        <div className="docx-preview-article" ref={articleRef}>
          {!preview.blocks.length?<p>{t.empty}</p>:
            visible.map((block,i)=>block.kind==='heading'?
-             <h3 key={page*PREVIEW_PAGE_SIZE+i}><small className="source-note">H{block.headingLevel??2} · </small>{block.text}</h3>:
-             <p key={page*PREVIEW_PAGE_SIZE+i}>{block.text}</p>)}
+             <h3 key={page*PREVIEW_PAGE_SIZE+i}><small className="source-note">H{block.headingLevel??2} · </small>{reviewedText(block.text,block.spans)}</h3>:
+             <p key={page*PREVIEW_PAGE_SIZE+i}>{reviewedText(block.text,block.spans)}</p>)}
        </div>
        {pages>1&&<div className="docx-page-actions" role="group" aria-label={t.page}>
          <button className="text-button" type="button" disabled={page===0}
