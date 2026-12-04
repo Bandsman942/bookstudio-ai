@@ -1,3 +1,4 @@
+import {MAX_DOCX_SPANS_PER_BATCH,validateDocxSpans} from './docx-inline-formatting.ts';
 import {proposeDocxChapters,type SplitBlock} from './docx-chapter-split.ts';
 
 // These are transport/transaction budgets, not manuscript preview limits.
@@ -30,6 +31,7 @@ export function planCompleteDocxImport(
   for(const b of preview.blocks){
     if(!b||!['heading','paragraph'].includes(b.kind)||typeof b.text!=='string'||
        !b.text.trim()||b.text.length>10000)reject('DOCX_BLOCKS_INVALID');
+    try{validateDocxSpans(b.text,b.spans);}catch{return reject('DOCX_BLOCKS_INVALID');}
   }
   const proposal=mode==='sections'?proposeDocxChapters(preview,introductionTitle,5000):null;
   if(proposal?.reason==='invalid'||proposal?.reason==='truncated'||proposal?.reason==='too_many')
@@ -42,7 +44,7 @@ export function planCompleteDocxImport(
     section++;
     const base=safeTitle(s.title,section);
     let current:SplitBlock[]=[];
-    let length=0,partIndex=1;
+    let length=0,spanCount=0,partIndex=1;
     const flush=()=>{
       if(!current.length)return;
       if(parts.length>=MAX_PROPOSED_PARTS)reject('DOCX_TOO_MANY_PARTS');
@@ -50,24 +52,24 @@ export function planCompleteDocxImport(
       parts.push({title:base.slice(0,180-suffix.length)+suffix,blocks:current,
         sourceSection:section,continuation:partIndex});
       if(partIndex>1)continuations++;
-      partIndex++;current=[];length=0;
+      partIndex++;current=[];length=0;spanCount=0;
     };
     for(const block of s.blocks){
       if(block.text.length>DOCX_PART_MAX_CHARS)reject('DOCX_BLOCKS_INVALID');
       if(current.length&&(current.length>=DOCX_PART_MAX_BLOCKS||
-         length+block.text.length>DOCX_PART_MAX_CHARS))flush();
-      current.push(block);length+=block.text.length;
+         length+block.text.length>DOCX_PART_MAX_CHARS||spanCount+(block.spans?.length??0)>MAX_DOCX_SPANS_PER_BATCH))flush();
+      current.push(block);length+=block.text.length;spanCount+=block.spans?.length??0;
     }
     flush();
   }
-  const batches:ImportBatch[]=[];let batch:ImportPart[]=[],blocks=0,totalChars=0;
+  const batches:ImportBatch[]=[];let batch:ImportPart[]=[],blocks=0,totalChars=0,totalSpans=0;
   const flush=()=>{if(batch.length)batches.push({parts:batch,blockCount:blocks,characterCount:totalChars});
-    batch=[];blocks=0;totalChars=0;};
+    batch=[];blocks=0;totalChars=0;totalSpans=0;};
   for(const part of parts){
-    const n=part.blocks.length,length=chars(part.blocks);
+    const n=part.blocks.length,length=chars(part.blocks),spans=part.blocks.reduce((sum,b)=>sum+(b.spans?.length??0),0);
     if(batch.length&&(batch.length>=DOCX_BATCH_MAX_PARTS||
-       blocks+n>DOCX_PART_MAX_BLOCKS||totalChars+length>DOCX_PART_MAX_CHARS))flush();
-    batch.push(part);blocks+=n;totalChars+=length;
+       blocks+n>DOCX_PART_MAX_BLOCKS||totalChars+length>DOCX_PART_MAX_CHARS||totalSpans+spans>MAX_DOCX_SPANS_PER_BATCH))flush();
+    batch.push(part);blocks+=n;totalChars+=length;totalSpans+=spans;
   }
   flush();
   const sourceCharacters=chars(preview.blocks);
