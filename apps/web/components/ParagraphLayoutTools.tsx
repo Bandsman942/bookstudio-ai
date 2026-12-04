@@ -22,7 +22,7 @@ export default function ParagraphLayoutTools({editor,mode='all'}:{editor:Editor;
   try{
    const tr=changeParagraphLayout(editor.state,patch);
    if(!tr)throw new Error('SELECTION_INVALID');
-   editor.view.dispatch(tr);editor.view.focus();
+   if(tr.docChanged)editor.view.dispatch(tr);editor.view.focus();
   }catch{notify({tone:'warning',title:fr?'Mise en forme indisponible':'Formatting unavailable',detail:fr?'Sélectionnez un ou plusieurs paragraphes ou titres principaux, sans bloc incompatible.':'Select one or more root paragraphs or headings without incompatible blocks.',key:'layout-action'});}
  };
  const labels=fr?{left:'Gauche',center:'Centré',right:'Droite',justify:'Justifié'}:{left:'Left',center:'Center',right:'Right',justify:'Justify'};
