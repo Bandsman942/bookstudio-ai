@@ -203,6 +203,11 @@ assert.equal(docxBadLayout.status,422,'reviewed import rejects unsupported layou
 const bulkBadLayout=await request(bulkPath,{method:'POST',cookie:author,body:{...batch,chapters:[batch.chapters[0],{title:'Layout invalide',blocks:[{kind:'paragraph',text:'Texte',layout:{style:'display:none'}}]}]}});
 assert.equal(bulkBadLayout.status,422,'reviewed batch rejects arbitrary paragraph CSS');
 
+const docxBadList=await request(docxImportPath,{method:'POST',cookie:author,body:{...exampleDocx,blocks:[{kind:'paragraph',text:'Texte',list:{kind:'decimal',group:1,ordinal:0}}]}});
+assert.equal(docxBadList.status,422,'reviewed import rejects invalid list metadata');
+const bulkBadList=await request(bulkPath,{method:'POST',cookie:author,body:{...batch,chapters:[batch.chapters[0],{title:'Liste invalide',blocks:[{kind:'paragraph',text:'Texte',list:{kind:'bullet',group:1,ordinal:1},layout:{textAlign:'center'}}]}]}});
+assert.equal(bulkBadList.status,422,'reviewed batch rejects incompatible nested layout');
+
 // Reversible deletion must retain chapter contents, block outsiders and preserve numbering.
 // More lifecycle checks run after the secondary book has been restored.
 // Safe archive/restore lifecycle: no deletion of source, revisions or snapshots.
