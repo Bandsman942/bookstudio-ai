@@ -1,5 +1,6 @@
 'use client';
 import {unzipSync} from 'fflate';
+import {wordHeadingLevel,isUnsupportedWordHeading,type ReviewedHeadingLevel} from './docx-heading-level.ts';
 
 const WORD_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const MAX_ZIP_BYTES=20*1024*1024;
@@ -12,7 +13,7 @@ const MAX_SAFE_BLOCKS=40000;
 const MAX_PART_CHARS=9000;
 const MAX_RATIO=400;
 
-export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string};
+export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel};
 export type DocxPreview={status:'PREVIEW_REVIEW_REQUIRED';blocks:PreviewBlock[];
   warnings:string[];truncated:boolean;verifiedFidelity:false;readyForPublication:false};
 export class DocxPreviewError extends Error{
@@ -150,12 +151,14 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     if(!fullText.trim())continue;
     const style=getWordChildren(child,'pStyle')[0]?.getAttributeNS(WORD_NS,'val')||'';
     const kind=/^(heading|titre)[\s_-]*[1-9]/i.test(style)?'heading':'paragraph';
+    const headingLevel=wordHeadingLevel(style);
+    if(isUnsupportedWordHeading(style))warnings.add('HEADING_LEVEL_UNSUPPORTED');
     const pieces=paragraphPieces(fullText);
     if(pieces.length>1)warnings.add('LONG_PARAGRAPH_SEGMENTED');
     for(const piece of pieces){
       if(blocks.length>=MAX_SAFE_BLOCKS)fail('DOCX_ARCHIVE_LIMIT');
       blocks.push({kind:kind==='heading'&&pieces.length===1?'heading':'paragraph',
-        text:piece,style:style.slice(0,70)});
+        text:piece,style:style.slice(0,70),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
     }
   }
   // No arbitrary "200 paragraphs / 100k chars" truncation: all supported body
