@@ -64,3 +64,8 @@ La v0.64 est READY (PR #260, CI #423, E2E BON), voir journal. P0 : export natif 
 Décision propriétaire du 4 décembre 2026 : après E2E v0.65 BON et publication vérifiée, regrouper les cinq lots dans une seule v0.66 et une seule PR, sans v0.67–v0.70 intermédiaires. Import listes imbriquées, styles inherited/custom bornés, tableaux/fusions, liens sûrs et notes éditoriales, corpus synthétique DOCX/PDF de lecture, round-trip DOCX et longs manuscrits. Production v0.65 READY main 346497da, sondes 200, journal réel disponible.
 
 La candidate v0.66 ne compte pas comme livrée. CI complète au SHA final, recette visuelle et validation propriétaire nouvelle requises. Parents #7 #8 #10 #6 #73 #74 partiels et ouverts ; PDF/OCR, formats avancés, binaires/antivirus, illustrations et corpus réel restent à traiter. Aucun recalcul chiffré d’avancement, les estimations historiques ne sont pas une certification.
+
+### Nouvelle v0.67 — typographie Word à l’import (#265)
+Le 4 décembre 2026, après E2E v0.66 BON et fusion #264, le propriétaire autorise explicitement une nouvelle v0.67, distincte des anciennes versions intermédiaires supprimées. Production v0.66 READY main 8284cba8, CI #429 SUCCESS et health/version 200 (journal).
+
+P0 #7 #10 #74 : propriétés typographiques déjà représentables dans le Studio à l’import Word, styles hérités/directs, palettes bornées, avertissements, listes/cellules, révisions et round-trip. Candidate non fusionnée/non déployée jusqu’à CI finale et BON v0.67. Parents partiels maintenus ; pas de recalcul d’avancement ou de certification visuelle/PDF entrant/antivirus.

@@ -5,6 +5,7 @@ import {wordTable} from './docx-word-tables.ts';
 import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_PREVIEW_SPANS,MAX_DOCX_SPANS_PER_BLOCK,type DocxSpan} from './docx-inline-formatting.ts';
 import {directWordLayout} from './docx-paragraph-layout.ts';
 import {isUnsupportedWordHeading} from './docx-heading-level.ts';
+import {wordRunTypography,WORD_TYPOGRAPHY_PROPERTIES,type DocxTypography} from './docx-typography.ts';
 import {blockBudget,type StructuredBlock,type TextBlock,type ReviewedLink,type ReviewedNote} from './docx-reviewed-structure.ts';
 const REL_NS='http://schemas.openxmlformats.org/package/2006/relationships';
 const OFFICE_REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -46,24 +47,25 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
   if(list&&(inCell||kind==='heading')){warnings.add('LIST_STRUCTURE_REVIEW');list=undefined;}
   if(inCell&&kind==='heading'){warnings.add('TABLE_STRUCTURE_REVIEW');kind='paragraph';}
   const spans:DocxSpan[]=[],links:ReviewedLink[]=[],noteRefs:ReviewedNote[]=[];let text='';
-  function append(value:string,marks:DocxSpan['marks'],href?:string){
-   const from=text.length;text+=value;appendDocxSpan(spans,from,text.length,marks);
+  function append(value:string,marks:DocxSpan['marks'],href?:string,format?:DocxTypography){
+   const from=text.length;text+=value;appendDocxSpan(spans,from,text.length,marks,format);
    if(href&&value){const last=links.at(-1);if(last&&last.to===from&&last.href===href)last.to=text.length;else links.push({from,to:text.length,href});}
   }
-  function walk(el:Element,marks:DocxSpan['marks']=[],href?:string,depth=0){
+  function walk(el:Element,marks:DocxSpan['marks']=[],href?:string,depth=0,format?:DocxTypography){
    if(depth>64)throw Error('DOCX_ARCHIVE_LIMIT');
    if(el.namespaceURI!==WORD_NS){warnings.add('UNSUPPORTED_CONTENT_REVIEW');return;}
    if(el.localName==='del'){warnings.add('TRACKED_CHANGES_PRESENT');return;}
    if(el.localName==='r'){
     const rPr=children(el,'rPr')[0],character=styles.character(val(rPr,'rStyle')??undefined);
     const properties=mergeWordProperties(styles.rDefault,resolved.r,character.r,rPr).filter(n=>n.localName!=='rStyle');
-    const result=directDocxMarks(properties.map(n=>({name:n.localName,value:n.getAttributeNS(WORD_NS,'val')})));
+    const result=directDocxMarks(properties.filter(n=>!WORD_TYPOGRAPHY_PROPERTIES.includes(n.localName)).map(n=>({name:n.localName,value:n.getAttributeNS(WORD_NS,'val')})));
+    const runFormat=wordRunTypography(properties,!list,warnings);
     if(result.unsupported)warnings.add('INLINE_FORMAT_REVIEW');
-    for(const child of children(el))if(child.localName!=='rPr')walk(child,result.marks,href,depth+1);return;
+    for(const child of children(el))if(child.localName!=='rPr')walk(child,result.marks,href,depth+1,runFormat);return;
    }
-   if(el.localName==='t'){append(el.textContent??'',marks,href);return;}
-   if(el.localName==='tab'){append('\t',marks,href);return;}
-   if(el.localName==='br'||el.localName==='cr'){append('\n',marks,href);if(el.getAttributeNS(WORD_NS,'type')==='page')warnings.add('PAGE_BREAK_REVIEW');return;}
+   if(el.localName==='t'){append(el.textContent??'',marks,href,format);return;}
+   if(el.localName==='tab'){append('\t',marks,href,format);return;}
+   if(el.localName==='br'||el.localName==='cr'){append('\n',marks,href,format);if(el.getAttributeNS(WORD_NS,'type')==='page')warnings.add('PAGE_BREAK_REVIEW');return;}
    if(el.localName==='footnoteReference'){
     const id=el.getAttributeNS(WORD_NS,'id'),note=id?notes.get(id):null;
     if(note)noteRefs.push({at:text.length,body:note});else warnings.add('NOTE_STRUCTURE_REVIEW');return;

@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.66.0] — candidate privée unique, non fusionnée et non déployée
+## [0.67.0] — candidate privée non fusionnée et non déployée
+- #265 : import des polices/tailles/couleurs/surlignages/scripts représentables, héritage et priorité directe ; spans bornés, aperçu FR/EN, cellules et restrictions des listes, tests de round-trip et de révisions. Sans migration/route/dépendance/variable nouvelle.
+
+## [0.66.0] — alpha privée livrée le 4 décembre 2026 (PR #264, CI #428/#429, READY et sondes 200)
 - Correctifs ciblés autorisés : Next.js 16.4.6 et toutes les copies résolues de fflate 0.8.3 ; rejet ZIP64 préalable. Alertes transitives Prisma restantes documentées dans la recette.
 - #263 : import DOCX des listes imbriquées, starts/restarts et découpage borné ; styles basedOn et priorité directe ; tableaux/fusions ; liens sûrs et notes éditoriales ; corpus synthétique DOCX/PDF de lecture et round-trip DOCX, régressions et rapport d’omissions. Sans migration/route/variable de production ; jsdom de test verrouillé. Pas d’import PDF/OCR ni de certification visuelle.
 

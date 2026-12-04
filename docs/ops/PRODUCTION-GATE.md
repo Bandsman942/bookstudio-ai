@@ -27,3 +27,6 @@ Contrôle supplémentaire avant Go : le même menu desktop se découvre par **�
 
 ## Porte v0.66 intégrée (#263)
 Le BON v0.65 autorise seulement sa publication vérifiée au journal du 4 décembre 2026. v0.66 reste une candidate unique à cinq lots. Sans changement de route, migration ou variable de production. Le nouveau corpus et le double de stockage CI n’attestent ni antivirus/binaire réel ni recette visuelle Word/mobile. Exiger CI complète au SHA final et E2E v0.66 BON avant toute fusion/publication, puis snapshot Neon, main-only, SSO, Preview OFF, READY/sondes/journal. Aucun changement des préconditions d’ouverture publique.
+
+## Candidate v0.67 (#265)
+Nouvelle version explicitement autorisée après la v0.66 intégrée. Le BON v0.66 autorise uniquement sa publication vérifiée dans le journal. Typographie bornée ajoutée aux spans revus, sans nouvelle route/migration/variable/dépendance. CI au SHA final, recette et BON v0.67 requis avant production. Source/ACL/CSRF/scan/SSO inchangés, IA/ClamAV OFF ; aucun assouplissement des portes d’ouverture publique.

@@ -2168,10 +2168,10 @@ if(process.env.E2E_DOCX_STORAGE_FIXTURE==='true'){
  const fixtureBase='/api/v1/books/'+fixtureBook.data.book.id,importPath=fixtureBase+'/import/docx';
  await writeFile(process.env.E2E_DOCX_STORAGE_REGISTRY,JSON.stringify([fixtureBook.data.book.id]));
  const blocks=[
-  {kind:'heading',headingLevel:1,text:'Titre hérité'},
+  {kind:'heading',headingLevel:1,text:'Titre hérité',spans:[{from:0,to:12,marks:[],format:{fontFamily:'noto',fontSize:18,color:'blue'}}]},
   {kind:'paragraph',text:'Parent',list:{kind:'decimal',group:1,ordinal:7}},
   {kind:'paragraph',text:'Enfant',list:{kind:'bullet',group:2,ordinal:1,depth:1},notes:[{at:6,body:'Note enfant'}]},
-  {kind:'table',text:'Cellule',rows:[[{colspan:2,rowspan:1,header:true,paragraphs:[{kind:'paragraph',text:'Cellule',links:[{from:0,to:7,href:'https://example.invalid/ci'}],spans:[{from:0,to:7,marks:['bold']}]}]}]]}
+  {kind:'table',text:'Cellule',rows:[[{colspan:2,rowspan:1,header:true,paragraphs:[{kind:'paragraph',text:'Cellule',links:[{from:0,to:7,href:'https://example.invalid/ci'}],spans:[{from:0,to:7,marks:['bold'],format:{fontFamily:'plex',fontSize:12,highlight:'yellow',script:'superscript'}}]}]}]]}
  ];
  const body={...exampleDocx,operationId:randomUUID(),blocks};
  assert.equal((await request(importPath,{method:'POST',cookie:author,omitOrigin:true,body})).status,403);
@@ -2180,6 +2180,9 @@ if(process.env.E2E_DOCX_STORAGE_FIXTURE==='true'){
   {kind:'paragraph',text:'X',links:[{from:0,to:1,href:'javascript:alert(1)'}]},
   {kind:'paragraph',text:'X',notes:[{at:2,body:'Outside'}]},
   {kind:'paragraph',text:'X',list:{kind:'decimal',group:1,ordinal:1,depth:2}},
+  {kind:'paragraph',text:'X',spans:[{from:0,to:1,marks:[],format:{fontSize:'12'}}]},
+  {kind:'paragraph',text:'X',spans:[{from:0,to:1,marks:[],format:{color:'url(https://evil.invalid)'}}]},
+  {kind:'paragraph',text:'X',list:{kind:'decimal',group:1,ordinal:1},spans:[{from:0,to:1,marks:[],format:{fontFamily:'noto'}}]},
   {kind:'table',text:'Wrong checksum',rows:[[{colspan:1,rowspan:1,paragraphs:[{kind:'paragraph',text:'Cellule'}]}]]}
  ])assert.equal((await request(importPath,{method:'POST',cookie:author,body:{...body,blocks:[bad]}})).status,422);
  const saved=await request(importPath,{method:'POST',cookie:author,body});assert.equal(saved.status,201);
@@ -2188,6 +2191,8 @@ if(process.env.E2E_DOCX_STORAGE_FIXTURE==='true'){
  assert.equal(loaded.data.chapter.content.content[1].attrs.start,7);
  assert.equal(loaded.data.chapter.content.content[1].content[0].content[1].type,'bulletList');
  assert.equal(loaded.data.chapter.content.content[2].content[0].content[0].attrs.colspan,2);
+ assert.deepEqual(loaded.data.chapter.content.content[0].content[0].marks,[{type:'editorialFontFamily',attrs:{family:'noto'}},{type:'editorialFontSize',attrs:{pt:18}},{type:'editorialColor',attrs:{color:'blue'}}]);
+ assert.ok(loaded.data.chapter.content.content[2].content[0].content[0].content[0].content[0].marks.some(m=>m.type==='superscript'));
  assert.equal((await request(importPath,{method:'POST',cookie:author,body})).data.chapter.id,saved.data.chapter.id);
  assert.equal((await request(importPath,{method:'POST',cookie:author,body:{...body,title:'Conflit'}})).status,409);
  const frozen=structuredClone(loaded.data.chapter.content);
@@ -2203,7 +2208,7 @@ if(process.env.E2E_DOCX_STORAGE_FIXTURE==='true'){
  const bulkSaved=await request(importPath+'/bulk',{method:'POST',cookie:author,body:bulk});assert.equal(bulkSaved.status,201);
  const replay=await request(importPath+'/bulk',{method:'POST',cookie:author,body:bulk});assert.equal(replay.status,200);assert.deepEqual(replay.data.chapters,bulkSaved.data.chapters);
  assert.equal((await request(importPath+'/bulk',{method:'POST',cookie:outsider,body:bulk})).status,404);
- console.log('DOCX v0.66 HTTP fixture PASS: simple/batch, replay/conflict, hierarchy/table/link/note persistence, immutable history, ACL/CSRF. Storage is metadata-only; no binary or AV claim.');
+ console.log('DOCX v0.67 HTTP fixture PASS: simple/batch, replay/conflict, hierarchy/table/link/note/typography persistence, immutable history, ACL/CSRF. Storage is metadata-only; no binary or AV claim.');
 }
 const logout=await request('/api/v1/auth/logout',{method:'POST',cookie:author});
 assert.equal(logout.status,200,'logout');
