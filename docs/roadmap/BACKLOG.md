@@ -323,3 +323,6 @@ Mise en forme collective Word-like du texte et des paragraphes, ajoutée à la P
 
 ## v0.62 READY, v0.63 candidate (#257)
 PR #255, CI #419, E2E BON, snapshot préalable, Vercel READY pour main 74d0e3fe (sondes non confirmées). Lot P0 : propriétés directes de mise en page Word représentables. Styles hérités, listes, tableaux, figures, notes, OCR et corpus de fidélité restent ouverts ; #7 et #74 restent ouverts.
+
+## v0.63 READY, v0.64 candidate (#259)
+PR #258, CI #421, E2E BON, snapshot préalable, Vercel READY pour main f2cae07a (sondes non confirmées). P0 : listes Word simples éditables, continuité des départs ; export DOCX à préfixes textuels. Listes imbriquées, styles hérités, tableaux, notes, figures, OCR et corpus de fidélité restent ouverts.
