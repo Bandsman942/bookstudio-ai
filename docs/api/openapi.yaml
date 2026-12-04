@@ -1183,3 +1183,9 @@ paths:
 # Numéros calculés par chapitre sur expressions textuelles non vides,
 # non persistés et ajoutés seulement aux exports. Aucune nouvelle route,
 # migration ou permission. Rôle inconnu/niché => DOCUMENT_TYPOGRAPHY_INVALID.
+
+# v0.61 (#252) — routes POST /books/{bookId}/import/docx et /import/docx/bulk :
+# les blocs revus de kind heading acceptent headingLevel optionnel, entier 1, 2 ou 3.
+# Sans headingLevel : H2 (compatibilité). Pour paragraph, ce champ doit être absent.
+# Toute valeur invalide retourne 422 DOCX_BLOCKS_INVALID. Les conditions de revue, ACL,
+# confirmation et source autorisée demeurent inchangées.
