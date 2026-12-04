@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 
 const release=JSON.parse(await readFile(new URL('../../../release.json',import.meta.url),'utf8'));
 
@@ -2161,6 +2161,50 @@ assert.equal(ntHistorical.status,200);assert.equal(ntHistorical.data.chapter.not
 
 const noOrigin=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'Ne doit pas exister'},omitOrigin:true});
 assert.equal(noOrigin.status,403,'CSRF prevents cross-origin writes');
+// #263: real HTTP -> review validation -> transaction -> immutable revision,
+// with an isolated metadata-only storage double. No binary/AV access claimed.
+if(process.env.E2E_DOCX_STORAGE_FIXTURE==='true'){
+ const fixtureBook=await request('/api/v1/books',{method:'POST',cookie:author,body:{title:'DOCX fidélité CI',language:'fr'}});assert.equal(fixtureBook.status,201);
+ const fixtureBase='/api/v1/books/'+fixtureBook.data.book.id,importPath=fixtureBase+'/import/docx';
+ await writeFile(process.env.E2E_DOCX_STORAGE_REGISTRY,JSON.stringify([fixtureBook.data.book.id]));
+ const blocks=[
+  {kind:'heading',headingLevel:1,text:'Titre hérité'},
+  {kind:'paragraph',text:'Parent',list:{kind:'decimal',group:1,ordinal:7}},
+  {kind:'paragraph',text:'Enfant',list:{kind:'bullet',group:2,ordinal:1,depth:1},notes:[{at:6,body:'Note enfant'}]},
+  {kind:'table',text:'Cellule',rows:[[{colspan:2,rowspan:1,header:true,paragraphs:[{kind:'paragraph',text:'Cellule',links:[{from:0,to:7,href:'https://example.invalid/ci'}],spans:[{from:0,to:7,marks:['bold']}]}]}]]}
+ ];
+ const body={...exampleDocx,operationId:randomUUID(),blocks};
+ assert.equal((await request(importPath,{method:'POST',cookie:author,omitOrigin:true,body})).status,403);
+ assert.equal((await request(importPath,{method:'POST',cookie:outsider,body})).status,404);
+ for(const bad of [
+  {kind:'paragraph',text:'X',links:[{from:0,to:1,href:'javascript:alert(1)'}]},
+  {kind:'paragraph',text:'X',notes:[{at:2,body:'Outside'}]},
+  {kind:'paragraph',text:'X',list:{kind:'decimal',group:1,ordinal:1,depth:2}},
+  {kind:'table',text:'Wrong checksum',rows:[[{colspan:1,rowspan:1,paragraphs:[{kind:'paragraph',text:'Cellule'}]}]]}
+ ])assert.equal((await request(importPath,{method:'POST',cookie:author,body:{...body,blocks:[bad]}})).status,422);
+ const saved=await request(importPath,{method:'POST',cookie:author,body});assert.equal(saved.status,201);
+ const chapterPath=fixtureBase+'/chapters/'+saved.data.chapter.id;
+ const loaded=await request(chapterPath,{cookie:author});assert.equal(loaded.status,200);
+ assert.equal(loaded.data.chapter.content.content[1].attrs.start,7);
+ assert.equal(loaded.data.chapter.content.content[1].content[0].content[1].type,'bulletList');
+ assert.equal(loaded.data.chapter.content.content[2].content[0].content[0].attrs.colspan,2);
+ assert.equal((await request(importPath,{method:'POST',cookie:author,body})).data.chapter.id,saved.data.chapter.id);
+ assert.equal((await request(importPath,{method:'POST',cookie:author,body:{...body,title:'Conflit'}})).status,409);
+ const frozen=structuredClone(loaded.data.chapter.content);
+ const edited={type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'Nouvelle révision'}]}]};
+ assert.equal((await request(chapterPath,{method:'PATCH',cookie:author,body:{baseRevision:0,content:edited}})).status,200);
+ const historical=await request(chapterPath+'/revisions/0',{cookie:author});assert.equal(historical.status,200);
+ assert.equal(historical.data.revision.notes[0].body,'Note enfant');
+ assert.equal(historical.data.revision.isCurrent,false);
+ assert.equal((await request(chapterPath+'/revisions/0',{cookie:outsider})).status,404);
+ const restored=await request(chapterPath+'/revisions/0',{method:'POST',cookie:author,body:{confirm:'RESTORE_CHAPTER_REVISION',expectedRevision:1}});assert.equal(restored.status,200);
+ assert.deepEqual((await request(chapterPath,{cookie:author})).data.chapter.content,frozen);
+ const bulk={...batch,batchId:randomUUID(),chapters:[{title:'Lot un',blocks},{title:'Lot deux',blocks}]};
+ const bulkSaved=await request(importPath+'/bulk',{method:'POST',cookie:author,body:bulk});assert.equal(bulkSaved.status,201);
+ const replay=await request(importPath+'/bulk',{method:'POST',cookie:author,body:bulk});assert.equal(replay.status,200);assert.deepEqual(replay.data.chapters,bulkSaved.data.chapters);
+ assert.equal((await request(importPath+'/bulk',{method:'POST',cookie:outsider,body:bulk})).status,404);
+ console.log('DOCX v0.66 HTTP fixture PASS: simple/batch, replay/conflict, hierarchy/table/link/note persistence, immutable history, ACL/CSRF. Storage is metadata-only; no binary or AV claim.');
+}
 const logout=await request('/api/v1/auth/logout',{method:'POST',cookie:author});
 assert.equal(logout.status,200,'logout');
 const revoked=await request('/api/v1/books',{cookie:author});

@@ -4,8 +4,8 @@ import AppIcon from './AppIcon';
 import DocxCompleteImportPanel from './DocxCompleteImportPanel';
 import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
-import {docxTextRuns,type DocxSpan} from '@/lib/docx-inline-formatting';
 import {previewDocx,type DocxPreview,DocxPreviewError} from '@/lib/docx-preview';
+import {reviewedInline,type TextBlock,type StructuredBlock} from '@/lib/docx-reviewed-structure';
 
 const MAX_BYTES=20*1024*1024;
 const PREVIEW_PAGE_SIZE=24;
@@ -19,12 +19,25 @@ const copy={
   close:'Fermer',goImport:'Aller à la création des chapitres',empty:'Aucun paragraphe simple détecté.',
   invalid:'Ce DOCX dépasse les limites de sécurité de l’archive ou contient des éléments suspects. Aucune portion n’est masquée : analyse refusée.',
   corrupted:'Ce DOCX paraît corrompu ou contient du XML invalide.',
+  tableUnsupported:'Un tableau contient une structure ou une fusion non prise en charge. L’analyse complète est arrêtée pour éviter un import partiel. Revoyez ce tableau dans le fichier original.',
+  tableLimit:'Un tableau dépasse les limites de lignes, colonnes ou cellules. Réduisez sa taille dans une copie du fichier avant de réessayer.',
   network:'Connexion au stockage interrompue ou lien expiré. Rouvrez ce fichier.',
   scanBlocked:'Mode de sécurité strict : analyse antivirus fiable requise avant prévisualisation.',
   warnings:'Éléments nécessitant une revue humaine',
   count:'{count} blocs de texte disponibles sur {chars} caractères. La pagination concerne uniquement l’affichage.',
   page:'Page {page} sur {pages}',previous:'Précédent',next:'Suivant',
   noWarnings:'Aucune omission identifiée par les contrôles de base. La fidélité Word n’est pas certifiée.',
+  'STYLE_CHAIN_REVIEW':'Style manquant, ambigu, cyclique ou chaîne de plus de 16 styles : vérifier le formatage.',
+  'STYLE_TOGGLE_REVIEW':'Propriétés basculées dans plusieurs styles : la propriété du style le plus proche est retenue ; vérifier dans Word.',
+  'ENDNOTES_NOT_RENDERED':'Notes de fin présentes : non importées.',
+  'NOTE_FORMAT_REVIEW':'Les notes sont converties en texte éditorial ; leur mise en forme complexe est omise.',
+  'NOTE_STRUCTURE_REVIEW':'Une référence de note est absente, ambiguë ou hors limites : note non importée.',
+  'LINK_REVIEW':'Lien interne, ambigu ou non sûr : texte conservé, lien omis.',
+  'TABLE_APPEARANCE_REVIEW':'Structure des tableaux conservée ; largeurs, bordures et apparence Word non garanties.',
+  'TABLE_STRUCTURE_REVIEW':'Titres de cellules normalisés en paragraphes.',
+  'LIST_LAYOUT_REVIEW':'Retraits et mise en page des listes normalisés selon le modèle du Studio.',
+  'UNSUPPORTED_CONTENT_REVIEW':'Contenu Word non pris en charge présent : comparer avec l’original.',
+  'PAGE_BREAK_REVIEW':'Saut de page Word représenté par un saut de ligne.',
   'IMAGES_PRESENT':'Images présentes : non restituées dans le texte.',
   'NOTES_PRESENT':'Notes de bas de page ou de fin présentes : non restituées.',
   'TABLES_NOT_RENDERED':'Tableaux présents : non restitués.',
@@ -33,7 +46,7 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Dessins et formes présents : non restitués.',
   'EXTERNAL_LINKS_PRESENT':'Liens externes présents : jamais chargés.',
   'LONG_PARAGRAPH_SEGMENTED':'Certains longs paragraphes sont divisés en blocs consécutifs : le texte n’a pas été coupé.',
-  'LIST_STRUCTURE_REVIEW':'Certaines listes ne peuvent pas être reproduites : niveaux imbriqués, numérotation personnalisée, paragraphes incompatibles ou vides. Vérifiez le fichier source.',
+  'LIST_STRUCTURE_REVIEW':'Certaines listes ne peuvent pas être reproduites : numérotation personnalisée, parent manquant, paragraphes incompatibles ou vides. Vérifiez le fichier source.',
   'LIST_BULLET_NORMALIZED':'Les symboles de puces Word sont représentés par une puce standard.',
   'PARAGRAPH_LAYOUT_REVIEW':'Mise en page de paragraphe partiellement prise en charge : vérifier les propriétés Word non représentées.',
   'INLINE_FORMAT_REVIEW':'Formatages directs non pris en charge : vérifier le fichier Word original.',
@@ -49,12 +62,25 @@ const copy={
   close:'Close',goImport:'Go to chapter creation',empty:'No simple paragraphs found.',
   invalid:'This DOCX exceeds archive safety limits or contains unsafe elements. No partial preview is shown.',
   corrupted:'The DOCX appears corrupt or contains invalid XML.',
+  tableUnsupported:'A table has an unsupported structure or merge. The complete analysis was stopped to prevent a partial import. Review that table in the source file.',
+  tableLimit:'A table exceeds the row, column or cell limits. Reduce its size in a copy of the file before trying again.',
   network:'Storage connection failed or signed link expired. Reopen this file.',
   scanBlocked:'Strict security mode: reliable antivirus clearance is required before preview.',
   warnings:'Content needing human review',
   count:'{count} text blocks available, {chars} characters. Pagination only affects rendering.',
   page:'Page {page} of {pages}',previous:'Previous',next:'Next',
   noWarnings:'No omissions detected by basic checks. Word fidelity is not certified.',
+  'STYLE_CHAIN_REVIEW':'Missing, ambiguous, cyclic style or chain longer than 16: review formatting.',
+  'STYLE_TOGGLE_REVIEW':'Toggle properties in multiple styles: the nearest style property is retained; review in Word.',
+  'ENDNOTES_NOT_RENDERED':'Endnotes present: not imported.',
+  'NOTE_FORMAT_REVIEW':'Notes become editorial text; complex note formatting is omitted.',
+  'NOTE_STRUCTURE_REVIEW':'A note reference is missing, ambiguous or exceeds limits: note omitted.',
+  'LINK_REVIEW':'Internal, ambiguous or unsafe link: text kept, link omitted.',
+  'TABLE_APPEARANCE_REVIEW':'Table structure kept; Word widths, borders and appearance are not guaranteed.',
+  'TABLE_STRUCTURE_REVIEW':'Cell headings normalized to paragraphs.',
+  'LIST_LAYOUT_REVIEW':'List indentation and layout normalized to the Studio model.',
+  'UNSUPPORTED_CONTENT_REVIEW':'Unsupported Word content present: compare with the original.',
+  'PAGE_BREAK_REVIEW':'Word page break represented as a line break.',
   'IMAGES_PRESENT':'Images present: not rendered in text.',
   'NOTES_PRESENT':'Footnotes or endnotes present: not rendered.',
   'TABLES_NOT_RENDERED':'Tables present: not rendered.',
@@ -63,26 +89,37 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Drawings present: not rendered.',
   'EXTERNAL_LINKS_PRESENT':'External links present: never followed.',
   'LONG_PARAGRAPH_SEGMENTED':'Some long paragraphs were divided into consecutive blocks without losing text.',
-  'LIST_STRUCTURE_REVIEW':'Some lists cannot be reproduced: nested levels, custom numbering, incompatible or empty paragraphs. Review the source file.',
+  'LIST_STRUCTURE_REVIEW':'Some lists cannot be reproduced: custom numbering, missing parent, incompatible or empty paragraphs. Review the source file.',
   'LIST_BULLET_NORMALIZED':'Word bullet symbols are represented by a standard bullet.',
   'PARAGRAPH_LAYOUT_REVIEW':'Paragraph layout partially supported: review unmapped Word properties.',
   'INLINE_FORMAT_REVIEW':'Unsupported direct formatting: review the original Word file.',
-  'INHERITED_FORMAT_REVIEW':'Inherited styles are not resolved; only direct bold, italic, single underline and strikethrough are preserved.',
+  'INHERITED_FORMAT_REVIEW':'Some inherited properties require review.',
   'HEADING_LEVEL_UNSUPPORTED':'Word heading levels 4–9: review the H2 fallback; exact hierarchy is not preserved.',
   'NO_SIMPLE_TEXT_FOUND':'No simple text paragraph found.'
  }
 } as const;
 type Warning=keyof typeof copy.fr;
 const fmt=(s:string,data:Record<string,number>)=>s.replace(/\{(\w+)\}/g,(_,key:string)=>String(data[key]??0));
-function reviewedText(text:string,spans:DocxSpan[]=[]){
- return docxTextRuns(text,spans).map((run,i)=><span key={i} style={{
-   fontWeight:run.marks.includes('bold')?'bold':undefined,
-   fontStyle:run.marks.includes('italic')?'italic':undefined,
-   textDecoration:[run.marks.includes('underline')?'underline':'',run.marks.includes('strike')?'line-through':''].filter(Boolean).join(' ')||undefined
- }}>{run.text}</span>);
-}
 function reviewedLayoutStyle(layout?:import('@/lib/docx-paragraph-layout').ReviewedLayout){
  return {textAlign:layout?.textAlign,textIndent:layout?.firstLineIndent!==undefined?layout.firstLineIndent+'pt':undefined,lineHeight:layout?.lineSpacing};
+}
+function structuredText(block:TextBlock){
+ return reviewedInline(block).map((node,i)=>node.type==='editorialNote'?
+  <span key={i} className="source-note"> [* {String(node.attrs?.body)}] </span>:
+  <span key={i} title={node.marks?.find(m=>m.type==='link')?.attrs?.href as string|undefined} style={{
+   whiteSpace:'pre-wrap',fontWeight:node.marks?.some(m=>m.type==='bold')?'bold':undefined,
+   fontStyle:node.marks?.some(m=>m.type==='italic')?'italic':undefined,
+   textDecoration:[node.marks?.some(m=>m.type==='underline'||m.type==='link')?'underline':'',node.marks?.some(m=>m.type==='strike')?'line-through':''].filter(Boolean).join(' ')||undefined
+  }}>{node.text}</span>);
+}
+function structuredPreview(block:StructuredBlock,key:number){
+ if(block.kind==='table')return <div key={key} style={{overflowX:'auto'}}><table><tbody>{block.rows.map((row,r)=><tr key={r}>{row.map((cell,c)=>{
+  const Tag=cell.header?'th':'td';return <Tag key={c} colSpan={cell.colspan} rowSpan={cell.rowspan}>{cell.paragraphs.map((p,i)=><p key={i}>{structuredText(p)}</p>)}</Tag>;
+ })}</tr>)}</tbody></table></div>;
+ if(block.kind==='heading')return <h3 key={key} style={reviewedLayoutStyle(block.layout)}><small className="source-note">H{block.headingLevel??2} · </small>{structuredText(block)}</h3>;
+ return <p key={key} style={{...reviewedLayoutStyle(block.layout),...(block.list?{paddingInlineStart:(1+(block.list.depth??0))*1.25+'rem'}:{})}}>
+  {block.list&&!block.list.continuation&&<span>{block.list.kind==='bullet'?'• ':block.list.ordinal+'. '}</span>}{structuredText(block)}
+ </p>;
 }
 export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
  bookId:string;name:string;onClose:()=>void;editable:boolean
@@ -131,6 +168,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
      }catch(e){
        if(controller.signal.aborted)return;
        const msg=e instanceof DocxPreviewError?
+         e.code==='DOCX_TABLE_UNSUPPORTED'?t.tableUnsupported:e.code==='DOCX_TABLE_LIMIT'?t.tableLimit:
          ['DOCX_CORRUPTED','DOCX_INVALID_XML'].includes(e.code)?t.corrupted:t.invalid:
          e instanceof Error&&e.message==='SOURCE_SCAN_REQUIRED'?t.scanBlocked:t.network;
        setError(msg);
@@ -166,9 +204,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
        {editable&&preview.blocks.length>0&&<a href="#docx-complete-title" className="docx-jump-import"><AppIcon name="chapter" size={17}/>{t.goImport}</a>}
        <div className="docx-preview-article" ref={articleRef}>
          {!preview.blocks.length?<p>{t.empty}</p>:
-           visible.map((block,i)=>block.kind==='heading'?
-             <h3 key={page*PREVIEW_PAGE_SIZE+i} style={reviewedLayoutStyle(block.layout)}><small className="source-note">H{block.headingLevel??2} · </small>{reviewedText(block.text,block.spans)}</h3>:
-             <p key={page*PREVIEW_PAGE_SIZE+i} style={{...reviewedLayoutStyle(block.layout),...(block.list?{paddingInlineStart:'1rem'}:{})}}>{block.list&&<span>{block.list.kind==='bullet'?'• ':block.list.ordinal+'. '}</span>}{reviewedText(block.text,block.spans)}</p>)}
+           visible.map((block,i)=>structuredPreview(block,page*PREVIEW_PAGE_SIZE+i))}
        </div>
        {pages>1&&<div className="docx-page-actions" role="group" aria-label={t.page}>
          <button className="text-button" type="button" disabled={page===0}

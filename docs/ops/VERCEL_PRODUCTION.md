@@ -263,3 +263,17 @@ Aucune migration, dépendance ou variable. Vérifier les erreurs de limites/vali
 
 ## Candidate v0.65 — exports natifs (#261)
 Aucune migration, dépendance ou variable. Surveiller les échecs EXPORT_LIST_STRUCTURE_UNSUPPORTED et EXPORT_LIST_DEPTH_UNSUPPORTED sans journaliser le manuscrit. IA/ClamAV OFF. Snapshot, fusion main-only après E2E BON, READY et sondes.
+
+## Production v0.65 et candidate unique v0.66 (#263)
+La publication v0.65 est vérifiée : PR #262, main 346497da, CI #425 et #426 SUCCESS, snapshot préalable snap-noisy-cell-bfpnrwop, Vercel dpl_2gNZ65FppQPxdUNkKgqKBWga5wvT READY, alias et sondes HTTP 200/DB ready. Voir le journal daté 2026-12-04-v0.65.0-alpha. Les mises à jour du verrou exit 0 et Preview OFF ont été acquittées ; SSO conservée.
+
+Candidate v0.66 : Sans changement de route, migration, variable ou dépendance applicative. jsdom 26.1.0 de développement et double métadonnées CI uniquement ; ne jamais précharger ce double en production ni réutiliser ses identifiants factices. Surveiller les erreurs DOCX_BLOCKS_INVALID, DOCX_TEXT_TOO_LARGE, DOCX_STRUCTURE_TOO_LARGE, DOCX_TABLE_UNSUPPORTED/LIMIT et refus PDF, temps/mémoire sur manuscrits longs ; ne pas journaliser texte, notes ou adresses de manuscrits. Aucun changement aux contrôles ACL/CSRF/scan ni au stockage original.
+
+La sécurité des binaires reste dans son état existant ; ne pas activer IA/ClamAV ou exposer une source bloquée. JSON éditorial compatible v0.65 ; en rollback conserver les révisions et ne pas réimporter les sources complexes via l’ancien parseur. CI complète au SHA final et E2E v0.66 BON avant snapshot, fusion conditionnée au SHA et déploiement main-only ; SSO, Preview OFF, verrou exit 0 après démarrage du build, READY/alias/health/version/logs et journal réel obligatoires.
+
+## Correctifs ciblés autorisés le 4 décembre 2026
+Next.js 16.4.3 → 16.4.6 et fflate 0.8.2 → 0.8.3, avec override borné `fflate@<0.8.3` pour la copie transitive pdfkit → png-js. Le propriétaire a explicitement autorisé leur intégration dans la même PR v0.66. La version produit reste 0.66.0-alpha ; aucune publication supplémentaire. Les paquets existants sont corrigés, sans nouveau service ni variable applicative.
+
+Origine : échec local SecurityFatalError du build, confirmé par l’audit du registre et la [publication officielle Next.js](https://nextjs.org/blog/november-2026-security-release). Les sept avis Next remontés par l’audit concernent la plage jusqu’à 16.4.4 ; le correctif est disponible en 16.4.5 et inclus en 16.4.6. Pour fflate, GHSA-px8p-9vwx-vf98 concerne unzipSync/ZIP64 avant 0.8.3 ; le contrôle préalable rejette aussi les tailles sentinelles ZIP64, avec régression ciblée. Le corpus légitime et les refus d’archives doivent être rejoués sur les nouvelles dépendances. Aucun scénario d’exploitation Next n’est revendiqué : vérification par version résolue, build et contrôles HTTP/ACL ; les fonctions use-cache/Edge concernées ne sont pas ajoutées par ce lot.
+
+L’audit initial signale aussi deepmerge-ts 7.1.5 (GHSA-ggr8-5vv4-36mx) et effect 3.21.0 (GHSA-7589-6fvf-x4pw), transitifs de l’outil Prisma via @prisma/config. Ces deux alertes restent hors des correctifs ciblés autorisés ; aucune absence d’exploitabilité ni sécurité globale n’est certifiée. Elles restent à examiner avec les P0 sécurité et ne sont pas masquées par les tests fonctionnels.

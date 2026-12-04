@@ -1,8 +1,6 @@
-import type {ReviewedList} from './docx-list-format.ts';
-import type {ReviewedLayout} from './docx-paragraph-layout.ts';
-import type {DocxSpan} from './docx-inline-formatting.ts';
+import type {StructuredBlock} from './docx-reviewed-structure.ts';
 /** Pure, conservative proposal of multiple chapters from a human-readable DOCX preview. */
-export type SplitBlock={kind:'heading'|'paragraph';text:string;style?:string;headingLevel?:1|2|3;spans?:DocxSpan[];layout?:ReviewedLayout;list?:ReviewedList};
+export type SplitBlock=StructuredBlock;
 export type ProposedChapter={title:string;blocks:SplitBlock[]};
 export type SplitResult={chapters:ProposedChapter[];reason:'ok'|'truncated'|'too_many'|'no_headings'|'invalid';fallbackToHeadings:boolean};
 const TITLE_ONE=/^(heading|titre)[\s_-]*1$/i;
@@ -17,13 +15,13 @@ export function proposeDocxChapters(
   if(!Array.isArray(preview.blocks)||preview.blocks.length<2||preview.blocks.length>40000)
     return empty('invalid');
   for(const block of preview.blocks){
-    if(!block||!['heading','paragraph'].includes(block.kind)||typeof block.text!=='string'||
-       !block.text.trim()||block.text.length>10000)return empty('invalid');
+    if(!block||!['heading','paragraph','table'].includes(block.kind)||typeof block.text!=='string'||
+       (block.kind!=='table'&&(!block.text.trim()&&!block.notes?.length||block.text.length>10000)))return empty('invalid');
   }
-  const topCount=preview.blocks.filter(b=>b.kind==='heading'&&TITLE_ONE.test(b.style??'')).length;
+  const topCount=preview.blocks.filter(b=>b.kind==='heading'&&(b.headingLevel===1||TITLE_ONE.test(b.style??''))).length;
   const useTop=topCount>=2;
   const isBoundary=(b:SplitBlock)=>b.kind==='heading'&&
-    (!useTop||TITLE_ONE.test(b.style??''));
+    (!useTop||(b.headingLevel===1||TITLE_ONE.test(b.style??'')));
   const sections:ProposedChapter[]=[];
   let current:ProposedChapter|null=null;
   for(const block of preview.blocks){

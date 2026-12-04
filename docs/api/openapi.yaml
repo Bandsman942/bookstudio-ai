@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BookStudio AI API
-  version: 0.1.0
+  version: 0.66.0
   description: >-
     API autonome, aucune connexion directe à DTSC Platform. v0.43.0-alpha
     conserve les parties et leurs affectations dans les manifests de snapshots
@@ -13,6 +13,87 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /books/{bookId}/import/docx:
+    post:
+      summary: Créer un chapitre depuis des blocs DOCX explicitement revus
+      description: >-
+        OWNER/EDITOR, session et Origin autorisée obligatoires. Source privée du même livre,
+        contrôle existant de scan et replay par operationId. Aucune lecture de binaire par
+        cette route ; aucun verdict de fidélité. 850000 octets, 200 blocs récursifs,
+        100000 caractères avec corps de notes et cellules, 2000 annotations cumulées.
+        Révision initiale immutable, original inchangé. Validation finale du domaine.
+      parameters:
+        - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceName, operationId, title, confirm, acknowledged, truncated, blocks]
+              properties:
+                sourceName: {type: string, description: Nom privé UUID-suffixe.docx déjà stocké dans ce livre}
+                operationId: {type: string, format: uuid}
+                title: {type: string, minLength: 2, maxLength: 180}
+                confirm: {const: IMPORT_REVIEWED_DOCX}
+                acknowledged: {const: true}
+                truncated: {const: false}
+                blocks: {type: array, minItems: 1, maxItems: 200, items: {$ref: '#/components/schemas/ReviewedDocxBlock'}}
+      responses:
+        '201': {description: Nouveau chapitre et révision initiale créés atomiquement}
+        '200': {description: Replay identique du même operationId sans duplication}
+        '401': {description: Session requise}
+        '403': {description: Origin interdite}
+        '404': {description: Livre ou source absent ou non autorisé}
+        '409': {description: DOCX_OPERATION_CONFLICT ou DOCX_IMPORT_CONFLICT}
+        '413': {description: DOCX_PAYLOAD_TOO_LARGE}
+        '422': {description: DOCX_BLOCKS_INVALID ou DOCX_TEXT_TOO_LARGE ou revue/source invalide}
+        '423': {description: SOURCE_REJECTED ou SOURCE_SCAN_REQUIRED}
+        '503': {description: Stockage ou base indisponible}
+  /books/{bookId}/import/docx/bulk:
+    post:
+      summary: Créer 2 à 10 chapitres revus dans une transaction idempotente
+      description: >-
+        Même contrôle de droits et de source que l'import simple. 900000 octets,
+        200 blocs récursifs et 100000 caractères/2000 annotations cumulés dans tout le lot.
+        Chaque chapitre respecte les contraintes du domaine. Une erreur annule tout le lot.
+        batchId dérive des operationId stables ; une reprise identique ne duplique rien.
+      parameters:
+        - {name: bookId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceName, batchId, confirm, acknowledged, truncated, chapters]
+              properties:
+                sourceName: {type: string}
+                batchId: {type: string, format: uuid}
+                confirm: {const: IMPORT_REVIEWED_DOCX_BATCH}
+                acknowledged: {const: true}
+                truncated: {const: false}
+                chapters:
+                  type: array
+                  minItems: 2
+                  maxItems: 10
+                  items:
+                    type: object
+                    required: [title, blocks]
+                    properties:
+                      title: {type: string, minLength: 2, maxLength: 180}
+                      blocks: {type: array, minItems: 1, maxItems: 200, items: {$ref: '#/components/schemas/ReviewedDocxBlock'}}
+      responses:
+        '201': {description: Tous les chapitres créés}
+        '200': {description: Lot identique déjà enregistré}
+        '401': {description: Session requise}
+        '403': {description: Origin interdite}
+        '404': {description: Livre ou source absent ou interdit}
+        '409': {description: DOCX_BATCH_CONFLICT ou DOCX_IMPORT_CONFLICT}
+        '413': {description: DOCX_PAYLOAD_TOO_LARGE}
+        '422': {description: DOCX_BATCH_INVALID ou DOCX_BATCH_TOO_LARGE ou DOCX_BLOCKS_INVALID ou autre erreur de revue}
+        '423': {description: SOURCE_REJECTED ou SOURCE_SCAN_REQUIRED}
+        '503': {description: Stockage ou base indisponible}
   /books/{bookId}/search:
     get:
       summary: Recherche littérale par occurrence dans le manuscrit courant sauvegardé
@@ -1211,3 +1292,103 @@ paths:
 # v0.65 (#261) — contrats des exports existants inchangés ; DOCX natif des listes,
 # préservation des sous-listes et des départs dans les trois formats de lecture.
 # Les erreurs de structures/profondeur non supportées sont des refus d'export.
+
+# v0.66 #263 : contrats structurés additionnels, sans nouvelle route.
+# Les bornes récursives et la géométrie exacte restent validées dans le code partagé.
+components:
+  schemas:
+    ReviewedDocxBlock:
+      oneOf:
+        - {$ref: '#/components/schemas/ReviewedDocxText'}
+        - {$ref: '#/components/schemas/ReviewedDocxTable'}
+    ReviewedDocxText:
+      type: object
+      additionalProperties: false
+      required: [kind, text]
+      properties:
+        kind: {type: string, enum: [paragraph, heading]}
+        text: {type: string, maxLength: 10000, description: Vide seulement dans cellule ou avec note valide}
+        style: {type: string, maxLength: 70, description: Métadonnée consultative ; aucune injection de style éditorial}
+        headingLevel: {type: integer, enum: [1, 2, 3], description: Seulement pour heading}
+        layout:
+          type: object
+          additionalProperties: false
+          properties:
+            textAlign: {enum: [left, center, right, justify]}
+            firstLineIndent: {type: number, enum: [0, 12, 24, 36]}
+            lineSpacing: {type: number, enum: [1, 1.5, 2]}
+        list:
+          type: object
+          additionalProperties: false
+          required: [kind, group, ordinal]
+          description: Paragraph seulement sans layout ; parent réel obligatoire pour depth supérieur à 0
+          properties:
+            kind: {enum: [bullet, decimal]}
+            group: {type: integer, minimum: 1, maximum: 2147483647}
+            ordinal: {type: integer, minimum: 1, maximum: 1000000}
+            depth: {type: integer, minimum: 0, maximum: 8}
+            continuation: {const: true, description: Même groupe/type/ordinal et item existant au même niveau}
+        spans:
+          type: array
+          maxItems: 128
+          items:
+            type: object
+            additionalProperties: false
+            required: [from, to, marks]
+            properties:
+              from: {type: integer, minimum: 0}
+              to: {type: integer, minimum: 1, description: 'Exclusif, après from ; limites UTF-16 sans scinder une paire surrogate'}
+              marks: {type: array, minItems: 1, maxItems: 4, uniqueItems: true, items: {enum: [bold, italic, underline, strike]}}
+        links:
+          type: array
+          maxItems: 128
+          description: Plages ordonnées non chevauchantes dans le texte UTF-16 ; aucune navigation pendant conversion
+          items:
+            type: object
+            additionalProperties: false
+            required: [from, to, href]
+            properties:
+              from: {type: integer, minimum: 0}
+              to: {type: integer, minimum: 1}
+              href: {type: string, maxLength: 2048, description: Politique safeExternalHref http/https/mailto sans contrôles ou credentials}
+        notes:
+          type: array
+          maxItems: 200
+          description: Positions UTF-16 ordonnées ; 200 notes maximum par chapitre
+          items:
+            type: object
+            additionalProperties: false
+            required: [at, body]
+            properties:
+              at: {type: integer, minimum: 0}
+              body: {type: string, minLength: 1, maxLength: 2000, description: Non blanc et sans caractères de contrôle}
+    ReviewedDocxTable:
+      type: object
+      additionalProperties: false
+      required: [kind, text, rows]
+      properties:
+        kind: {const: table}
+        style: {type: string, maxLength: 70}
+        text: {type: string, description: Doit égaler le plainText canonique calculé sur les cellules}
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: Grille rectangulaire non chevauchante, 20 colonnes et 1000 slots maximum ; les lignes couvertes par une fusion peuvent être vides
+          items:
+            type: array
+            maxItems: 20
+            items:
+              type: object
+              additionalProperties: false
+              required: [colspan, rowspan, paragraphs]
+              properties:
+                header: {type: boolean}
+                colspan: {type: integer, minimum: 1, maximum: 20}
+                rowspan: {type: integer, minimum: 1, maximum: 100}
+                paragraphs:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  description: Paragraphes seuls sans headingLevel/list/layout ; chaque paragraphe consomme le budget récursif
+                  items: {$ref: '#/components/schemas/ReviewedDocxText'}
