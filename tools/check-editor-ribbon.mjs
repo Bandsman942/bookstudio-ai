@@ -50,7 +50,7 @@ for(const [cmd,icon] of Object.entries({addRowBefore:'rowAbove',addRowAfter:'row
  assert.ok(table.includes("'"+icon+"',"+cmd),'Table command/icon pair missing '+cmd);
 for(const marker of ['aria-label={label}','title={label}','<AppIcon name={icon}','assertValidDocument','disabled={!editor.isEditable||!selected.inside}'])
  assert.ok(table.includes(marker),'Missing table contract '+marker);
-for(const marker of ['PARAGRAPH_ALIGNMENTS.map','aria-pressed={layout?.textAlign===v}','textAlign:null','<AppIcon name={alignIcons[v]}','firstLineIndent','lineSpacing','Réinitialiser la typographie'])
+for(const marker of ['PARAGRAPH_ALIGNMENTS.map','aria-pressed={!selection?.mixed.textAlign&&layout?.textAlign===v}','textAlign:null','<AppIcon name={alignIcons[v]}','firstLineIndent','lineSpacing','Réinitialiser la typographie'])
  assert.ok(layout.includes(marker),'Missing paragraph action '+marker);
 for(const marker of ['<AppIcon name="superscript"','<AppIcon name="subscript"','<AppIcon name="textColor"','<AppIcon name="highlight"','<AppIcon name="symbol"','data-swatch=','aria-pressed='])
  assert.ok(marks.includes(marker),'Missing scientific mark icon '+marker);
@@ -87,3 +87,5 @@ assert.ok(findPanel.includes('if(!available)return;')&&findPanel.includes('openR
 assert.ok(registry.includes('if(autoOpen)void load(null)')&&ribbon.includes('Insertion d’images binaires non disponible.'));
 assert.ok(css.includes('.ribbon-tabs{overflow-x:auto;')&&css.includes('.studio-resource-body{flex:1 1 0;min-height:0;overflow:auto;'));
 console.log('Seven-tab integrated Word-like command surface and saved-document resource guards passed.');
+
+for(const marker of ['selection.count','selection?.mixed.firstLineIndent','selection?.mixed.lineSpacing','role?.mixed'])assert.ok(layout.includes(marker),'Missing multi-paragraph ribbon contract '+marker);
