@@ -317,3 +317,6 @@ PR #251, CI #405, E2E BON, snapshot préalable ; Vercel READY pour main de877689
 
 ## v0.61 READY, v0.62 candidate (#254)
 PR #253, CI #407, E2E BON, snapshot préalable ; Vercel READY pour main 75540e10 (sondes non confirmées). Lot P0 : formatage direct Word (gras, italique, soulignement simple, barré). Styles hérités, listes, tableaux, figures, notes, OCR et corpus de fidélité restent à traiter ; #7 et #74 ouverts.
+
+### Complément v0.62 #256
+Mise en forme collective Word-like du texte et des paragraphes, ajoutée à la PR #255 sur demande du propriétaire. Certification et recette de la candidate élargie obligatoires ; les autres chantiers P0 restent ouverts.
