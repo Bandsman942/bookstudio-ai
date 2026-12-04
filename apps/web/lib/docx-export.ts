@@ -265,6 +265,19 @@ function styledMarkdownBlock(node:Node):string|null {
   const tag=node.type==='heading'?'h'+Math.min(6,Math.max(1,Number(node.attrs?.level??1))):'p';
   return '<'+tag+(role?' data-editorial-paragraph-style="'+role+'"':'')+' style="'+styles.join(';')+'">'+htmlInline(node)+'</'+tag+'>';
 }
+function markdownList(node:Node,indent=''):string{
+ return (node.content??[]).map((item,i)=>{
+  const marker=node.type==='orderedList'?(orderedListStart(node.attrs?.start)+i)+'. ':'- ';
+  const continuation=indent+' '.repeat(marker.length);
+  if(item.type!=='listItem'||item.content?.[0]?.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
+  return item.content.map((child,index)=>{
+   if(isList(child))return markdownList(child,continuation);
+   if(child.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
+   const text=markdownInline(child).replace(/\n/g,'\n'+continuation);
+   return (index===0?indent+marker:continuation)+text;
+  }).join('\n');
+ }).join('\n');
+}
 function markdownBlocks(node:Node):string[] {
   if(node.type==='paragraph'||node.type==='heading'){
     const styled=styledMarkdownBlock(node);if(styled!==null)return [styled];
@@ -274,8 +287,7 @@ function markdownBlocks(node:Node):string[] {
   if(node.type==='heading')return ['#'.repeat(Math.min(6,Math.max(1,Number(node.attrs?.level??1))))+' '+markdownInline(node)];
   if(node.type==='blockquote')return ['> '+markdownInline(node)];
   if(node.type==='codeBlock')return ['\x60\x60\x60\n'+(node.content??[]).map(n=>n.text??'').join('')+'\n\x60\x60\x60'];
-  if(node.type==='bulletList'||node.type==='orderedList')return (node.content??[]).map((n,i)=>
-    (node.type==='bulletList'?'- ':(orderedListStart(node.attrs?.start)+i)+'. ')+markdownInline(n));
+  if(isList(node))return [markdownList(node)];
   if(node.type==='pageBreak')return ['<div style="break-after:page;page-break-after:always"></div>'];
   if(node.type==='horizontalRule')return ['---'];
   return (node.content??[]).flatMap(markdownBlocks);
