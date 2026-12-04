@@ -83,3 +83,16 @@ test('Word direct paragraph layout maps only exact supported values',async()=>{
  assert.deepEqual(directWordLayout([{name:'jc',attrs:{val:'left'}},{name:'bidi',attrs:{val:'1'}}]),{layout:{},unsupported:true});
  assert.deepEqual(directWordLayout([{name:'ind',attrs:{firstLine:'0',left:'240'}},{name:'spacing',attrs:{line:'480',before:'120'}}]),{layout:{firstLineIndent:0,lineSpacing:2},unsupported:true});
 });
+
+test('simple Word list definitions and continuations are conservative',async()=>{
+ const {simpleWordList,nextReviewedList,wordListInteger}=await import('./docx-list-format.ts');
+ const decimal={format:'decimal',pattern:'%1.',start:'5',overridden:false,linked:false};
+ const def=simpleWordList(decimal);
+ assert.deepEqual(def,{kind:'decimal',start:5,normalizedBullet:false});
+ for(const patch of [{pattern:'%1)'},{format:'upperRoman'},{overridden:true},{linked:true},{start:null},{start:'0'}])assert.equal(simpleWordList({...decimal,...patch}),null);
+ assert.deepEqual(simpleWordList({...decimal,format:'bullet',pattern:'○'}),{kind:'bullet',start:1,normalizedBullet:true});
+ const counts=new Map();assert.equal(nextReviewedList(1,def,counts).ordinal,5);
+ assert.equal(nextReviewedList(2,def,counts).ordinal,5);
+ assert.equal(nextReviewedList(1,def,counts).ordinal,6);
+ assert.equal(wordListInteger('0',true),0);assert.equal(wordListInteger('1e2'),null);assert.equal(wordListInteger('2147483648'),null);
+});
