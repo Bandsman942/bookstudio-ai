@@ -311,3 +311,6 @@ v0.58 production vérifiée le 03/12/2026 (PR #245, CI #395, E2E BON, snapshot N
 
 ## v0.59 READY, v0.60 candidate (#250)
 Vercel confirme READY pour main 6279f50f, E2E BON / PR #248 / CI #403, snapshot Neon préalable. Health/version à vérifier. Recherche Word-like par occurrence, navigation interchapitres, surlignages non persistants, lecture traversant les marques adjacentes ; CI et recette propriétaire requises. Import fidèle, exports, sécurité binaire et corpus restent ouverts ; aucun nouveau taux global calculé.
+
+## v0.60 READY, v0.61 candidate (#252)
+PR #251, CI #405, E2E BON, snapshot préalable ; Vercel READY pour main de877689 (sondes non confirmées). Lot P0 : titres DOCX H1–H3 dans l'import revu simple/groupé. Styles personnalisés, tableaux, figures, notes, OCR et corpus de fidélité restent à traiter ; #7 et #74 ouverts.
