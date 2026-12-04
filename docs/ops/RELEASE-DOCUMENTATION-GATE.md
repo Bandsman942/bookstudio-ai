@@ -130,3 +130,6 @@ Prépublication **dans la PR unique** : `docs/releases/v0.42.0.md`, `docs/guides
 
 ## Candidate intégrée v0.66 (#263)
 Manifeste v0.66 : guide CHAPITRES, design DOCX-FIDELITY-0.66.0, OpenAPI, exploitation VERCEL_PRODUCTION, recette E2E-DOCX-FIDELITY-0.66.0, backlog et roadmap. Le journal v0.65 contient les preuves réelles de fusion/snapshot/CI/READY/sondes. La documentation de la candidate distingue expressément les tests automatiques, le double de stockage CI et la recette visuelle non réalisée. Sans nouvelle route/migration/variable de production. CI au SHA final et nouveau BON v0.66 avant publication ; une seule version et PR pour les cinq lots.
+
+## Candidate v0.67 (#265)
+Manifeste v0.67 : guide CHAPITRES, design DOCX-TYPOGRAPHY-0.67.0, OpenAPI, VERCEL_PRODUCTION, recette E2E-DOCX-TYPOGRAPHY-0.67.0, backlog/roadmap, README/changelog/versions et journal réel v0.66. Sans route/migration/variable/dépendance nouvelle. CI finale puis nouveau BON v0.67 avant fusion/publication ; les captures XML et le stockage simulé ne sont pas une recette visuelle ou une validation antivirus réelle.

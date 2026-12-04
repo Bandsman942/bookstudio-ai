@@ -70,7 +70,7 @@ test('style chains are bounded and report cycles, missing styles, duplicates and
  ]){
   const report=previewDocx(make(p('Text','<w:pStyle w:val="A"/>'),{'word/styles.xml':styles(source)}));assert.ok(report.warnings.includes('STYLE_CHAIN_REVIEW'));
  }
- const report=previewDocx(make(p('', '',run('Color','<w:color w:val="FF0000"/>'))));assert.ok(report.warnings.includes('INLINE_FORMAT_REVIEW'));
+ const report=previewDocx(make(p('', '',run('Color','<w:color w:val="FF0000"/>'))));assert.ok(report.warnings.includes('COLOR_REVIEW'));
  const toggles=previewDocx(make(p('Text','<w:pStyle w:val="A"/>'),{'word/styles.xml':styles('<w:style w:styleId="B"><w:rPr><w:b/></w:rPr></w:style><w:style w:styleId="A"><w:basedOn w:val="B"/><w:rPr><w:b/></w:rPr></w:style>')}));
  assert.ok(toggles.warnings.includes('STYLE_TOGGLE_REVIEW'));
 });

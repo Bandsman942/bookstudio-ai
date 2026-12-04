@@ -6,8 +6,12 @@ export function mergeWordProperties(...layers:(Element|undefined)[]){
  const map=new Map<string,Element>();
  for(const layer of layers)if(layer)for(const p of children(layer)){
   const old=map.get(p.localName);
-  if(old&&['ind','spacing','numPr'].includes(p.localName)){
+  if(old&&['ind','spacing','numPr','rFonts'].includes(p.localName)){
    const merged=old.cloneNode(true) as Element;
+   if(p.localName==='rFonts')for(const key of ['ascii','hAnsi','cs','eastAsia']){
+    if(p.hasAttributeNS(WORD_NS,key))merged.removeAttributeNS(WORD_NS,key+'Theme');
+    if(p.hasAttributeNS(WORD_NS,key+'Theme'))merged.removeAttributeNS(WORD_NS,key);
+   }
    for(const attr of Array.from(p.attributes))merged.setAttributeNS(attr.namespaceURI,attr.name,attr.value);
    if(p.localName==='numPr'){
     for(const next of children(p)){for(const previous of children(merged,next.localName))merged.removeChild(previous);merged.appendChild(next.cloneNode(true));}

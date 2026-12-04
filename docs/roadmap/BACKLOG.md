@@ -336,3 +336,8 @@ PR #262 fusionnée après E2E BON ; CI #425/#426 SUCCESS, snapshot préalable, V
 Parents #7 #8 #10 #6 #73 #74 restent ouverts : corpus réel et recette Word/mobile, formats complexes, PDF entrant/OCR, illustrations, sécurité des binaires et autres critères non satisfaits. La suite HTTP utilise un double métadonnées ; elle ne certifie ni un stockage binaire réel ni ClamAV. Ne pas clôturer les parents ou annoncer un taux général de fidélité/accomplissement.
 
 Complément autorisé #263 : correctifs Next.js 16.4.6 et fflate 0.8.3 (copie transitive comprise). Deepmerge-ts/effect transitifs Prisma restent en suivi sécurité, sans affirmation de correction globale.
+
+## v0.66 production vérifiée ; v0.67 typographie candidate (#265)
+PR #264 fusionnée après E2E BON et snapshot préalable, CI #428/#429 SUCCESS, Vercel READY main 8284cba8, sondes 200 et journal réel. #263 terminé dans son sous-ensemble documenté ; parents #7 #8 #10 #6 #73 #74 restent partiels et ouverts.
+
+Nouvelle livraison v0.67 explicitement autorisée après v0.66 : #265 conserve la typographie Word représentable, directe et héritée, sans élargir le modèle des listes. Une PR et CI complète, nouvelle validation BON avant publication. Ce chantier ne réintroduit pas les anciennes versions intermédiaires v0.67–v0.70 supprimées du lot intégré. PDF/OCR, binaires/antivirus, illustrations, formats complexes et corpus réel restent P0 ; pas de pourcentage recalculé.

@@ -2,6 +2,7 @@ import {assertValidDocument,plainText,safeExternalHref,editorialNote,planTableGr
 import {validateDocxSpans,type DocxSpan} from './docx-inline-formatting.ts';
 import {validateReviewedLayout,type ReviewedLayout} from './docx-paragraph-layout.ts';
 import {validateReviewedList,type ReviewedList} from './docx-list-format.ts';
+import {typographyMarks} from './docx-typography.ts';
 export type ReviewedLink={from:number;to:number;href:string};
 export type ReviewedNote={at:number;body:string};
 export type TextBlock={kind:'paragraph'|'heading';text:string;style?:string;headingLevel?:1|2|3;spans?:DocxSpan[];layout?:ReviewedLayout;list?:ReviewedList;links?:ReviewedLink[];notes?:ReviewedNote[]};
@@ -33,6 +34,7 @@ export function reviewedInline(block:TextBlock):JsonNode[]{
   while(si<spans.length&&spans[si].to<=at)si++;
   while(li<links.length&&links[li].to<=at)li++;
   const marks:{type:string;attrs?:Record<string,unknown>}[]=(spans[si]?.from<=at?spans[si].marks:[]).map(type=>({type}));
+  if(spans[si]?.from<=at)marks.push(...typographyMarks(spans[si].format));
   if(links[li]?.from<=at)marks.push({type:'link',attrs:{href:links[li].href}});
   nodes.push({type:'text',text:text.slice(at,to),...(marks.length?{marks}:{})});
  }
@@ -44,6 +46,7 @@ export function textBlockNode(block:TextBlock,inCell=false):JsonNode{
  if(!block||!['heading','paragraph'].includes(block.kind)||typeof block.text!=='string'||block.text.length>10000||(!block.text.trim()&&!inCell&&!block.notes?.length))invalid();
  if(block.headingLevel!==undefined&&(block.kind!=='heading'||![1,2,3].includes(block.headingLevel)))invalid();
  const layout=validateReviewedLayout(block.layout),list=validateReviewedList(block.list);
+ if(list&&(block.spans??[]).some(s=>s.format?.fontFamily!==undefined||s.format?.fontSize!==undefined))invalid();
  if(list&&(block.kind!=='paragraph'||Object.keys(layout).length)||inCell&&(block.kind!=='paragraph'||list||Object.keys(layout).length||block.headingLevel!==undefined))invalid();
  const attrs={...(block.kind==='heading'?{level:block.headingLevel??2}:{}),...layout};
  return {type:block.kind,...(Object.keys(attrs).length?{attrs}:{}),content:reviewedInline(block)};

@@ -1,6 +1,6 @@
 # E2E final à valider — v0.66.0-alpha, #263
 
-Candidate unique intégrant les cinq lots. Aucun BON propriétaire v0.66 reçu ; aucune fusion ou publication v0.66 autorisée. Production vérifiée v0.65 : [journal réel](../deployments/2026-12-04-v0.65.0-alpha.md).
+Livraison intégrée des cinq lots validée par le propriétaire : E2E v0.66.0-alpha BON. PR #264 fusionnée après snapshot, CI main #429 SUCCESS, production READY et sondes 200. [Journal réel v0.66](../deployments/2026-12-04-v0.66.0-alpha.md). Les limites et observations de recette de l’agent ci-dessous restent distinctes du BON fourni par le propriétaire.
 
 ## Preuves automatisées et provenance
 

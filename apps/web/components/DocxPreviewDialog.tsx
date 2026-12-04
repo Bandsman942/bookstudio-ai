@@ -6,6 +6,7 @@ import {useAppPreferences} from './AppPreferences';
 import {useToast} from './ToastProvider';
 import {previewDocx,type DocxPreview,DocxPreviewError} from '@/lib/docx-preview';
 import {reviewedInline,type TextBlock,type StructuredBlock} from '@/lib/docx-reviewed-structure';
+import {scientificStyle,EDITORIAL_FONT_FAMILIES} from '@bookstudio/domain';
 
 const MAX_BYTES=20*1024*1024;
 const PREVIEW_PAGE_SIZE=24;
@@ -50,6 +51,11 @@ const copy={
   'LIST_BULLET_NORMALIZED':'Les symboles de puces Word sont représentés par une puce standard.',
   'PARAGRAPH_LAYOUT_REVIEW':'Mise en page de paragraphe partiellement prise en charge : vérifier les propriétés Word non représentées.',
   'INLINE_FORMAT_REVIEW':'Formatages directs non pris en charge : vérifier le fichier Word original.',
+  'FONT_FAMILY_REVIEW':'Police Word non représentable, liée à un thème ou non prise en charge dans une liste : police omise, texte conservé.',
+  'FONT_SIZE_REVIEW':'Taille Word non représentable ou non prise en charge dans une liste : taille omise, sans arrondi.',
+  'COLOR_REVIEW':'Couleur ou fond Word hors palette, lié à un thème ou à un motif : propriété omise.',
+  'SCRIPT_REVIEW':'Position des caractères non prise en charge : vérifier l’exposant ou l’indice dans l’original.',
+  'HIGHLIGHT_NORMALIZED':'Le surlignage Word est normalisé vers la palette de lecture du Studio.',
   'INHERITED_FORMAT_REVIEW':'Styles hérités non résolus ; seuls le gras, italique, soulignement simple et barré directement appliqués sont repris.',
   'HEADING_LEVEL_UNSUPPORTED':'Titres Word de niveau 4 à 9 : niveau H2 de repli à vérifier ; la hiérarchie exacte n’est pas conservée.',
   'NO_SIMPLE_TEXT_FOUND':'Aucun paragraphe simple à présenter.'
@@ -93,6 +99,11 @@ const copy={
   'LIST_BULLET_NORMALIZED':'Word bullet symbols are represented by a standard bullet.',
   'PARAGRAPH_LAYOUT_REVIEW':'Paragraph layout partially supported: review unmapped Word properties.',
   'INLINE_FORMAT_REVIEW':'Unsupported direct formatting: review the original Word file.',
+  'FONT_FAMILY_REVIEW':'Word font cannot be represented, uses a theme or is unsupported in a list: font omitted, text kept.',
+  'FONT_SIZE_REVIEW':'Word size cannot be represented or is unsupported in a list: size omitted without rounding.',
+  'COLOR_REVIEW':'Word color or shading is outside the palette or uses a theme/pattern: property omitted.',
+  'SCRIPT_REVIEW':'Unsupported character position: review superscript or subscript in the original.',
+  'HIGHLIGHT_NORMALIZED':'Word highlighting is normalized to the Studio reading palette.',
   'INHERITED_FORMAT_REVIEW':'Some inherited properties require review.',
   'HEADING_LEVEL_UNSUPPORTED':'Word heading levels 4–9: review the H2 fallback; exact hierarchy is not preserved.',
   'NO_SIMPLE_TEXT_FOUND':'No simple text paragraph found.'
@@ -104,13 +115,17 @@ function reviewedLayoutStyle(layout?:import('@/lib/docx-paragraph-layout').Revie
  return {textAlign:layout?.textAlign,textIndent:layout?.firstLineIndent!==undefined?layout.firstLineIndent+'pt':undefined,lineHeight:layout?.lineSpacing};
 }
 function structuredText(block:TextBlock){
- return reviewedInline(block).map((node,i)=>node.type==='editorialNote'?
+ return reviewedInline(block).map((node,i)=>{const science=scientificStyle(node.marks);return node.type==='editorialNote'?
   <span key={i} className="source-note"> [* {String(node.attrs?.body)}] </span>:
   <span key={i} title={node.marks?.find(m=>m.type==='link')?.attrs?.href as string|undefined} style={{
    whiteSpace:'pre-wrap',fontWeight:node.marks?.some(m=>m.type==='bold')?'bold':undefined,
    fontStyle:node.marks?.some(m=>m.type==='italic')?'italic':undefined,
+   color:science.color?'#'+science.color:undefined,backgroundColor:science.highlight?'#'+science.highlight.hex:undefined,
+   fontFamily:science.fontFamily?EDITORIAL_FONT_FAMILIES[science.fontFamily]:undefined,
+   fontSize:science.fontSize!==null?(science.fontSize*(science.script?0.72:1))+'pt':science.script?'0.72em':undefined,
+   verticalAlign:science.script==='superscript'?'super':science.script==='subscript'?'sub':undefined,
    textDecoration:[node.marks?.some(m=>m.type==='underline'||m.type==='link')?'underline':'',node.marks?.some(m=>m.type==='strike')?'line-through':''].filter(Boolean).join(' ')||undefined
-  }}>{node.text}</span>);
+  }}>{node.text}</span>;});
 }
 function structuredPreview(block:StructuredBlock,key:number){
  if(block.kind==='table')return <div key={key} style={{overflowX:'auto'}}><table><tbody>{block.rows.map((row,r)=><tr key={r}>{row.map((cell,c)=>{
