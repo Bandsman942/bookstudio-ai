@@ -1,10 +1,11 @@
 import {assertValidDocument,normalizeTitle,plainText} from '@bookstudio/domain';
+import {isReviewedHeadingLevel,type ReviewedHeadingLevel} from './docx-heading-level.ts';
 // Self-contained validation also runs in Node's strip-types unit runner.
 const STORED=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[a-z0-9][a-z0-9._-]{0,95}$/i;
 const isStoredName=(name:string)=>STORED.test(name)&&!name.includes('..');
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export type ReviewedBlock={kind:'heading'|'paragraph';text:string};
+export type ReviewedBlock={kind:'heading'|'paragraph';text:string;headingLevel?:ReviewedHeadingLevel};
 export type ReviewedDocxImport={
   title:string;sourceName:string;operationId:string;
   content:{type:'doc';content:Array<Record<string,unknown>>};text:string;
@@ -41,9 +42,11 @@ export function prepareReviewedDocxImport(value:unknown):ReviewedDocxImport{
     chars+=rawText.length;
     if(chars>100000)reject('DOCX_TEXT_TOO_LARGE');
     const heading=item.kind==='heading';
+    if(item.headingLevel!==undefined&&(!heading||!isReviewedHeadingLevel(item.headingLevel)))reject('DOCX_BLOCKS_INVALID');
+    const level=isReviewedHeadingLevel(item.headingLevel)?item.headingLevel:2;
     nodes.push({
       type:heading?'heading':'paragraph',
-      ...(heading?{attrs:{level:2}}:{}),
+      ...(heading?{attrs:{level}}:{}),
       content:[{type:'text',text:rawText}]
     });
   }
