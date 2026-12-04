@@ -53,3 +53,6 @@ Complément #256 à v0.62 : commandes typographiques multi-paragraphes dans le S
 
 ### v0.63 — import Word : mise en page directe (#257)
 La v0.62 est READY (PR #255, CI #419, E2E BON), voir journal. P0 : alignement, retrait et interligne directs représentables après revue. Les propriétés complexes restent à traiter. Aucun recalcul d'avancement global ni attestation de fidélité générale.
+
+### v0.64 — import Word : listes simples (#259)
+La v0.63 est READY (PR #258, CI #421, E2E BON), voir journal. P0 : listes directes de niveau 0 à puces/décimales, continuité et limites documentées. Les cas complexes et le DOCX natif des listes restent à traiter. Aucun recalcul global ni attestation générale de fidélité.
