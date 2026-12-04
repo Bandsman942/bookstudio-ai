@@ -1,3 +1,4 @@
+import {validateReviewedList} from './docx-list-format.ts';
 import {validateReviewedLayout} from './docx-paragraph-layout.ts';
 import {MAX_DOCX_SPANS_PER_BATCH,validateDocxSpans} from './docx-inline-formatting.ts';
 import {proposeDocxChapters,type SplitBlock} from './docx-chapter-split.ts';
@@ -32,7 +33,7 @@ export function planCompleteDocxImport(
   for(const b of preview.blocks){
     if(!b||!['heading','paragraph'].includes(b.kind)||typeof b.text!=='string'||
        !b.text.trim()||b.text.length>10000)reject('DOCX_BLOCKS_INVALID');
-    try{validateDocxSpans(b.text,b.spans);validateReviewedLayout(b.layout);}catch{return reject('DOCX_BLOCKS_INVALID');}
+    try{validateDocxSpans(b.text,b.spans);const layout=validateReviewedLayout(b.layout);const list=validateReviewedList(b.list);if(list&&(b.kind!=='paragraph'||Object.keys(layout).length))throw Error('DOCX_BLOCKS_INVALID');}catch{return reject('DOCX_BLOCKS_INVALID');}
   }
   const proposal=mode==='sections'?proposeDocxChapters(preview,introductionTitle,5000):null;
   if(proposal?.reason==='invalid'||proposal?.reason==='truncated'||proposal?.reason==='too_many')
