@@ -1,3 +1,4 @@
+import {MAX_DOCX_SPANS_PER_BATCH} from './docx-inline-formatting.ts';
 import {createHash} from 'node:crypto';
 import {prepareReviewedDocxImport,ReviewedImportError,type ReviewedDocxImport} from './reviewed-docx-import.ts';
 
@@ -26,11 +27,13 @@ export function prepareReviewedDocxBatch(value:unknown):ReviewedDocxBatch{
     throw new ReviewedImportError('DOCX_BATCH_INVALID');
   if(!Array.isArray(x.chapters)||x.chapters.length<2||x.chapters.length>10)
     throw new ReviewedImportError('DOCX_BATCH_COUNT_INVALID');
-  let blocks=0,chars=0;
+  let blocks=0,chars=0,spans=0;
   const chapters=x.chapters.map((chapter,index)=>{
     if(!chapter||typeof chapter!=='object'||Array.isArray(chapter))
       throw new ReviewedImportError('DOCX_BATCH_INVALID');
     const data=chapter as Record<string,unknown>;
+    if(Array.isArray(data.blocks))for(const block of data.blocks){if(block&&Array.isArray(block.spans))spans+=block.spans.length;}
+    if(spans>MAX_DOCX_SPANS_PER_BATCH)throw new ReviewedImportError('DOCX_BATCH_TOO_LARGE');
     const prepared=prepareReviewedDocxImport({
       title:data.title,blocks:data.blocks,sourceName:x.sourceName,
       operationId:deriveBatchOperationId(x.batchId as string,index),
