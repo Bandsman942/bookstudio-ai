@@ -103,3 +103,15 @@ test('mixed root structural selection fails closed and editorial roles do not al
  const s=EditorState.create({schema,doc:mixed,selection:TextSelection.create(mixed,2,9)});
  assert.equal(changeEditorialStyle(s,'abstract'),null);
 });
+
+test('editorial role and reset work across several root paragraphs',()=>{
+ const doc=schema.nodeFromJSON({type:'doc',content:[{type:'paragraph',attrs:{editorialStyle:'abstract'},content:[{type:'text',text:'Alpha'}]},{type:'paragraph',content:[{type:'text',text:'Beta'}]}]});
+ let state=EditorState.create({schema,doc,selection:TextSelection.create(doc,2,9)});
+ assert.equal(selectedEditorialStyle(state).mixed,true);
+ state=state.apply(changeEditorialStyle(state,'caption'));
+ assert.equal(state.doc.firstChild.attrs.editorialStyle,'caption');assert.equal(state.doc.lastChild.attrs.editorialStyle,'caption');
+ state=state.apply(changeParagraphLayout(state,{textAlign:'right',lineSpacing:2}));
+ state=state.apply(changeParagraphLayout(state,{textAlign:null,firstLineIndent:null,lineSpacing:null}));
+ assert.ok(state.doc.content.content.every(n=>n.attrs.textAlign===null&&n.attrs.lineSpacing===null&&n.attrs.editorialStyle==='caption'));
+ assert.equal(state.doc.textContent,'AlphaBeta');
+});
