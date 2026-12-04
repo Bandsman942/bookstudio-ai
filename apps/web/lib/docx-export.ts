@@ -1,3 +1,4 @@
+import {NativeListNumbering,isList,listIndent} from './native-list-numbering.ts';
 import {orderedListStart} from './docx-list-format.ts';
 import { zipSync, strToU8 } from 'fflate';
 import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, effectiveParagraphLayout, editorialParagraphStyle, numberTableCaptions, numberEquations, tableInventory, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
@@ -50,9 +51,11 @@ function runs(node:Node,links:Map<string,string>):string {
   return (node.content??[]).map(child=>runs(child,links)).join('');
 }
 
-const paragraph=(inner:string,style?:string,attrs?:unknown)=>{
+const paragraph=(inner:string,style?:string,attrs?:unknown,list?:{id:number;depth:number},continuationDepth?:number)=>{
   const p=effectiveParagraphLayout(attrs);
   const props=(style?'<w:pStyle w:val="'+style+'"/>':'')+
+    (list?'<w:numPr><w:ilvl w:val="'+list.depth+'"/><w:numId w:val="'+list.id+'"/></w:numPr>':'')+
+    (continuationDepth!==undefined?'<w:ind w:left="'+listIndent(continuationDepth)+'"/>':'')+
     (p.lineSpacing!==null?'<w:spacing w:line="'+Math.round(p.lineSpacing*240)+'" w:lineRule="auto"/>':'')+
     (p.firstLineIndent!==null?'<w:ind w:firstLine="'+p.firstLineIndent*20+'"/>':'')+
     (p.textAlign?'<w:jc w:val="'+(p.textAlign==='justify'?'both':p.textAlign)+'"/>':'');
@@ -102,7 +105,7 @@ function tableXml(node:Node,links:Map<string,string>):string {
   return '<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders>'+borders+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>'+
     '<w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+rows+'</w:tbl>';
 }
-function paragraphs(node:Node,links:Map<string,string>):string {
+function paragraphs(node:Node,links:Map<string,string>,numbering:NativeListNumbering,depth=0):string {
   if(node.type==='table')return tableXml(node,links);
   if(node.type==='paragraph'){const role=editorialParagraphStyle(node.attrs);return paragraph(runs(node,links),role?EDITORIAL_PARAGRAPH_STYLES[role].wordId:undefined,node.attrs);}
   if(node.type==='heading'){
@@ -113,13 +116,18 @@ function paragraphs(node:Node,links:Map<string,string>):string {
   if(node.type==='codeBlock')return paragraph(runs(node,links),'Code');
   if(node.type==='pageBreak')return paragraph('<w:r><w:br w:type="page"/></w:r>');
   if(node.type==='horizontalRule')return paragraph('<w:r><w:t>――――――――――</w:t></w:r>');
-  if(node.type==='bulletList'||node.type==='orderedList'){
-    const ordered=node.type==='orderedList';
-    return (node.content??[]).map((item,index)=>
-      paragraph('<w:r><w:t xml:space="preserve">'+(ordered?(orderedListStart(node.attrs?.start)+index)+'. ':'• ')+
-        '</w:t></w:r>'+runs(item,links))).join('');
+  if(isList(node)){
+    const ref=numbering.register(node,depth);
+    return (node.content??[]).map(item=>{
+      if(item.type!=='listItem'||item.content?.[0]?.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
+      return item.content.map((child,index)=>{
+        if(child.type==='paragraph')return paragraph(runs(child,links),undefined,child.attrs,index===0?ref:undefined,index===0?undefined:depth);
+        if(isList(child))return paragraphs(child,links,numbering,depth+1);
+        throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
+      }).join('');
+    }).join('');
   }
-  return (node.content??[]).map(child=>paragraphs(child,links)).join('');
+  return (node.content??[]).map(child=>paragraphs(child,links,numbering,depth)).join('');
 }
 
 export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
@@ -131,6 +139,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
   }
   const notes:NumberedEditorialNote[]=[];
   const projected=chapters.map(chapter=>{const p=numberEditorialNotes(chapter.content,notes.length+1);notes.push(...p.notes);return {...chapter,content:numberEquations(numberTableCaptions(p.document))};});
+  const numbering=new NativeListNumbering();
   const body=[
     paragraph(textRun(title),'Title'),
     toc(chapters),
@@ -140,7 +149,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
       chapter.partTitle?paragraph(textRun(chapter.partTitle),'PartHeading'):'',
       paragraph('<w:bookmarkStart w:id="'+(index+1)+'" w:name="BS_Chapter_'+(index+1)+'"/>'+
         textRun(chapter.title)+'<w:bookmarkEnd w:id="'+(index+1)+'"/>','Heading1'),
-      paragraphs(chapter.content as Node,links)
+      paragraphs(chapter.content as Node,links,numbering)
     ])
   ].join('');
   const word='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
@@ -170,6 +179,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     '<Default Extension="xml" ContentType="application/xml"/>'+
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
     '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+
+    (numbering.hasLists?'<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>':'')+
     (notes.length?'<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>':'')+
     '</Types>';
   const rootRels='<?xml version="1.0" encoding="UTF-8"?>'+
@@ -182,7 +192,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
   const wordRels='<?xml version="1.0" encoding="UTF-8"?>'+
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
-    hyperlinkRels+(notes.length?'<Relationship Id="rIdFootnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>':'')+'</Relationships>'; 
+    hyperlinkRels+(numbering.hasLists?'<Relationship Id="rIdNumbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>':'')+(notes.length?'<Relationship Id="rIdFootnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>':'')+'</Relationships>'; 
   const footnotes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
     '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'+
@@ -194,6 +204,7 @@ export function renderDocx(title:string,chapters:ExportChapter[]):Uint8Array {
     'word/document.xml':strToU8(word),
     'word/_rels/document.xml.rels':strToU8(wordRels),
     'word/styles.xml':strToU8(styles),
+    ...(numbering.hasLists?{'word/numbering.xml':strToU8(numbering.xml())}:{}),
     ...(notes.length?{'word/footnotes.xml':strToU8(footnotes)}:{})
   },{level:6});
 }
