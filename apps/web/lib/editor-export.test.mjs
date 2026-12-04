@@ -443,3 +443,14 @@ test('reading PDF preflight propagates real glyph and table blockers and has sep
  assert.doesNotThrow(()=>assertPdfPreflightBudget(100,1024*1024,4*1024*1024));
  for(const args of [[101,0,0],[1,1024*1024+1,0],[1,0,4*1024*1024+1]])assert.throws(()=>assertPdfPreflightBudget(...args),/PDF_PREFLIGHT_LIMIT/);
 });
+
+test('reading exports preserve a continued flat list start',async()=>{
+ const item=text=>({type:'listItem',content:[{type:'paragraph',content:[{type:'text',text}]}]});
+ const doc={type:'doc',content:[{type:'orderedList',attrs:{start:7},content:[item('Alpha'),item('Beta')]}]};
+ const chapters=[{title:'Chapitre',content:doc}];
+ const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
+ assert.match(xml,/>7\. <\/w:t>/);assert.match(xml,/>8\. <\/w:t>/);
+ const md=renderMarkdown('Livre',chapters);
+ assert.match(md,/7\. Alpha/);assert.match(md,/8\. Beta/);
+ const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');
+});
