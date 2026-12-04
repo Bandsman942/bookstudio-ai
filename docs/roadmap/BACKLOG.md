@@ -320,3 +320,6 @@ PR #253, CI #407, E2E BON, snapshot préalable ; Vercel READY pour main 75540e10
 
 ### Complément v0.62 #256
 Mise en forme collective Word-like du texte et des paragraphes, ajoutée à la PR #255 sur demande du propriétaire. Certification et recette de la candidate élargie obligatoires ; les autres chantiers P0 restent ouverts.
+
+## v0.62 READY, v0.63 candidate (#257)
+PR #255, CI #419, E2E BON, snapshot préalable, Vercel READY pour main 74d0e3fe (sondes non confirmées). Lot P0 : propriétés directes de mise en page Word représentables. Styles hérités, listes, tableaux, figures, notes, OCR et corpus de fidélité restent ouverts ; #7 et #74 restent ouverts.
