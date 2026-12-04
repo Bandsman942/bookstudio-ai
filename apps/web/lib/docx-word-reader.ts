@@ -38,6 +38,7 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
  function paragraph(p:Element,inCell=false):TextBlock[]{
   const pPr=children(p,'pPr')[0],style=val(pPr,'pStyle')??'',resolved=styles.paragraph(style),props=mergeWordProperties(styles.pDefault,resolved.p,pPr);
   const heading=resolved.heading;let kind:TextBlock['kind']=heading!==null||/^(heading|titre)[\s_-]*[1-9]/i.test(style)?'heading':'paragraph';
+  if(props.some(p=>p.localName==='outlineLvl'))warnings.add('PARAGRAPH_LAYOUT_REVIEW');
   if(isUnsupportedWordHeading(style))warnings.add('HEADING_LEVEL_UNSUPPORTED');
   const layoutResult=directWordLayout(props.filter(p=>!['numPr','rPr','outlineLvl'].includes(p.localName)).map(p=>({name:p.localName,attrs:Object.fromEntries(Array.from(p.attributes).filter(a=>a.namespaceURI===WORD_NS).map(a=>[a.localName,a.value]))})));
   if(layoutResult.unsupported)warnings.add('PARAGRAPH_LAYOUT_REVIEW');
@@ -102,7 +103,7 @@ export function readWordDocument(docs:Record<string,Document>,warnings:Set<strin
   if(child.namespaceURI===WORD_NS&&child.localName==='p')result=paragraph(child);
   else if(child.namespaceURI===WORD_NS&&child.localName==='tbl')result=[wordTable(child,paragraph,warnings)];
   else if(child.localName!=='sectPr'){
-   warnings.add('UNSUPPORTED_CONTENT_REVIEW');
+   warnings.add('UNSUPPORTED_CONTENT_REVIEW');listDepth=-1;
    // Even omitted containers may advance numbering instances. Account for their
    // paragraphs so the next supported item never gets a fabricated ordinal.
    for(const p of Array.from(child.getElementsByTagNameNS(WORD_NS,'p'))){

@@ -19,6 +19,8 @@ const copy={
   close:'Fermer',goImport:'Aller à la création des chapitres',empty:'Aucun paragraphe simple détecté.',
   invalid:'Ce DOCX dépasse les limites de sécurité de l’archive ou contient des éléments suspects. Aucune portion n’est masquée : analyse refusée.',
   corrupted:'Ce DOCX paraît corrompu ou contient du XML invalide.',
+  tableUnsupported:'Un tableau contient une structure ou une fusion non prise en charge. L’analyse complète est arrêtée pour éviter un import partiel. Revoyez ce tableau dans le fichier original.',
+  tableLimit:'Un tableau dépasse les limites de lignes, colonnes ou cellules. Réduisez sa taille dans une copie du fichier avant de réessayer.',
   network:'Connexion au stockage interrompue ou lien expiré. Rouvrez ce fichier.',
   scanBlocked:'Mode de sécurité strict : analyse antivirus fiable requise avant prévisualisation.',
   warnings:'Éléments nécessitant une revue humaine',
@@ -60,6 +62,8 @@ const copy={
   close:'Close',goImport:'Go to chapter creation',empty:'No simple paragraphs found.',
   invalid:'This DOCX exceeds archive safety limits or contains unsafe elements. No partial preview is shown.',
   corrupted:'The DOCX appears corrupt or contains invalid XML.',
+  tableUnsupported:'A table has an unsupported structure or merge. The complete analysis was stopped to prevent a partial import. Review that table in the source file.',
+  tableLimit:'A table exceeds the row, column or cell limits. Reduce its size in a copy of the file before trying again.',
   network:'Storage connection failed or signed link expired. Reopen this file.',
   scanBlocked:'Strict security mode: reliable antivirus clearance is required before preview.',
   warnings:'Content needing human review',
@@ -164,6 +168,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
      }catch(e){
        if(controller.signal.aborted)return;
        const msg=e instanceof DocxPreviewError?
+         e.code==='DOCX_TABLE_UNSUPPORTED'?t.tableUnsupported:e.code==='DOCX_TABLE_LIMIT'?t.tableLimit:
          ['DOCX_CORRUPTED','DOCX_INVALID_XML'].includes(e.code)?t.corrupted:t.invalid:
          e instanceof Error&&e.message==='SOURCE_SCAN_REQUIRED'?t.scanBlocked:t.network;
        setError(msg);

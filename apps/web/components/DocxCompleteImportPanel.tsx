@@ -28,6 +28,7 @@ const labels={
   sending:'Enregistrement du lot {batch} / {total}…',
   finish:'Tous les lots ont été créés. Ouverture du premier chapitre…',
   invalid:'La structure ne peut pas être importée intégralement et sûrement dans ce mode.',
+  structureTooLarge:'Un tableau ou un élément avec ses sous-listes dépasse la taille d’un chapitre. Réduisez-le dans une copie du fichier : aucun découpage de cette structure ne sera effectué.',
   failed:'Lot non confirmé. Réessayez pour reprendre avec les mêmes identifiants (pas de doublons).',
   conflict:'Un lot a été modifié ou entre en conflit avec une opération précédente.',
   forbidden:'Accès interdit ou fichier source privé indisponible.',
@@ -51,6 +52,7 @@ const labels={
   sending:'Saving batch {batch} / {total}…',
   finish:'All batches saved. Opening the first chapter…',
   invalid:'The structure cannot be imported completely and safely in this mode.',
+  structureTooLarge:'A table or an item with its sublists exceeds the chapter budget. Reduce it in a copy of the file: this structure will not be split.',
   failed:'Batch not confirmed. Retry with the same IDs to avoid duplicate chapters.',
   conflict:'The batch changed or conflicts with a prior operation.',
   forbidden:'Access denied or the private source file is unavailable.',
@@ -157,7 +159,7 @@ export default function DocxCompleteImportPanel({bookId,name,preview,onBusyChang
      <input id="docx-whole-title" type="text" value={singleTitle} minLength={2} maxLength={180}
        disabled={locked||busy} onChange={e=>setSingleTitle(e.target.value)}/>
    </label>}
-   {proposed.error&&<p className="form-error" role="alert">{t.invalid} ({proposed.error})</p>}
+   {proposed.error&&<p className="form-error" role="alert">{proposed.error==='DOCX_STRUCTURE_TOO_LARGE'?t.structureTooLarge:t.invalid}</p>}
    {plan&&<form className="docx-import-form" onSubmit={e=>void create(e)}>
      {!plan.hasHeadings&&mode==='sections'&&<p className="source-note">{t.noHeadings}</p>}
      {plan.fallback&&<p className="source-note">{t.fallback}</p>}
