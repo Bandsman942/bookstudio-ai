@@ -449,8 +449,44 @@ test('reading exports preserve a continued flat list start',async()=>{
  const doc={type:'doc',content:[{type:'orderedList',attrs:{start:7},content:[item('Alpha'),item('Beta')]}]};
  const chapters=[{title:'Chapitre',content:doc}];
  const xml=strFromU8(unzipSync(renderDocx('Livre',chapters))['word/document.xml']);
- assert.match(xml,/>7\. <\/w:t>/);assert.match(xml,/>8\. <\/w:t>/);
+ const zip=unzipSync(renderDocx('Livre',chapters));
+ assert.match(strFromU8(zip['word/numbering.xml']),/<w:start w:val="7"\/>/);
+ assert.equal((xml.match(/<w:numPr>/g)||[]).length,2);
+ assert.doesNotMatch(xml,/>7\. <\/w:t>/);
  const md=renderMarkdown('Livre',chapters);
  assert.match(md,/7\. Alpha/);assert.match(md,/8\. Beta/);
  const bytes=await renderReadingPdf('Livre',chapters);assert.equal(Buffer.from(bytes.subarray(0,5)).toString('ascii'),'%PDF-');
+});
+
+test('native DOCX exports preserve independent lists, nested levels, marks and continuation paragraphs',async()=>{
+ const p=(text,marks)=>({type:'paragraph',content:[{type:'text',text,...(marks?{marks}:{})}]});
+ const li=(...content)=>({type:'listItem',content});
+ const content={type:'doc',content:[
+  {type:'orderedList',attrs:{start:7},content:[li(p('Parent alpha',[{type:'bold'}]),{type:'bulletList',content:[li(p('Nested beta')),li(p('Nested gamma'))]},p('Continuation delta')),li(p('Parent epsilon'))]},
+  p('Gap'),
+  {type:'orderedList',attrs:{start:7},content:[li(p('Independent zeta'))]}
+ ]};
+ const chapters=[{title:'Chapitre',content}],before=JSON.stringify(content);
+ const zip=unzipSync(renderDocx('Livre',chapters)),xml=strFromU8(zip['word/document.xml']),numbering=strFromU8(zip['word/numbering.xml']);
+ assert.equal((xml.match(/<w:numPr>/g)||[]).length,5);
+ assert.equal((numbering.match(/<w:num w:numId=/g)||[]).length,3);
+ assert.match(numbering,/<w:start w:val="7"\/>/);
+ assert.match(numbering,/<w:numFmt w:val="bullet"\/>/);
+ assert.match(xml,/<w:ilvl w:val="1"\/><w:numId w:val="2"\/>/);
+ assert.match(xml,/<w:ilvl w:val="0"\/><w:numId w:val="3"\/>/);
+ assert.match(xml,/<w:b\/>/);
+ assert.ok(strFromU8(zip['[Content_Types].xml']).includes('/word/numbering.xml'));
+ assert.ok(strFromU8(zip['word/_rels/document.xml.rels']).includes('Target="numbering.xml"'));
+ for(const text of ['Parent alpha','Nested beta','Nested gamma','Continuation delta','Parent epsilon','Independent zeta'])assert.equal(xml.split(text).length,2);
+ const md=renderMarkdown('Livre',chapters);
+ assert.ok(md.includes('7. **Parent alpha**\n   - Nested beta\n   - Nested gamma\n   Continuation delta\n8. Parent epsilon'));
+ const {default:PDFDocument}=await import('pdfkit');const original=PDFDocument.prototype.text,calls=[];
+ PDFDocument.prototype.text=function(value,...args){calls.push(String(value));return original.call(this,value,...args);};
+ try{await renderReadingPdf('Livre',chapters);}finally{PDFDocument.prototype.text=original;}
+ const text=calls.join('');for(const phrase of ['7. Parent alpha','• Nested beta','• Nested gamma','Continuation delta','8. Parent epsilon','7. Independent zeta'])assert.ok(text.includes(phrase),phrase);
+ assert.equal(JSON.stringify(content),before);
+});
+test('DOCX without lists does not include numbering metadata',()=>{
+ const zip=unzipSync(renderDocx('Livre',[{title:'Chapitre',content:document}]));
+ assert.equal(zip['word/numbering.xml'],undefined);
 });
