@@ -444,3 +444,6 @@ Sélectionnez plusieurs paragraphes du chapitre, puis utilisez Accueil ou Mise e
 
 ## Import Word — mise en page directe (v0.63)
 L'aperçu et l'import revu préservent les quatre alignements, les retraits de première ligne 0/12/24/36 pt et les interlignes 1/1,5/2 directement appliqués. Les autres valeurs sont signalées sans arrondi. Vérifiez les styles hérités, les fragments de paragraphes longs et les exports contre le fichier original.
+
+## Import Word — listes simples (v0.64)
+L'aperçu présente les puces et les numéros décimaux simples directement reconnus. Les items deviennent des listes éditables ; la numérotation initiale et les continuations sont conservées lors du découpage. Vérifiez les avertissements pour niveaux imbriqués, styles hérités et cas complexes. Les symboles de puce sont normalisés. Les exports DOCX gardent des préfixes textuels et non des listes Word natives ; comparez toujours au fichier source.
