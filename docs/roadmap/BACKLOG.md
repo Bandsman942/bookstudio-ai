@@ -314,3 +314,6 @@ Vercel confirme READY pour main 6279f50f, E2E BON / PR #248 / CI #403, snapshot 
 
 ## v0.60 READY, v0.61 candidate (#252)
 PR #251, CI #405, E2E BON, snapshot préalable ; Vercel READY pour main de877689 (sondes non confirmées). Lot P0 : titres DOCX H1–H3 dans l'import revu simple/groupé. Styles personnalisés, tableaux, figures, notes, OCR et corpus de fidélité restent à traiter ; #7 et #74 ouverts.
+
+## v0.61 READY, v0.62 candidate (#254)
+PR #253, CI #407, E2E BON, snapshot préalable ; Vercel READY pour main 75540e10 (sondes non confirmées). Lot P0 : formatage direct Word (gras, italique, soulignement simple, barré). Styles hérités, listes, tableaux, figures, notes, OCR et corpus de fidélité restent à traiter ; #7 et #74 ouverts.
