@@ -1,5 +1,6 @@
 'use client';
 import {unzipSync} from 'fflate';
+import {directWordLayout,type ReviewedLayout} from './docx-paragraph-layout.ts';
 import {directDocxMarks,appendDocxSpan,sliceDocxSpans,MAX_DOCX_SPANS_PER_BLOCK,MAX_DOCX_PREVIEW_SPANS,type DocxSpan} from './docx-inline-formatting.ts';
 import {wordHeadingLevel,isUnsupportedWordHeading,type ReviewedHeadingLevel} from './docx-heading-level.ts';
 
@@ -14,7 +15,7 @@ const MAX_SAFE_BLOCKS=40000;
 const MAX_PART_CHARS=9000;
 const MAX_RATIO=400;
 
-export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel;spans?:DocxSpan[]};
+export type PreviewBlock={kind:'heading'|'paragraph';text:string;style:string;headingLevel?:ReviewedHeadingLevel;spans?:DocxSpan[];layout?:ReviewedLayout};
 export type DocxPreview={status:'PREVIEW_REVIEW_REQUIRED';blocks:PreviewBlock[];
   warnings:string[];truncated:boolean;verifiedFidelity:false;readyForPublication:false};
 export class DocxPreviewError extends Error{
@@ -168,6 +169,11 @@ export function previewDocx(data:Uint8Array):DocxPreview{
     const kind=/^(heading|titre)[\s_-]*[1-9]/i.test(style)?'heading':'paragraph';
     const headingLevel=wordHeadingLevel(style);
     if(isUnsupportedWordHeading(style))warnings.add('HEADING_LEVEL_UNSUPPORTED');
+    const pPr=Array.from(child.children).find(el=>el.namespaceURI===WORD_NS&&el.localName==='pPr');
+    const direct=directWordLayout(pPr?Array.from(pPr.children).filter(el=>el.namespaceURI===WORD_NS).map(el=>({
+      name:el.localName,attrs:Object.fromEntries(Array.from(el.attributes).filter(a=>a.namespaceURI===WORD_NS).map(a=>[a.localName,a.value]))
+    })):[]);
+    if(direct.unsupported)warnings.add('PARAGRAPH_LAYOUT_REVIEW');
     const pieces=paragraphPieces(fullText);
     if(pieces.length>1)warnings.add('LONG_PARAGRAPH_SEGMENTED');
     let pieceOffset=0;
@@ -177,7 +183,7 @@ export function previewDocx(data:Uint8Array):DocxPreview{
       if(spans.length>MAX_DOCX_SPANS_PER_BLOCK||totalSpans>MAX_DOCX_PREVIEW_SPANS)fail('DOCX_ARCHIVE_LIMIT');
       if(blocks.length>=MAX_SAFE_BLOCKS)fail('DOCX_ARCHIVE_LIMIT');
       blocks.push({kind:kind==='heading'&&pieces.length===1?'heading':'paragraph',
-        text:piece,style:style.slice(0,70),...(spans.length?{spans}:{}),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
+        text:piece,style:style.slice(0,70),...(Object.keys(direct.layout).length?{layout:direct.layout}:{}),...(spans.length?{spans}:{}),...(kind==='heading'&&pieces.length===1&&headingLevel!==null?{headingLevel}:{})});
     }
   }
   // No arbitrary "200 paragraphs / 100k chars" truncation: all supported body

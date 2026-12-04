@@ -198,6 +198,11 @@ const bulkBadSpan=await request(bulkPath,{method:'POST',cookie:author,
  body:{...batch,chapters:[batch.chapters[0],{title:'Texte invalide',blocks:[{kind:'paragraph',text:'A😀B',spans:[{from:1,to:2,marks:['bold']}]}]}]}});
 assert.equal(bulkBadSpan.status,422,'reviewed batch refuses split surrogate spans');
 
+const docxBadLayout=await request(docxImportPath,{method:'POST',cookie:author,body:{...exampleDocx,blocks:[{kind:'paragraph',text:'Texte',layout:{lineSpacing:1.25}}]}});
+assert.equal(docxBadLayout.status,422,'reviewed import rejects unsupported layout');
+const bulkBadLayout=await request(bulkPath,{method:'POST',cookie:author,body:{...batch,chapters:[batch.chapters[0],{title:'Layout invalide',blocks:[{kind:'paragraph',text:'Texte',layout:{style:'display:none'}}]}]}});
+assert.equal(bulkBadLayout.status,422,'reviewed batch rejects arbitrary paragraph CSS');
+
 // Reversible deletion must retain chapter contents, block outsiders and preserve numbering.
 // More lifecycle checks run after the secondary book has been restored.
 // Safe archive/restore lifecycle: no deletion of source, revisions or snapshots.

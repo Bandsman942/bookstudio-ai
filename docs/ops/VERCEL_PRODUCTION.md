@@ -254,3 +254,6 @@ Aucune nouvelle migration, dépendance ou variable. Surveiller les 422 DOCX_BLOC
 
 ## Candidate v0.62 — formatage direct DOCX (#254)
 Aucune migration, dépendance ou variable. Surveiller les erreurs de limites et de validation sans journaliser le texte. Déploiement main-only avec snapshot préalable et autorisation propriétaire, ClamAV/IA OFF. Vérifier READY et sondes après fusion.
+
+## Candidate v0.63 — mise en page Word (#257)
+Aucune migration, dépendance ou variable. Contrôler erreurs de validation sans journaliser le manuscrit. ClamAV/IA OFF ; procédure de livraison main-only avec snapshot préalable et validation propriétaire inchangée. Vérifier READY et sondes après fusion.

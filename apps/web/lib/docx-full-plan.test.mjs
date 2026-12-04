@@ -54,3 +54,10 @@ test('formatting budgets split the complete plan without dropping any ranges',()
  assert.deepEqual(all(plan),blocks);
  for(const batch of plan.batches)assert.ok(batch.parts.flatMap(p=>p.blocks).reduce((n,b)=>n+b.spans.length,0)<=2000);
 });
+
+test('complete plan preserves paragraph layouts across transaction boundaries',()=>{
+ const blocks=Array.from({length:400},(_,i)=>({...p('Texte '+i),layout:{textAlign:'justify',firstLineIndent:12,lineSpacing:2}}));
+ const plan=planCompleteDocxImport({blocks,truncated:false},'one');
+ assert.deepEqual(all(plan),blocks);
+ assert.ok(plan.batches.length>1);
+});

@@ -1196,3 +1196,8 @@ paths:
 # chevauchantes, bornées au texte, sans couper les paires UTF-16 ; aucun autre attribut.
 # Maximum 128 par bloc et 2 000 par import/lot. Métadonnées invalides : 422.
 # Contrats d'accès, revue, source et headingLevel inchangés.
+
+# v0.63 (#257) — blocs revus POST /books/{bookId}/import/docx et /import/docx/bulk :
+# layout optionnel, objet de clés exclusivement textAlign (left/center/right/justify),
+# firstLineIndent (0/12/24/36 pt), lineSpacing (1/1.5/2). Valeurs nulles et inconnues refusées.
+# Métadonnées invalides : 422 DOCX_BLOCKS_INVALID. headingLevel, spans et ACL inchangés.

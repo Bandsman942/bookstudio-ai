@@ -56,3 +56,11 @@ test('reviewed direct formatting preserves exact Unicode text and permitted mark
   [{from:0,to:1,marks:['bold'],attrs:{href:'https://example.com'}}]
  ])refuses({...make(),blocks:[{kind:'paragraph',text,spans}]},'DOCX_BLOCKS_INVALID');
 });
+
+test('reviewed layout coexists with title and inline marks and refuses invalid metadata',()=>{
+ const block={kind:'heading',headingLevel:2,text:'Alpha',spans:[{from:0,to:2,marks:['bold']}],layout:{textAlign:'justify',firstLineIndent:12,lineSpacing:1.5}};
+ const result=prepareReviewedDocxImport({...make(),blocks:[block]});
+ assert.deepEqual(result.content.content[0].attrs,{level:2,textAlign:'justify',firstLineIndent:12,lineSpacing:1.5});
+ assert.deepEqual(result.content.content[0].content[0].marks,[{type:'bold'}]);
+ for(const layout of [null,[],{textAlign:'start'},{firstLineIndent:13},{lineSpacing:'2'},{lineSpacing:null},{style:'color:red'}])refuses({...make(),blocks:[{...block,layout}]},'DOCX_BLOCKS_INVALID');
+});
