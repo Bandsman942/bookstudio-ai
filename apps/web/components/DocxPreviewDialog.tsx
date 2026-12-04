@@ -33,6 +33,8 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Dessins et formes présents : non restitués.',
   'EXTERNAL_LINKS_PRESENT':'Liens externes présents : jamais chargés.',
   'LONG_PARAGRAPH_SEGMENTED':'Certains longs paragraphes sont divisés en blocs consécutifs : le texte n’a pas été coupé.',
+  'LIST_STRUCTURE_REVIEW':'Certaines listes ne peuvent pas être reproduites : niveaux imbriqués, numérotation personnalisée, paragraphes incompatibles ou vides. Vérifiez le fichier source.',
+  'LIST_BULLET_NORMALIZED':'Les symboles de puces Word sont représentés par une puce standard.',
   'PARAGRAPH_LAYOUT_REVIEW':'Mise en page de paragraphe partiellement prise en charge : vérifier les propriétés Word non représentées.',
   'INLINE_FORMAT_REVIEW':'Formatages directs non pris en charge : vérifier le fichier Word original.',
   'INHERITED_FORMAT_REVIEW':'Styles hérités non résolus ; seuls le gras, italique, soulignement simple et barré directement appliqués sont repris.',
@@ -61,6 +63,8 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Drawings present: not rendered.',
   'EXTERNAL_LINKS_PRESENT':'External links present: never followed.',
   'LONG_PARAGRAPH_SEGMENTED':'Some long paragraphs were divided into consecutive blocks without losing text.',
+  'LIST_STRUCTURE_REVIEW':'Some lists cannot be reproduced: nested levels, custom numbering, incompatible or empty paragraphs. Review the source file.',
+  'LIST_BULLET_NORMALIZED':'Word bullet symbols are represented by a standard bullet.',
   'PARAGRAPH_LAYOUT_REVIEW':'Paragraph layout partially supported: review unmapped Word properties.',
   'INLINE_FORMAT_REVIEW':'Unsupported direct formatting: review the original Word file.',
   'INHERITED_FORMAT_REVIEW':'Inherited styles are not resolved; only direct bold, italic, single underline and strikethrough are preserved.',
@@ -164,7 +168,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
          {!preview.blocks.length?<p>{t.empty}</p>:
            visible.map((block,i)=>block.kind==='heading'?
              <h3 key={page*PREVIEW_PAGE_SIZE+i} style={reviewedLayoutStyle(block.layout)}><small className="source-note">H{block.headingLevel??2} · </small>{reviewedText(block.text,block.spans)}</h3>:
-             <p key={page*PREVIEW_PAGE_SIZE+i} style={reviewedLayoutStyle(block.layout)}>{reviewedText(block.text,block.spans)}</p>)}
+             <p key={page*PREVIEW_PAGE_SIZE+i} style={{...reviewedLayoutStyle(block.layout),...(block.list?{paddingInlineStart:'1rem'}:{})}}>{block.list&&<span>{block.list.kind==='bullet'?'• ':block.list.ordinal+'. '}</span>}{reviewedText(block.text,block.spans)}</p>)}
        </div>
        {pages>1&&<div className="docx-page-actions" role="group" aria-label={t.page}>
          <button className="text-button" type="button" disabled={page===0}
