@@ -1,4 +1,4 @@
-import {NativeListNumbering,isList,listIndent} from './native-list-numbering.ts';
+import {NativeListNumbering,isList,listIndent,MAX_NATIVE_LIST_DEPTH} from './native-list-numbering.ts';
 import {orderedListStart} from './docx-list-format.ts';
 import { zipSync, strToU8 } from 'fflate';
 import { assertValidDocument, safeExternalHref, planTableGrid, tableColumnWidths, effectiveParagraphLayout, editorialParagraphStyle, numberTableCaptions, numberEquations, tableInventory, EDITORIAL_PARAGRAPH_STYLES, scientificStyle, EDITORIAL_FONT_FAMILIES, numberEditorialNotes, type NumberedEditorialNote } from '@bookstudio/domain';
@@ -265,13 +265,14 @@ function styledMarkdownBlock(node:Node):string|null {
   const tag=node.type==='heading'?'h'+Math.min(6,Math.max(1,Number(node.attrs?.level??1))):'p';
   return '<'+tag+(role?' data-editorial-paragraph-style="'+role+'"':'')+' style="'+styles.join(';')+'">'+htmlInline(node)+'</'+tag+'>';
 }
-function markdownList(node:Node,indent=''):string{
+function markdownList(node:Node,indent='',depth=0):string{
+ if(depth>MAX_NATIVE_LIST_DEPTH)throw Error('EXPORT_LIST_DEPTH_UNSUPPORTED');
  return (node.content??[]).map((item,i)=>{
   const marker=node.type==='orderedList'?(orderedListStart(node.attrs?.start)+i)+'. ':'- ';
   const continuation=indent+' '.repeat(marker.length);
   if(item.type!=='listItem'||item.content?.[0]?.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
   return item.content.map((child,index)=>{
-   if(isList(child))return markdownList(child,continuation);
+   if(isList(child))return markdownList(child,continuation,depth+1);
    if(child.type!=='paragraph')throw Error('EXPORT_LIST_STRUCTURE_UNSUPPORTED');
    const text=markdownInline(child).replace(/\n/g,'\n'+continuation);
    return (index===0?indent+marker:continuation)+text;
