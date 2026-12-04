@@ -43,6 +43,7 @@ export function changeParagraphLayout(state:EditorState,patch:Partial<ParagraphL
    const layout=paragraphLayout({...paragraphLayout(node.attrs),...patch});
    if(Object.keys(layout).some(k=>node.attrs[k]!==layout[k as keyof ParagraphLayout]))tr.setNodeMarkup(pos,undefined,{...node.attrs,...layout});
  }
+ if(tr.docChanged)tr.setSelection(TextSelection.create(tr.doc,state.selection.anchor,state.selection.head));
  assertValidDocument(tr.doc.toJSON());
  return tr;
 }
@@ -58,6 +59,7 @@ export function changeEditorialStyle(state:EditorState,style:EditorialParagraphS
  if(style!==null&&!isEditorialParagraphStyle(style))throw Error('DOCUMENT_TYPOGRAPHY_INVALID');
  const tr=closeHistory(state.tr);
  for(const {pos,node} of targets)if(node.attrs.editorialStyle!==style)tr.setNodeMarkup(pos,undefined,{...node.attrs,editorialStyle:style});
+ if(tr.docChanged)tr.setSelection(TextSelection.create(tr.doc,state.selection.anchor,state.selection.head));
  assertValidDocument(tr.doc.toJSON());return tr;
 }
 function readLayoutStyle<K extends keyof ParagraphLayout>(key:K,value:unknown):ParagraphLayout[K]{
