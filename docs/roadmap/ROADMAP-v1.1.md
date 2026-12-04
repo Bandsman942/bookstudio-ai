@@ -50,3 +50,6 @@ La v0.60 est READY (PR #251, CI #405, E2E BON), voir journal. Le lot P0 conserve
 La v0.61 est READY (PR #253, CI #407, E2E BON), voir journal. Le lot P0 conserve quatre marques directes après revue ; styles hérités et structures complexes restent à traiter. Aucun recalcul d'avancement global ni certification générale de fidélité.
 
 Complément #256 à v0.62 : commandes typographiques multi-paragraphes dans le Studio, valeurs mixtes et transactions atomiques ; CI renouvelée sur le SHA final.
+
+### v0.63 — import Word : mise en page directe (#257)
+La v0.62 est READY (PR #255, CI #419, E2E BON), voir journal. P0 : alignement, retrait et interligne directs représentables après revue. Les propriétés complexes restent à traiter. Aucun recalcul d'avancement global ni attestation de fidélité générale.
