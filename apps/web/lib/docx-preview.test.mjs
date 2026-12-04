@@ -58,3 +58,10 @@ test('valid UTF-16 surrogate pairs remain intact at split boundaries',()=>{
  assert.equal(parts.join(''),full);
  assert.ok(parts.every(part=>!/[\\uD800-\\uDBFF]$/.test(part)));
 });
+
+test('only explicit built-in heading levels H1–H3 are carried through the preview contract',async()=>{
+ const {wordHeadingLevel,isUnsupportedWordHeading}=await import('./docx-heading-level.ts');
+ for(const [style,level] of [['Heading1',1],['Titre 2',2],['heading_3',3],['TITRE-1',1]])assert.equal(wordHeadingLevel(style),level);
+ for(const style of ['Heading4','Titre9','MyHeading1','Heading10','Heading1Custom','Normal',''])assert.equal(wordHeadingLevel(style),null);
+ assert.equal(isUnsupportedWordHeading('Titre 4'),true);assert.equal(isUnsupportedWordHeading('Heading9'),true);assert.equal(isUnsupportedWordHeading('Heading1'),false);
+});

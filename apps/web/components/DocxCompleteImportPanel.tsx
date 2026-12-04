@@ -100,7 +100,7 @@ export default function DocxCompleteImportPanel({bookId,name,preview,onBusyChang
        const batch=plan.batches[index];
        const chapters=batch.parts.map((part,partIndex)=>({
          title:titles[startByBatch[index]+partIndex],
-         blocks:part.blocks.map(({kind,text})=>({kind,text}))
+         blocks:part.blocks.map(({kind,text,headingLevel})=>({kind,text,...(headingLevel!==undefined?{headingLevel}:{})}))
        }));
        const single=chapters.length===1;
        const endpoint='/api/v1/books/'+bookId+'/import/docx'+(single?'':'/bulk');

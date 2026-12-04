@@ -37,3 +37,10 @@ test('no silent processing of truncated or malformed previews',()=>{
  assert.throws(()=>planCompleteDocxImport({blocks:[p('')],truncated:false},'one'),e=>e.code==='DOCX_BLOCKS_INVALID');
  assert.throws(()=>planCompleteDocxImport({blocks:[p('x'.repeat(10001))],truncated:false},'one'),e=>e.code==='DOCX_BLOCKS_INVALID');
 });
+
+test('complete plan keeps heading level metadata across chapter and batch boundaries',()=>{
+ const original=[];
+ for(let i=0;i<12;i++)original.push({...h('Chapitre '+i),headingLevel:1},{kind:'heading',style:'Heading3',headingLevel:3,text:'Section '+i},p('Texte '+i));
+ const plan=planCompleteDocxImport({blocks:original,truncated:false},'sections');
+ assert.ok(plan.batches.length>=2);assert.deepEqual(all(plan),original);
+});

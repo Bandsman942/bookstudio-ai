@@ -32,6 +32,7 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Dessins et formes présents : non restitués.',
   'EXTERNAL_LINKS_PRESENT':'Liens externes présents : jamais chargés.',
   'LONG_PARAGRAPH_SEGMENTED':'Certains longs paragraphes sont divisés en blocs consécutifs : le texte n’a pas été coupé.',
+  'HEADING_LEVEL_UNSUPPORTED':'Titres Word de niveau 4 à 9 : niveau H2 de repli à vérifier ; la hiérarchie exacte n’est pas conservée.',
   'NO_SIMPLE_TEXT_FOUND':'Aucun paragraphe simple à présenter.'
  },
  en:{
@@ -56,6 +57,7 @@ const copy={
   'DRAWINGS_NOT_RENDERED':'Drawings present: not rendered.',
   'EXTERNAL_LINKS_PRESENT':'External links present: never followed.',
   'LONG_PARAGRAPH_SEGMENTED':'Some long paragraphs were divided into consecutive blocks without losing text.',
+  'HEADING_LEVEL_UNSUPPORTED':'Word heading levels 4–9: review the H2 fallback; exact hierarchy is not preserved.',
   'NO_SIMPLE_TEXT_FOUND':'No simple text paragraph found.'
  }
 } as const;
@@ -144,7 +146,7 @@ export default function DocxPreviewDialog({bookId,name,onClose,editable}:{
        <div className="docx-preview-article" ref={articleRef}>
          {!preview.blocks.length?<p>{t.empty}</p>:
            visible.map((block,i)=>block.kind==='heading'?
-             <h3 key={page*PREVIEW_PAGE_SIZE+i}>{block.text}</h3>:
+             <h3 key={page*PREVIEW_PAGE_SIZE+i}><small className="source-note">H{block.headingLevel??2} · </small>{block.text}</h3>:
              <p key={page*PREVIEW_PAGE_SIZE+i}>{block.text}</p>)}
        </div>
        {pages>1&&<div className="docx-page-actions" role="group" aria-label={t.page}>

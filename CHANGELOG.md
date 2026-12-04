@@ -4,7 +4,10 @@ Toutes les évolutions sont consignées selon [Keep a Changelog](https://keepach
 
 ## [Non publié]
 
-## [0.60.0] — candidate privée, non déployée
+## [0.61.0] — candidate privée, non déployée
+- #252 : conservation des niveaux de titres Word H1–H3 reconnus dans l'aperçu et les imports revus simples/groupés ; contrôle strict, compatibilité H2 sans niveau, avertissement H4–H9. Pas de nouvelle capacité binaire ni de certification de fidélité générale.
+
+## [0.60.0] — alpha privée livrée (Vercel READY), 3 décembre 2026 (PR #251, CI #405)
 - #250 : recherche exhaustive bornée dans un ouvrage sauvegardé, total des occurrences, extraits surlignés, navigation Studio par chapitre et page, sauts révision/ordinal, surlignages locaux temporaires ; recherche lecture à travers marques adjacentes, remplacement conservateur maintenu. Détection de pages périmées, FR/EN, mobile. Aucun schéma ni variable nouvelle.
 
 ## [0.59.0] — alpha privée livrée (Vercel READY), 3 décembre 2026 (PR #248, CI #403)

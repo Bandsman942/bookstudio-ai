@@ -248,3 +248,6 @@ Sept onglets Word-like ; les routes existantes de fichiers, média, snapshots, p
 
 ## Candidate v0.60.0-alpha — recherche par occurrence (#250)
 Aucune nouvelle migration, variable ni dépendance. Surveiller latence, mémoire, 422/503 de la route privée GET /api/v1/books/{bookId}/search ; plafond 500 chapitres et 20 Mio avant transfert, pages de 30. Ne jamais journaliser requêtes ou extraits. CI finale, E2E BON, snapshot Neon, fusion main. Autorisation Vercel temporaire limitée au SHA fusionné, Preview OFF ; confirmer le démarrage du build avant verrou exit 0 puis vérifier READY, health/version et journal. ClamAV et IA restent OFF.
+
+## Candidate v0.61 — titres DOCX revus (#252)
+Aucune nouvelle migration, dépendance ou variable. Surveiller les 422 DOCX_BLOCKS_INVALID ; ne jamais journaliser le contenu revu. ClamAV et IA OFF, procédure de publication ciblée main et snapshot préalable inchangée. Vérifier READY et les sondes après fusion autorisée.

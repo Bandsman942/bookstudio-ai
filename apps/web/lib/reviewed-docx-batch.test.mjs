@@ -32,3 +32,10 @@ test('malformed and oversized chapters cannot be committed',()=>{
  const huge=make();huge.chapters[0].blocks=Array.from({length:200},()=>({kind:'paragraph',text:'X'}));
  refuses(huge,'DOCX_BATCH_TOO_LARGE');
 });
+
+test('batch retains each explicitly reviewed heading level',()=>{
+ const input=make();input.chapters[0].blocks[0].headingLevel=1;input.chapters[1].blocks[0].headingLevel=3;
+ const prepared=prepareReviewedDocxBatch(input);
+ assert.deepEqual(prepared.chapters.map(x=>x.content.content[0].attrs.level),[1,3]);
+ input.chapters[1].blocks[0].headingLevel=4;refuses(input,'DOCX_BLOCKS_INVALID');
+});

@@ -184,6 +184,13 @@ const docxBadPayload=await request(docxImportPath,{method:'POST',cookie:author,
   body:{...exampleDocx,blocks:[{kind:'html',text:'<img onerror=alert(1)>'}]}});
 assert.equal(docxBadPayload.status,422,'untrusted active markup rejected by DOCX import');
 
+const docxBadHeading=await request(docxImportPath,{method:'POST',cookie:author,
+ body:{...exampleDocx,blocks:[{kind:'heading',text:'Titre invalide',headingLevel:4}]}});
+assert.equal(docxBadHeading.status,422,'reviewed DOCX rejects unsupported heading levels before storage');
+const bulkBadHeading=await request(bulkPath,{method:'POST',cookie:author,
+ body:{...batch,chapters:[batch.chapters[0],{title:'Niveau invalide',blocks:[{kind:'paragraph',text:'Texte',headingLevel:1}]}]}});
+assert.equal(bulkBadHeading.status,422,'reviewed batch rejects paragraph with heading metadata');
+
 // Reversible deletion must retain chapter contents, block outsiders and preserve numbering.
 // More lifecycle checks run after the secondary book has been restored.
 // Safe archive/restore lifecycle: no deletion of source, revisions or snapshots.
